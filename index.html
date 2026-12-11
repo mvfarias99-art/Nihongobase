@@ -470,15 +470,28 @@
                     </div>
 
                     <!-- Coluna Direita (1/3): Cartão de Inspeção do Caractere Selecionado -->
-                    <aside class="bg-sumi-paper border-2 border-sumi rounded-3xl p-6 shadow-[4px_4px_0px_#BC002D] space-y-5 lg:sticky lg:top-28">
-                        <div class="flex items-center justify-between">
+                    <aside id="kanaDetailAside" class="bg-sumi-paper border-2 border-sumi rounded-3xl p-6 shadow-[4px_4px_0px_#BC002D] space-y-5 lg:sticky lg:top-28 select-none">
+                        <div class="flex items-center justify-between gap-2">
                             <span id="kanaBadgeScript" class="text-[11px] font-extrabold uppercase tracking-wider bg-sumi text-white px-3 py-1 rounded-full">Hiragana</span>
+                            <span id="kanaPreviewCounter" class="text-[11px] font-extrabold text-sumi bg-white border border-sumi-line px-2.5 py-0.5 rounded-full">1 / 46</span>
                             <span id="kanaPreviewRow" class="text-xs font-bold text-aka">Vogais</span>
                         </div>
 
                         <div class="bg-white border-2 border-sumi rounded-2xl py-6 text-center space-y-1">
                             <div id="kanaPreviewChar" class="jp-serif text-7xl font-black text-sumi leading-none">あ</div>
                             <div id="kanaPreviewRomaji" class="text-lg font-extrabold uppercase tracking-widest text-aka pt-2">a</div>
+                        </div>
+
+                        <!-- Botões de Navegação Rápida entre Símbolos -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="navigateKana(-1)" id="btnPrevKana" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi active:translate-y-0.5 transition flex items-center justify-center gap-1.5">
+                                <span>← Anterior</span>
+                                <span id="prevKanaHint" class="text-[11px] font-bold text-sumi-muted">(ん)</span>
+                            </button>
+                            <button type="button" onclick="navigateKana(1)" id="btnNextKana" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm border-2 border-sumi bg-aka text-white hover:bg-aka-dark shadow-[2px_2px_0px_#111111] active:translate-y-0.5 transition flex items-center justify-center gap-1.5">
+                                <span>Próximo</span>
+                                <span id="nextKanaHint" class="text-[11px] font-bold text-white/90">(い) →</span>
+                            </button>
                         </div>
 
                         <div class="space-y-3 text-xs sm:text-sm">
@@ -1632,22 +1645,26 @@
                     selectedKanaId = item.id;
                     renderKanaMatrix();
                     updateKanaDetailCard();
+                    if (window.innerWidth < 1024) {
+                        const card = document.getElementById('kanaDetailAside');
+                        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
                 };
 
                 let classes = 'relative p-2.5 sm:p-3.5 rounded-xl border-2 transition flex flex-col items-center justify-center ';
                 if (isSelected) {
-                    classes += 'bg-aka text-white border-sumi shadow-[3px_3px_0px_#111111] -translate-y-0.5';
+                    classes += 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D] scale-[1.03]';
                 } else if (isLearned) {
-                    classes += 'bg-sumi-washi text-sumi border-sumi hover:border-aka';
+                    classes += 'bg-aka-light/70 text-sumi border-aka hover:border-sumi';
                 } else {
-                    classes += 'bg-white text-sumi border-sumi-line hover:border-sumi';
+                    classes += 'bg-white text-sumi border-sumi-line hover:border-sumi hover:bg-sumi-paper';
                 }
-                btn.className = classes;
 
+                btn.className = classes;
                 btn.innerHTML = `
-                    ${isLearned ? `<span class="absolute top-1 right-1.5 text-[10px] font-black ${isSelected ? 'text-white' : 'text-aka'}">✓</span>` : ''}
-                    <span class="jp-serif text-xl sm:text-2xl font-bold leading-tight">${char}</span>
-                    <span class="text-[11px] font-bold uppercase mt-0.5 ${isSelected ? 'text-white/90' : 'text-sumi-muted'}">${item.r}</span>
+                    ${isLearned ? `<span class="absolute top-1 right-1.5 text-[10px] font-black ${isSelected ? 'text-aka-border' : 'text-aka'}">✓</span>` : ''}
+                    <span class="jp-serif text-xl sm:text-2xl font-black leading-tight">${char}</span>
+                    <span class="text-[10px] sm:text-[11px] font-bold mt-0.5 ${isSelected ? 'text-neutral-300' : 'text-sumi-muted'}">${item.r}</span>
                 `;
                 grid.appendChild(btn);
             });
@@ -1655,18 +1672,31 @@
 
         function updateKanaDetailCard() {
             const list = getActiveKanaList();
-            const item = list.find(k => k.id === selectedKanaId) || list[0];
+            const validItems = list.filter(k => !k.empty);
+            const currentIndex = Math.max(0, validItems.findIndex(k => k.id === selectedKanaId));
+            const item = validItems[currentIndex] || validItems[0];
+            const prevItem = validItems[(currentIndex - 1 + validItems.length) % validItems.length];
+            const nextItem = validItems[(currentIndex + 1) % validItems.length];
+
             const char = currentScript === 'hiragana' ? item.h : item.k;
+            const prevChar = currentScript === 'hiragana' ? prevItem.h : prevItem.k;
+            const nextChar = currentScript === 'hiragana' ? nextItem.h : nextItem.k;
             const tip = currentScript === 'hiragana' ? item.tipH : item.tipK;
             const key = `${currentScript}_${item.id}`;
             const isLearned = learnedSet.has(key);
 
             document.getElementById('kanaBadgeScript').textContent = currentScript === 'hiragana' ? 'Hiragana' : 'Katakana';
+            document.getElementById('kanaPreviewCounter').textContent = `${currentIndex + 1} / ${validItems.length}`;
             document.getElementById('kanaPreviewChar').textContent = char;
             document.getElementById('kanaPreviewRomaji').textContent = item.r;
             document.getElementById('kanaPreviewRow').textContent = item.row;
             document.getElementById('kanaPreviewPron').textContent = item.pron;
             document.getElementById('kanaPreviewTip').textContent = tip;
+
+            const prevHint = document.getElementById('prevKanaHint');
+            const nextHint = document.getElementById('nextKanaHint');
+            if (prevHint) prevHint.textContent = `(${prevChar})`;
+            if (nextHint) nextHint.textContent = `(${nextChar}) →`;
 
             const btn = document.getElementById('btnMarkLearned');
             if (isLearned) {
@@ -1678,13 +1708,27 @@
             }
         }
 
+        function navigateKana(step) {
+            const validItems = getActiveKanaList().filter(k => !k.empty);
+            if (!validItems.length) return;
+            const currentIndex = Math.max(0, validItems.findIndex(k => k.id === selectedKanaId));
+            const nextIndex = (currentIndex + step + validItems.length) % validItems.length;
+            selectedKanaId = validItems[nextIndex].id;
+            renderKanaMatrix();
+            updateKanaDetailCard();
+        }
+
         function toggleKanaLearned() {
             const key = `${currentScript}_${selectedKanaId}`;
+            const item = getActiveKanaList().find(k => k.id === selectedKanaId);
+            const char = item ? (currentScript === 'hiragana' ? item.h : item.k) : '';
+
             if (learnedSet.has(key)) {
                 learnedSet.delete(key);
+                showNotification(`Caractere ${char} desmarcado.`);
             } else {
                 learnedSet.add(key);
-                showNotification('Caractere salvo no seu progresso!');
+                showNotification(`Caractere ${char} marcado como aprendido!`);
             }
             saveKanaProgress();
             renderKanaMatrix();
@@ -1692,182 +1736,354 @@
         }
 
         /* -------------------------------------------------------------------
-           RENDERIZAÇÃO DAS LIÇÕES DE GRAMÁTICA
+           GRAMÁTICA: LIÇÕES N5 E QUIZ INTERATIVO
            ------------------------------------------------------------------- */
         function selectLesson(index) {
-            const lesson = LESSONS_DATA[index];
-            if (!lesson) return;
+            const lesson = LESSONS_DATA[index] || LESSONS_DATA[0];
 
             LESSONS_DATA.forEach((_, idx) => {
                 const btn = document.getElementById(`lesson-btn-${idx}`);
-                if (btn) {
-                    btn.className = idx === index
-                        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-sumi text-white transition'
-                        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition';
+                if (!btn) return;
+                if (idx === index) {
+                    btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-sumi text-white transition';
+                } else {
+                    btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition';
                 }
             });
 
-            const container = document.getElementById('lessonContainer');
-            container.innerHTML = `
-                <header class="border-b-2 border-sumi pb-6 space-y-3">
+            const formulaHtml = lesson.formula.map((part, i) => `
+                <div class="flex-1 min-w-[140px] p-3.5 rounded-2xl border-2 ${part.highlight ? 'border-aka bg-aka-light/70' : 'border-sumi bg-white'} text-center space-y-1">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider ${part.highlight ? 'text-aka' : 'text-sumi-muted'}">${part.label}</div>
+                    <div class="jp-serif text-xl sm:text-2xl font-black ${part.highlight ? 'text-aka' : 'text-sumi'}">${part.jp}</div>
+                    <div class="text-xs font-bold text-sumi">${part.romaji}</div>
+                </div>
+                ${i < lesson.formula.length - 1 ? '<div class="text-lg font-black text-sumi self-center">+</div>' : ''}
+            `).join('');
+
+            const examplesHtml = lesson.examples.map(ex => `
+                <div class="p-4 rounded-2xl border border-sumi-line bg-sumi-paper hover:border-sumi transition space-y-1">
+                    <div class="jp-font text-base sm:text-lg font-extrabold text-sumi">${ex.jp}</div>
+                    <div class="text-xs font-bold text-aka">${ex.romaji}</div>
+                    <div class="text-xs sm:text-sm text-sumi-muted font-medium">${ex.pt}</div>
+                </div>
+            `).join('');
+
+            const quizOptionsHtml = lesson.quiz.options.map((opt, optIdx) => `
+                <button
+                    type="button"
+                    onclick="checkQuiz(${index}, ${optIdx}, ${opt.correct})"
+                    id="quiz-opt-${index}-${optIdx}"
+                    class="w-full text-left px-4 py-3 rounded-xl border-2 border-sumi bg-white hover:bg-sumi-washi text-xs sm:text-sm font-bold text-sumi transition"
+                >
+                    ${opt.text}
+                </button>
+            `).join('');
+
+            document.getElementById('lessonContainer').innerHTML = `
+                <div class="border-b-2 border-sumi pb-5 space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="bg-aka text-white text-xs font-extrabold uppercase px-3 py-1 rounded-full">${lesson.number}</span>
-                        <span class="border border-sumi text-sumi text-xs font-bold px-3 py-1 rounded-full">${lesson.level}</span>
+                        <span class="bg-aka text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">${lesson.number}</span>
+                        <span class="bg-sumi-washi border border-sumi text-sumi text-[11px] font-bold px-2.5 py-0.5 rounded-full">${lesson.level}</span>
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi">${lesson.title}</h2>
-                    <p class="text-sm sm:text-base text-sumi-muted">${lesson.subtitle}</p>
-                </header>
-
-                <div class="space-y-3">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-sumi">1. Fórmula da Estrutura</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        ${lesson.formula.map(part => `
-                            <div class="p-4 rounded-2xl border-2 ${part.highlight ? 'border-aka bg-aka-light' : 'border-sumi bg-sumi-paper'} text-center">
-                                <div class="text-[11px] font-extrabold uppercase ${part.highlight ? 'text-aka' : 'text-sumi-muted'}">${part.label}</div>
-                                <div class="jp-serif text-xl font-black ${part.highlight ? 'text-aka' : 'text-sumi'} mt-1">${part.jp}</div>
-                                <div class="text-xs font-semibold text-sumi-muted mt-1">${part.romaji}</div>
-                            </div>
-                        `).join('')}
-                    </div>
-                    <p class="text-sm text-sumi-muted leading-relaxed pt-2">${lesson.explanation}</p>
+                    <p class="text-sm text-sumi-muted">${lesson.subtitle}</p>
                 </div>
 
-                <div class="space-y-3">
-                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-sumi">2. Exemplos Práticos</h3>
-                    <div class="space-y-3">
-                        ${lesson.examples.map(ex => `
-                            <div class="p-4 rounded-2xl border-2 border-sumi-line hover:border-sumi transition bg-white">
-                                <div class="jp-font text-lg sm:text-xl font-bold text-sumi">${ex.jp}</div>
-                                <div class="text-xs font-bold text-aka mt-1">${ex.romaji}</div>
-                                <div class="text-sm text-sumi-muted mt-1">${ex.pt}</div>
-                            </div>
-                        `).join('')}
+                <div class="bg-sumi-paper border-2 border-sumi rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-sumi-muted">Estrutura da Frase</div>
+                    <div class="flex flex-wrap items-stretch gap-2.5">
+                        ${formulaHtml}
                     </div>
                 </div>
 
-                <div class="bg-sumi text-white rounded-2xl p-5 sm:p-6 border-l-8 border-aka space-y-1.5">
-                    <div class="text-xs font-extrabold uppercase tracking-wider text-aka-border">Nota Importante</div>
-                    <h4 class="font-bold text-base">${lesson.tipTitle}</h4>
-                    <p class="text-sm text-neutral-300 leading-relaxed">${lesson.tipText}</p>
+                <div class="space-y-2">
+                    <h3 class="text-base font-extrabold text-sumi">Como funciona na prática</h3>
+                    <p class="text-sm text-sumi-muted leading-relaxed">${lesson.explanation}</p>
                 </div>
 
-                <div class="bg-sumi-washi border-2 border-sumi rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="space-y-3">
+                    <h3 class="text-base font-extrabold text-sumi">Exemplos Comentados</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        ${examplesHtml}
+                    </div>
+                </div>
+
+                <div class="bg-sumi text-white rounded-2xl p-5 border-2 border-sumi space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-aka-border">★ ${lesson.tipTitle}</div>
+                    <p class="text-xs sm:text-sm text-neutral-200 leading-relaxed">${lesson.tipText}</p>
+                </div>
+
+                <div class="bg-aka-light/45 border-2 border-sumi rounded-2xl p-5 space-y-3">
                     <div class="text-xs font-extrabold uppercase tracking-wider text-aka">Teste Rápido de Fixação</div>
-                    <p class="text-sm font-bold text-sumi">${lesson.quiz.question}</p>
+                    <p class="text-sm font-extrabold text-sumi">${lesson.quiz.question}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        ${lesson.quiz.options.map(opt => `
-                            <button onclick="answerLessonQuiz(${opt.correct}, this)" class="lesson-quiz-opt text-left p-3.5 rounded-xl bg-white border-2 border-sumi text-xs sm:text-sm font-bold hover:bg-sumi hover:text-white transition">
-                                ${opt.text}
-                            </button>
-                        `).join('')}
+                        ${quizOptionsHtml}
                     </div>
-                    <div id="lessonQuizResult" class="hidden text-xs font-extrabold pt-1"></div>
+                    <div id="quizFeedback-${index}" class="hidden text-xs sm:text-sm font-bold pt-1"></div>
                 </div>
             `;
         }
 
-        function answerLessonQuiz(isCorrect, btn) {
-            document.querySelectorAll('.lesson-quiz-opt').forEach(b => {
-                b.className = 'lesson-quiz-opt text-left p-3.5 rounded-xl bg-white border-2 border-sumi text-xs sm:text-sm font-bold transition';
-            });
-            const res = document.getElementById('lessonQuizResult');
-            res.classList.remove('hidden');
+        function checkQuiz(lessonIdx, optionIdx, isCorrect) {
+            const lesson = LESSONS_DATA[lessonIdx];
+            const feedback = document.getElementById(`quizFeedback-${lessonIdx}`);
 
-            if (isCorrect) {
-                btn.className = 'lesson-quiz-opt text-left p-3.5 rounded-xl bg-sumi text-white border-2 border-sumi text-xs sm:text-sm font-bold';
-                res.className = 'text-xs font-extrabold text-sumi pt-1';
-                res.textContent = '✓ Resposta correta! Você dominou este ponto.';
-            } else {
-                btn.className = 'lesson-quiz-opt text-left p-3.5 rounded-xl bg-aka-light text-aka border-2 border-aka text-xs sm:text-sm font-bold';
-                res.className = 'text-xs font-extrabold text-aka pt-1';
-                res.textContent = '✕ Ainda não. Releia a explicação acima e tente novamente.';
+            lesson.quiz.options.forEach((opt, idx) => {
+                const btn = document.getElementById(`quiz-opt-${lessonIdx}-${idx}`);
+                if (!btn) return;
+                if (idx === optionIdx) {
+                    btn.className = isCorrect
+                        ? 'w-full text-left px-4 py-3 rounded-xl border-2 border-sumi bg-sumi text-white text-xs sm:text-sm font-extrabold transition'
+                        : 'w-full text-left px-4 py-3 rounded-xl border-2 border-aka bg-aka text-white text-xs sm:text-sm font-extrabold transition';
+                } else {
+                    btn.className = 'w-full text-left px-4 py-3 rounded-xl border-2 border-sumi-line bg-white/70 text-xs sm:text-sm font-semibold text-sumi-muted transition';
+                }
+            });
+
+            if (feedback) {
+                feedback.classList.remove('hidden');
+                if (isCorrect) {
+                    feedback.className = 'text-xs sm:text-sm font-extrabold text-sumi pt-1';
+                    feedback.textContent = '✓ Resposta correta! Você dominou esse conceito.';
+                } else {
+                    feedback.className = 'text-xs sm:text-sm font-extrabold text-aka pt-1';
+                    feedback.textContent = '✕ Quase lá! Releia a dica em destaque acima e tente novamente.';
+                }
             }
         }
 
         /* -------------------------------------------------------------------
-           NAVEGAÇÃO ENTRE ABAS E MENU SUSPENSO (DROPDOWN DE KANJIS)
+           VOCABULÁRIO INTERATIVO
            ------------------------------------------------------------------- */
-        function closeKanjiDropdown() {
-            const menu = document.getElementById('kanjiDropdownMenu');
-            const btn = document.getElementById('tab-btn-kanjis-group');
-            const chevron = document.getElementById('kanjiDropdownChevron');
-            if (menu) menu.classList.add('hidden');
-            if (btn) btn.setAttribute('aria-expanded', 'false');
-            if (chevron) chevron.classList.remove('rotate-180');
+        function filterVocab(category) {
+            ['todos', 'saudacoes', 'cotidiano'].forEach(cat => {
+                const btn = document.getElementById(`vocab-cat-${cat}`);
+                if (!btn) return;
+                if (cat === category) {
+                    btn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-sumi text-white';
+                } else {
+                    btn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi';
+                }
+            });
+
+            const list = category === 'todos' ? VOCAB_DATA : VOCAB_DATA.filter(v => v.cat === category);
+            const grid = document.getElementById('vocabGrid');
+            if (!grid) return;
+
+            grid.innerHTML = list.map((item, idx) => `
+                <div onclick="toggleVocabCard(this)" class="cursor-pointer bg-sumi-paper hover:bg-white border-2 border-sumi rounded-2xl p-5 transition space-y-2.5 select-none">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${item.cat === 'saudacoes' ? 'bg-aka-light text-aka border border-aka-border' : 'bg-white text-sumi border border-sumi-line'}">
+                            ${item.cat === 'saudacoes' ? 'Saudação' : 'Cotidiano'}
+                        </span>
+                        <span class="text-[11px] font-bold text-sumi-muted">Toque para virar ↻</span>
+                    </div>
+                    <div class="jp-serif text-2xl font-black text-sumi pt-1">${item.jp}</div>
+                    <div class="text-xs font-extrabold text-aka">${item.romaji}</div>
+                    <div class="vocab-answer pt-2 border-t border-sumi-line space-y-1">
+                        <div class="text-sm font-extrabold text-sumi">${item.pt}</div>
+                        <div class="text-xs text-sumi-muted">${item.ex}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleVocabCard(cardEl) {
+            const answer = cardEl.querySelector('.vocab-answer');
+            if (answer) answer.classList.toggle('hidden');
+        }
+
+        /* -------------------------------------------------------------------
+           BUSCA GLOBAL INSTANTÂNEA NO CABEÇALHO
+           ------------------------------------------------------------------- */
+        function handleGlobalSearch(rawQuery) {
+            const box = document.getElementById('globalSearchResults');
+            const raw = (rawQuery || '').trim();
+            const q = raw.toLowerCase();
+
+            if (!q) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const results = [];
+
+            // Buscar em Kanas (básicos + derivados)
+            [...KANA_LIST, ...DAKUTEN_KANA_LIST].forEach(k => {
+                if (k.empty) return;
+                if (k.r.toLowerCase().includes(q) || k.h.includes(raw) || k.k.includes(raw)) {
+                    const isDakuten = DAKUTEN_KANA_LIST.some(d => d.id === k.id);
+                    results.push({
+                        badge: 'Alfabeto',
+                        title: `${k.h} / ${k.k} (${k.r})`,
+                        sub: k.row,
+                        action: () => {
+                            switchTab('alfabeto');
+                            setKanaGroup(isDakuten ? 'dakuten' : 'basic');
+                            selectedKanaId = k.id;
+                            renderKanaMatrix();
+                            updateKanaDetailCard();
+                        }
+                    });
+                }
+            });
+
+            // Buscar nos 78 Kanjis N5
+            KANJI_N5_DATA.forEach(item => {
+                if (
+                    item.kanji.includes(raw) ||
+                    item.onyomi.toLowerCase().includes(q) ||
+                    item.kunyomi.toLowerCase().includes(q) ||
+                    item.traducao.toLowerCase().includes(q)
+                ) {
+                    results.push({
+                        badge: 'Kanji N5',
+                        title: `${item.kanji} — ${item.traducao}`,
+                        sub: `On: ${item.onyomi} | Kun: ${item.kunyomi}`,
+                        action: () => {
+                            selectKanjiSubpage('kanjis-n5');
+                            setKanjiCategory('Todos');
+                            document.getElementById('kanjiSearchInput').value = item.kanji;
+                            renderKanjiTable();
+                        }
+                    });
+                }
+            });
+
+            // Buscar nas Lições de Gramática
+            LESSONS_DATA.forEach((lesson, idx) => {
+                if (lesson.title.toLowerCase().includes(q) || lesson.subtitle.toLowerCase().includes(q)) {
+                    results.push({
+                        badge: 'Gramática',
+                        title: lesson.title,
+                        sub: lesson.subtitle,
+                        action: () => {
+                            switchTab('gramatica');
+                            selectLesson(idx);
+                        }
+                    });
+                }
+            });
+
+            if (results.length === 0) {
+                box.innerHTML = `<div class="p-4 text-xs text-sumi-muted font-semibold">Nenhum resultado para "${raw}".</div>`;
+                box.classList.remove('hidden');
+                return;
+            }
+
+            window._searchActions = results.slice(0, 8).map(r => r.action);
+            box.innerHTML = results.slice(0, 8).map((r, i) => `
+                <button
+                    type="button"
+                    onclick="executeSearchResult(${i})"
+                    class="w-full text-left px-4 py-2.5 hover:bg-aka-light border-b border-sumi-line last:border-b-0 transition flex items-start justify-between gap-2"
+                >
+                    <div>
+                        <div class="text-xs font-extrabold text-sumi">${r.title}</div>
+                        <div class="text-[11px] text-sumi-muted truncate max-w-[200px]">${r.sub}</div>
+                    </div>
+                    <span class="text-[10px] font-extrabold bg-sumi text-white px-2 py-0.5 rounded-full shrink-0">${r.badge}</span>
+                </button>
+            `).join('');
+            box.classList.remove('hidden');
+        }
+
+        function executeSearchResult(idx) {
+            const box = document.getElementById('globalSearchResults');
+            const input = document.getElementById('globalSearchInput');
+            if (window._searchActions && window._searchActions[idx]) {
+                window._searchActions[idx]();
+            }
+            if (box) box.classList.add('hidden');
+            if (input) input.value = '';
+        }
+
+        /* -------------------------------------------------------------------
+           NAVEGAÇÃO ENTRE ABAS, MENU SUSPENSO KANJIS E UTILITÁRIOS
+           ------------------------------------------------------------------- */
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+
+            const targetPanel = document.getElementById(`panel-${tabId}`);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+            }
+
+            const kanjiSubpages = ['como-estudar', 'kanjis-n5', 'kanjis-n4', 'kanjis-n3'];
+            const isKanjiSection = kanjiSubpages.includes(tabId);
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                btn.className = 'nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi';
+            });
+
+            const activeBtnId = isKanjiSection ? 'tab-btn-kanjis-group' : `tab-btn-${tabId}`;
+            const activeBtn = document.getElementById(activeBtnId);
+            if (activeBtn) {
+                activeBtn.className = 'nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]';
+            }
+
+            closeKanjiDropdown();
         }
 
         function toggleKanjiDropdown(event) {
             if (event) event.stopPropagation();
             const menu = document.getElementById('kanjiDropdownMenu');
-            const btn = document.getElementById('tab-btn-kanjis-group');
             const chevron = document.getElementById('kanjiDropdownChevron');
+            const btn = document.getElementById('tab-btn-kanjis-group');
             const isHidden = menu.classList.contains('hidden');
 
             if (isHidden) {
                 menu.classList.remove('hidden');
-                btn.setAttribute('aria-expanded', 'true');
-                chevron.classList.add('rotate-180');
+                if (chevron) chevron.classList.add('rotate-180');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
             } else {
                 closeKanjiDropdown();
             }
         }
 
-        function selectKanjiSubpage(subpageId) {
-            closeKanjiDropdown();
-            switchTab(subpageId);
+        function closeKanjiDropdown() {
+            const menu = document.getElementById('kanjiDropdownMenu');
+            const chevron = document.getElementById('kanjiDropdownChevron');
+            const btn = document.getElementById('tab-btn-kanjis-group');
+            if (menu) menu.classList.add('hidden');
+            if (chevron) chevron.classList.remove('rotate-180');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
 
+        function selectKanjiSubpage(subId) {
             const badgeMap = {
                 'como-estudar': 'Guia',
                 'kanjis-n5': 'N5',
                 'kanjis-n4': 'N4',
                 'kanjis-n3': 'N3'
             };
-            const badgeEl = document.getElementById('kanjiActiveSubLabel');
-            if (badgeEl && badgeMap[subpageId]) {
-                badgeEl.textContent = badgeMap[subpageId];
+            const labelEl = document.getElementById('kanjiActiveSubLabel');
+            if (labelEl && badgeMap[subId]) {
+                labelEl.textContent = badgeMap[subId];
             }
 
             document.querySelectorAll('.kanji-sub-btn').forEach(btn => {
                 btn.classList.remove('bg-aka-light/70');
             });
-            const activeSubBtn = document.getElementById(`sub-btn-${subpageId}`);
+            const activeSubBtn = document.getElementById(`sub-btn-${subId}`);
             if (activeSubBtn) {
                 activeSubBtn.classList.add('bg-aka-light/70');
             }
+
+            switchTab(subId);
         }
 
-        function switchTab(tabName) {
-            closeKanjiDropdown();
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-            const activePanel = document.getElementById(`panel-${tabName}`);
-            if (activePanel) activePanel.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-                btn.className = 'nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi';
-            });
-
-            const isKanjiSection = ['como-estudar', 'kanjis-n5', 'kanjis-n4', 'kanjis-n3'].includes(tabName);
-            const activeBtn = isKanjiSection
-                ? document.getElementById('tab-btn-kanjis-group')
-                : document.getElementById(`tab-btn-${tabName}`);
-
-            if (activeBtn) {
-                activeBtn.className = 'nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]';
-            }
-
-            document.getElementById('globalSearchResults').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        function nextDailyWord() {
+            currentDailyIdx = (currentDailyIdx + 1) % DAILY_WORDS.length;
+            const word = DAILY_WORDS[currentDailyIdx];
+            document.getElementById('dailyReading').textContent = word.reading;
+            document.getElementById('dailyKanji').textContent = word.kanji;
+            document.getElementById('dailyMeaning').textContent = word.meaning;
+            document.getElementById('dailyNote').textContent = word.note;
         }
-
-        document.addEventListener('click', function(event) {
-            const wrapper = document.getElementById('kanjiDropdownWrapper');
-            if (wrapper && !wrapper.contains(event.target)) {
-                closeKanjiDropdown();
-            }
-        });
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') closeKanjiDropdown();
-        });
 
         function renderKanjiN4Preview() {
             const tbody = document.getElementById('kanjiN4TableBody');
@@ -1882,171 +2098,48 @@
                     <td class="py-3.5 px-4 text-xs sm:text-sm font-bold text-sumi">${item.traducao}</td>
                     <td class="py-3.5 px-4 text-right whitespace-nowrap">
                         <div class="jp-font text-sm sm:text-base font-bold text-sumi">${item.exemplo}</div>
-                        <div class="text-[11px] font-medium text-sumi-muted mt-0.5">${item.exemploPt || ''}</div>
+                        <div class="text-[11px] font-medium text-sumi-muted mt-0.5">${item.exemploPt}</div>
                     </td>
                 </tr>
             `).join('');
         }
 
-        /* -------------------------------------------------------------------
-           SEÇÃO 5: VOCABULÁRIO INTERATIVO (FILTRO E CARTÕES REVELÁVEIS)
-           ------------------------------------------------------------------- */
-        function filterVocab(category) {
-            document.querySelectorAll('.vocab-filter-btn').forEach(btn => {
-                btn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi';
-            });
-            const activeBtn = document.getElementById(`vocab-cat-${category}`);
-            if (activeBtn) {
-                activeBtn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-sumi text-white';
-            }
-
-            const grid = document.getElementById('vocabGrid');
-            if (!grid) return;
-
-            const filtered = category === 'todos'
-                ? VOCAB_DATA
-                : VOCAB_DATA.filter(item => item.cat === category);
-
-            grid.innerHTML = filtered.map(item => `
-                <div onclick="this.querySelector('.vocab-meaning').classList.toggle('hidden'); this.querySelector('.vocab-hint').classList.toggle('hidden');" class="cursor-pointer p-5 rounded-2xl border-2 border-sumi bg-sumi-paper hover:bg-aka-light/40 hover:border-aka transition space-y-2 flex flex-col justify-between">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-aka">${item.cat === 'saudacoes' ? 'Saudação' : 'Cotidiano'}</span>
-                        <div class="jp-serif text-2xl font-black text-sumi mt-1">${item.jp}</div>
-                        <div class="text-xs font-bold text-sumi-muted mt-0.5">${item.romaji}</div>
-                    </div>
-                    <div class="pt-3 border-t border-sumi-line">
-                        <div class="vocab-hint text-xs font-bold text-aka">Clique para ver a tradução ▾</div>
-                        <div class="vocab-meaning hidden space-y-1">
-                            <div class="text-sm font-extrabold text-sumi">${item.pt}</div>
-                            <div class="text-xs text-sumi-muted">${item.ex}</div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        /* -------------------------------------------------------------------
-           BUSCA GLOBAL INSTANTÂNEA NO CABEÇALHO
-           ------------------------------------------------------------------- */
-        function handleGlobalSearch(rawQuery) {
-            const box = document.getElementById('globalSearchResults');
-            const raw = rawQuery.trim();
-            const q = raw.toLowerCase();
-
-            if (!q) {
-                box.classList.add('hidden');
-                return;
-            }
-
-            const results = [];
-
-            // Busca nos 78 Kanjis N5
-            KANJI_N5_DATA.forEach(item => {
-                if (
-                    item.kanji.includes(raw) ||
-                    item.onyomi.toLowerCase().includes(q) ||
-                    item.kunyomi.toLowerCase().includes(q) ||
-                    item.traducao.toLowerCase().includes(q) ||
-                    (item.exemploPt && item.exemploPt.toLowerCase().includes(q))
-                ) {
-                    results.push({
-                        tag: 'Kanji N5',
-                        title: `${item.kanji} — ${item.traducao}`,
-                        sub: `On: ${item.onyomi} | Kun: ${item.kunyomi}`,
-                        action: () => {
-                            selectKanjiSubpage('kanjis-n5');
-                            setKanjiCategory('Todos');
-                            document.getElementById('kanjiSearchInput').value = item.kanji;
-                            renderKanjiTable();
-                        }
-                    });
-                }
-            });
-
-            // Busca em Kanas (Básicos + Dakuten/Handakuten)
-            [...KANA_LIST, ...DAKUTEN_KANA_LIST].forEach(k => {
-                if (!k.empty && (k.r.includes(q) || k.h === q || k.k === q)) {
-                    const isDakuten = DAKUTEN_KANA_LIST.some(d => d.id === k.id);
-                    results.push({
-                        tag: isDakuten ? 'Alfabeto (゛/゜)' : 'Alfabeto',
-                        title: `${k.h} / ${k.k} (${k.r.toUpperCase()})`,
-                        sub: k.pron,
-                        action: () => {
-                            switchTab('alfabeto');
-                            setKanaGroup(isDakuten ? 'dakuten' : 'basic');
-                            selectedKanaId = k.id;
-                            renderKanaMatrix();
-                            updateKanaDetailCard();
-                        }
-                    });
-                }
-            });
-
-            // Busca em Lições
-            LESSONS_DATA.forEach((l, idx) => {
-                if (l.title.toLowerCase().includes(q) || l.subtitle.toLowerCase().includes(q)) {
-                    results.push({
-                        tag: l.number,
-                        title: l.title,
-                        sub: l.subtitle,
-                        action: () => {
-                            switchTab('gramatica');
-                            selectLesson(idx);
-                        }
-                    });
-                }
-            });
-
-            if (results.length === 0) {
-                box.innerHTML = `<div class="p-4 text-xs text-sumi-muted">Nenhum resultado encontrado para "<strong>${raw}</strong>".</div>`;
-            } else {
-                box.innerHTML = results.slice(0, 7).map((r, i) => `
-                    <button id="search-res-item-${i}" class="w-full text-left px-4 py-3 hover:bg-aka-light border-b border-sumi-line last:border-0 transition block">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold text-sumi">${r.title}</span>
-                            <span class="text-[10px] font-bold uppercase text-aka">${r.tag}</span>
-                        </div>
-                        <div class="text-[11px] text-sumi-muted truncate mt-0.5">${r.sub}</div>
-                    </button>
-                `).join('');
-
-                results.slice(0, 7).forEach((r, i) => {
-                    document.getElementById(`search-res-item-${i}`).onclick = () => {
-                        r.action();
-                        document.getElementById('globalSearchInput').value = '';
-                        box.classList.add('hidden');
-                    };
-                });
-            }
-            box.classList.remove('hidden');
-        }
-
-        /* -------------------------------------------------------------------
-           PALAVRA DO DIA E NOTIFICAÇÕES
-           ------------------------------------------------------------------- */
-        function nextDailyWord() {
-            currentDailyIdx = (currentDailyIdx + 1) % DAILY_WORDS.length;
-            const w = DAILY_WORDS[currentDailyIdx];
-            document.getElementById('dailyReading').textContent = w.reading;
-            document.getElementById('dailyKanji').textContent = w.kanji;
-            document.getElementById('dailyMeaning').textContent = w.meaning;
-            document.getElementById('dailyNote').textContent = w.note;
-        }
-
-        let toastTimer;
-        function showNotification(message) {
+        let toastTimer = null;
+        function showNotification(msg) {
             const box = document.getElementById('toastBox');
-            document.getElementById('toastText').textContent = message;
+            const text = document.getElementById('toastText');
+            if (!box || !text) return;
+            text.textContent = msg;
             box.classList.remove('translate-y-24', 'opacity-0');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 box.classList.add('translate-y-24', 'opacity-0');
-            }, 3200);
+            }, 2400);
         }
 
-        /* -------------------------------------------------------------------
-           INICIALIZAÇÃO AO CARREGAR A PÁGINA
-           ------------------------------------------------------------------- */
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('kanjiDropdownWrapper');
+            if (wrapper && !wrapper.contains(event.target)) {
+                closeKanjiDropdown();
+            }
+            const searchInput = document.getElementById('globalSearchInput');
+            const searchResults = document.getElementById('globalSearchResults');
+            if (searchInput && searchResults && !searchInput.contains(event.target) && !searchResults.contains(event.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closeKanjiDropdown();
+
+            const alfabetoPanel = document.getElementById('panel-alfabeto');
+            const isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+            if (alfabetoPanel && !alfabetoPanel.classList.contains('hidden') && !isTyping) {
+                if (event.key === 'ArrowRight') navigateKana(1);
+                if (event.key === 'ArrowLeft') navigateKana(-1);
+            }
+        });
+
         window.onload = function() {
             updateProgressUI();
             renderKanaMatrix();
@@ -2055,6 +2148,21 @@
             filterVocab('todos');
             renderKanjiTable();
             renderKanjiN4Preview();
+
+            // Suporte a deslizar (swipe) no cartão de Kanas no celular
+            const detailCard = document.getElementById('kanaDetailAside');
+            if (detailCard) {
+                let touchStartX = 0;
+                detailCard.addEventListener('touchstart', (e) => {
+                    touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+                detailCard.addEventListener('touchend', (e) => {
+                    const diffX = e.changedTouches[0].screenX - touchStartX;
+                    if (Math.abs(diffX) > 45) {
+                        navigateKana(diffX < 0 ? 1 : -1);
+                    }
+                }, { passive: true });
+            }
         };
     </script>
 </body>
