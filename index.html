@@ -118,7 +118,7 @@
                 <span class="font-semibold tracking-wide uppercase text-[11px]">Acervo Aberto de Língua Japonesa • JLPT N5</span>
             </div>
             <div class="text-neutral-300 text-[11px] flex flex-wrap items-center gap-3">
-                <span>Kanas: <strong id="topKanaBadge" class="text-white">0/92</strong></span>
+                <span>Kanas: <strong id="topKanaBadge" class="text-white">0/142</strong></span>
                 <span class="text-neutral-600">|</span>
                 <span>Kanjis N5: <strong id="topKanjiBadge" class="text-aka-border">0/78</strong></span>
             </div>
@@ -173,7 +173,7 @@
 
             <!-- Menu de Navegação por Abas -->
             <nav class="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible pb-3 pt-1 no-scrollbar relative" aria-label="Menu principal">
-                <button onclick="switchTab('inicio')" id="tab-btn-inicio" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
+                <button onclick="switchTab('inicio')" id="tab-btn-inicio" class="nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]">
                     <span>Início</span>
                 </button>
                 <button onclick="switchTab('alfabeto')" id="tab-btn-alfabeto" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
@@ -193,9 +193,9 @@
                         id="tab-btn-kanjis-group"
                         aria-expanded="false"
                         aria-haspopup="true"
-                        class="nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]"
+                        class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi"
                     >
-                        <span class="jp-font text-aka-border font-black">漢</span>
+                        <span class="jp-font text-aka font-black">漢</span>
                         <span>Kanjis</span>
                         <span id="kanjiActiveSubLabel" class="text-[10px] bg-aka text-white px-1.5 py-0.5 rounded font-black">N5</span>
                         <svg id="kanjiDropdownChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -259,7 +259,7 @@
         <!-- ===================================================================== -->
         <!-- SEÇÃO 1: INÍCIO (HERO BANDEIRA DO JAPÃO + PROGRESSO + TRILHA)         -->
         <!-- ===================================================================== -->
-        <section id="panel-inicio" class="tab-panel hidden space-y-10">
+        <section id="panel-inicio" class="tab-panel space-y-10">
 
             <!-- Hero Card Inspirado na Bandeira do Japão -->
             <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-10 shadow-[6px_6px_0px_#111111] relative overflow-hidden">
@@ -340,7 +340,7 @@
                             </div>
                             <h3 class="font-bold text-sumi text-sm">Hiragana & Katakana</h3>
                             <p class="text-xs text-sumi-muted leading-relaxed">
-                                Domine os 46 sons básicos para ler palavras sem depender de romaji.
+                                Domine os 46 sons básicos e os 25 derivados para ler sem depender de romaji.
                             </p>
                         </div>
 
@@ -364,7 +364,7 @@
                             </div>
                             <h3 class="font-bold text-sumi text-sm">78 Kanjis N5</h3>
                             <p class="text-xs text-sumi-muted leading-relaxed">
-                                Estude leituras On'yomi, Kun'yomi e frases reais com furigana.
+                                Estude leituras On'yomi, Kun'yomi e frases reais com furigana e tradução.
                             </p>
                         </div>
                     </div>
@@ -373,8 +373,8 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-sumi-washi border border-sumi-line rounded-2xl p-4">
                         <div class="space-y-1.5">
                             <div class="flex justify-between text-xs font-bold">
-                                <span>Alfabetos (Hiragana + Katakana)</span>
-                                <span id="progressKanaText" class="text-sumi">0/92 (0%)</span>
+                                <span>Alfabetos (Básicos + Derivados)</span>
+                                <span id="progressKanaText" class="text-sumi">0/142 (0%)</span>
                             </div>
                             <div class="w-full h-2.5 bg-white border border-sumi rounded-full overflow-hidden">
                                 <div id="progressKanaFill" class="h-full bg-sumi transition-all duration-300" style="width: 0%"></div>
@@ -401,7 +401,7 @@
             <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
                     <div>
-                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Silabários Japoneses • 46 Caracteres</span>
+                        <span id="kanaHeaderSubtitle" class="text-xs font-extrabold text-aka uppercase tracking-widest">Silabários Japoneses • 46 Básicos + 25 Derivados</span>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Tabela Interativa de Hiragana & Katakana</h2>
                         <p class="text-sm text-sumi-muted mt-1">Clique em qualquer caractere para ver a pronúncia, dica de memorização e salvar seu progresso.</p>
                     </div>
@@ -417,40 +417,82 @@
                     </div>
                 </div>
 
+                <!-- Sub-filtro: 46 Básicos (Seion) vs 25 Derivados (Dakuten ゛ / Handakuten ゜) -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-sumi-paper border border-sumi-line rounded-2xl p-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setKanaGroup('basic')" id="kana-group-basic" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-sumi bg-aka text-white transition">
+                            46 Básicos (Seion)
+                        </button>
+                        <button onclick="setKanaGroup('dakuten')" id="kana-group-dakuten" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            25 Derivados: Dakuten (゛) & Handakuten (゜)
+                        </button>
+                    </div>
+                    <span class="text-[11px] font-semibold text-sumi-muted">
+                        Ex.: か (ka) + ゛ = <strong>が (ga)</strong> | は (ha) + ゜ = <strong>ぱ (pa)</strong>
+                    </span>
+                </div>
+
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                    <!-- Matriz dos 46 Kanas -->
-                    <div class="lg:col-span-2">
+                    <!-- Coluna Esquerda (2/3): Matriz dos Kanas + Nota de Junções (Yōon) -->
+                    <div class="lg:col-span-2 space-y-5">
                         <div class="grid grid-cols-5 gap-2 sm:gap-2.5" id="kanaMatrixGrid">
                             <!-- Preenchido via JavaScript (renderKanaMatrix) -->
                         </div>
+
+                        <!-- Quadro Rápido de Junções (Yōon: ゃ, ゅ, ょ) -->
+                        <div class="bg-sumi-washi border-2 border-sumi rounded-2xl p-4 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="bg-sumi text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Dica Extra</span>
+                                <h3 class="text-xs sm:text-sm font-extrabold text-sumi">Sons Combinados — Yōon (ゃ・ゅ・ょ pequenos)</h3>
+                            </div>
+                            <p class="text-xs text-sumi-muted leading-relaxed">
+                                Quando <strong class="text-sumi jp-font">ゃ (ya)</strong>, <strong class="text-sumi jp-font">ゅ (yu)</strong> ou <strong class="text-sumi jp-font">ょ (yo)</strong> aparecem escritos em tamanho menor após uma sílaba terminada em <em>-i</em>, os dois sons se fundem em uma única sílaba:
+                            </p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
+                                <div class="bg-white border border-sumi-line rounded-xl p-2 text-center">
+                                    <span class="jp-font font-black text-sumi">きゃ / キャ</span>
+                                    <span class="block text-[11px] font-bold text-aka">kya</span>
+                                </div>
+                                <div class="bg-white border border-sumi-line rounded-xl p-2 text-center">
+                                    <span class="jp-font font-black text-sumi">しゃ / シャ</span>
+                                    <span class="block text-[11px] font-bold text-aka">sha</span>
+                                </div>
+                                <div class="bg-white border border-sumi-line rounded-xl p-2 text-center">
+                                    <span class="jp-font font-black text-sumi">ちゃ / チャ</span>
+                                    <span class="block text-[11px] font-bold text-aka">cha</span>
+                                </div>
+                                <div class="bg-white border border-sumi-line rounded-xl p-2 text-center">
+                                    <span class="jp-font font-black text-sumi">りょ / リョ</span>
+                                    <span class="block text-[11px] font-bold text-aka">ryo</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Painel Lateral de Detalhes do Caractere Selecionado -->
-                    <aside class="bg-sumi-paper border-2 border-sumi rounded-2xl p-6 space-y-5 sticky top-28">
+                    <!-- Coluna Direita (1/3): Cartão de Inspeção do Caractere Selecionado -->
+                    <aside class="bg-sumi-paper border-2 border-sumi rounded-3xl p-6 shadow-[4px_4px_0px_#BC002D] space-y-5 lg:sticky lg:top-28">
                         <div class="flex items-center justify-between">
-                            <span id="kanaBadgeScript" class="text-xs font-extrabold uppercase tracking-wider bg-aka text-white px-3 py-1 rounded-full">
-                                Hiragana
-                            </span>
-                            <span id="kanaPreviewRow" class="text-xs font-bold text-sumi-muted">Vogais</span>
+                            <span id="kanaBadgeScript" class="text-[11px] font-extrabold uppercase tracking-wider bg-sumi text-white px-3 py-1 rounded-full">Hiragana</span>
+                            <span id="kanaPreviewRow" class="text-xs font-bold text-aka">Vogais</span>
                         </div>
 
-                        <div class="bg-white border-2 border-sumi rounded-2xl py-6 text-center shadow-[3px_3px_0px_#BC002D]">
-                            <div id="kanaPreviewChar" class="jp-serif text-7xl font-black text-sumi">あ</div>
-                            <div id="kanaPreviewRomaji" class="text-lg font-extrabold uppercase text-aka mt-2 tracking-widest">a</div>
+                        <div class="bg-white border-2 border-sumi rounded-2xl py-6 text-center space-y-1">
+                            <div id="kanaPreviewChar" class="jp-serif text-7xl font-black text-sumi leading-none">あ</div>
+                            <div id="kanaPreviewRomaji" class="text-lg font-extrabold uppercase tracking-widest text-aka pt-2">a</div>
                         </div>
 
-                        <div class="space-y-3 text-sm">
-                            <div class="p-3.5 rounded-xl bg-white border border-sumi-line">
+                        <div class="space-y-3 text-xs sm:text-sm">
+                            <div class="p-3.5 rounded-xl bg-white border border-sumi-line space-y-1">
                                 <div class="text-[11px] font-extrabold uppercase text-sumi-muted">Pronúncia</div>
-                                <p id="kanaPreviewPron" class="font-semibold text-sumi mt-0.5">Som aberto de "A", como em "casa".</p>
+                                <p id="kanaPreviewPron" class="font-semibold text-sumi leading-relaxed">Som de "A" aberto, como em "casa".</p>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-aka-light/50 border border-aka-border">
-                                <div class="text-[11px] font-extrabold uppercase text-aka">Dica Visual</div>
-                                <p id="kanaPreviewTip" class="text-xs sm:text-sm text-sumi mt-0.5">Lembra um "a" minúsculo cursivo com uma cruz.</p>
+                            <div class="p-3.5 rounded-xl bg-aka-light/50 border border-aka-border space-y-1">
+                                <div class="text-[11px] font-extrabold uppercase text-aka">Dica de Memorização</div>
+                                <p id="kanaPreviewTip" class="text-sumi leading-relaxed">Lembra uma letra "A" com um laço arredondado.</p>
                             </div>
                         </div>
 
-                        <button onclick="toggleKanaLearned()" id="btnMarkLearned" class="w-full py-3 px-4 rounded-xl font-bold text-sm border-2 border-sumi transition flex items-center justify-center gap-2 bg-white text-sumi hover:bg-aka hover:text-white hover:border-sumi">
+                        <button onclick="toggleKanaLearned()" id="btnMarkLearned" class="w-full py-3 px-4 rounded-xl font-bold text-sm border-2 border-sumi transition flex items-center justify-center gap-2 bg-white text-sumi hover:bg-aka hover:text-white">
                             <span>+ Marcar como aprendido</span>
                         </button>
                     </aside>
@@ -464,7 +506,7 @@
         <section id="panel-gramatica" class="tab-panel hidden space-y-8">
             <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
                 <!-- Seletor de Lições -->
-                <div class="flex flex-wrap items-center gap-2 pb-2">
+                <div class="flex flex-wrap items-center gap-2 pb-1">
                     <button onclick="selectLesson(0)" id="lesson-btn-0" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-sumi text-white transition">
                         Lição 01: Partícula は
                     </button>
@@ -476,6 +518,14 @@
                     </button>
                 </div>
 
+                <!-- Nota Didática sobre Espaçamento no Japonês -->
+                <div class="bg-aka-light/60 border border-aka-border rounded-2xl px-4 py-3 text-xs text-sumi flex items-start gap-2.5">
+                    <span class="font-black text-aka text-sm leading-none mt-0.5">ℹ</span>
+                    <p class="leading-relaxed">
+                        <strong>Nota sobre leitura:</strong> Nas lições iniciais abaixo, inserimos <strong>espaços</strong> entre as palavras e partículas para facilitar a visualização. Na escrita japonesa real (como na tabela de Kanjis), as frases são escritas continuamente sem espaços.
+                    </p>
+                </div>
+
                 <!-- Conteúdo Dinâmico da Lição Selecionada -->
                 <article id="lessonContainer" class="space-y-6">
                     <!-- Preenchido via JavaScript (selectLesson) -->
@@ -484,50 +534,44 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- SEÇÃO 4A: COMO ESTUDAR KANJIS (DICAS DE LEITURA + MODELO 大)         -->
+        <!-- SEÇÃO 4A: COMO ESTUDAR KANJIS (GUIA VISUAL DE LEITURA DA TABELA)      -->
         <!-- ===================================================================== -->
         <section id="panel-como-estudar" class="tab-panel hidden space-y-8">
             <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-sumi pb-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="bg-aka text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Guia Visual</span>
-                            <span class="text-xs font-bold text-sumi-muted">N5 漢字早見表 | JLPT Gachi Taisaku</span>
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1.5">Dicas para a leitura da tabela de kanji</h2>
+                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Guia de Leitura • Passo a Passo</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Dicas para a leitura da tabela de kanji</h2>
+                        <p class="text-sm text-sumi-muted mt-1">Entenda como cada coluna da tabela funciona usando o kanji <strong class="text-sumi jp-font">「大」</strong> como exemplo.</p>
                     </div>
-                    <div class="hanko-stamp px-2.5 py-1 rounded text-xs self-start">
-                        漢字<br>入門
+                    <div class="hanko-stamp px-3 py-1.5 rounded text-xs self-start">
+                        漢字<br>読解
                     </div>
                 </div>
 
-                <!-- Quadro Visual Modelo da Linha de Kanji (大) -->
-                <div class="bg-sumi-paper border-2 border-sumi rounded-2xl p-4 sm:p-6 overflow-x-auto">
-                    <div class="min-w-[540px]">
-                        <div class="grid grid-cols-12 text-xs font-extrabold uppercase tracking-wider text-sumi-muted border-b-2 border-sumi pb-2.5">
-                            <div class="col-span-2 text-center">① 漢字</div>
-                            <div class="col-span-3">② おんよみ</div>
-                            <div class="col-span-3">③ くんよみ</div>
-                            <div class="col-span-2">④ Tradução</div>
-                            <div class="col-span-2 text-right">⑤ Exemplo</div>
+                <!-- Diagrama Visual com o Exemplo 「大」 -->
+                <div class="bg-sumi-paper border-2 border-sumi rounded-2xl p-5 sm:p-6 overflow-x-auto">
+                    <div class="min-w-[640px]">
+                        <div class="grid grid-cols-5 text-xs font-extrabold uppercase tracking-wider text-sumi-muted pb-2 border-b-2 border-sumi">
+                            <div class="text-center">① 漢字</div>
+                            <div>② おんよみ</div>
+                            <div>③ くんよみ</div>
+                            <div>④ Tradução</div>
+                            <div class="text-right">⑤ Exemplo</div>
                         </div>
-                        <div class="grid grid-cols-12 items-center pt-4 pb-2">
-                            <div class="col-span-2 text-center">
-                                <span class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white border-2 border-aka jp-serif text-4xl font-black text-sumi shadow-[2px_2px_0px_#BC002D]">
-                                    大
-                                </span>
+                        <div class="grid grid-cols-5 items-center py-4">
+                            <div class="flex justify-center">
+                                <span class="w-14 h-14 rounded-2xl border-2 border-aka bg-white flex items-center justify-center jp-serif text-3xl font-black text-sumi shadow-[2px_2px_0px_#111111]">大</span>
                             </div>
-                            <div class="col-span-3 jp-font text-base sm:text-lg font-bold text-sumi">
-                                ダイ　タイ
+                            <div class="jp-font text-base font-extrabold text-sumi">ダイ　タイ</div>
+                            <div class="flex flex-wrap items-center gap-2 jp-font text-sm font-bold">
+                                <span class="px-2.5 py-1 rounded-lg bg-aka-light border border-aka text-aka">おお-</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-sumi text-white">おお(きい)</span>
                             </div>
-                            <div class="col-span-3 jp-font text-base sm:text-lg font-bold text-sumi">
-                                <span class="bg-aka-light text-aka px-1.5 py-0.5 rounded border border-aka-border">おお-</span>　<span class="bg-sumi text-white px-1.5 py-0.5 rounded">おお(きい)</span>
-                            </div>
-                            <div class="col-span-2 font-extrabold text-sm sm:text-base text-sumi">
-                                Grande
-                            </div>
-                            <div class="col-span-2 text-right jp-font text-base sm:text-lg font-bold text-sumi">
-                                <ruby>大<rt>おお</rt></ruby>きいいぬ
+                            <div class="text-base font-extrabold text-sumi">Grande</div>
+                            <div class="text-right">
+                                <div class="jp-font text-lg font-black text-sumi"><ruby>大<rt>おお</rt></ruby>きいいぬ</div>
+                                <div class="text-[11px] font-semibold text-sumi-muted">Cachorro grande</div>
                             </div>
                         </div>
                     </div>
@@ -557,7 +601,7 @@
                         </p>
                     </div>
 
-                    <!-- Ponto 3 (com 3.1 e 3.2) -->
+                    <!-- Ponto 3 (com 3.1 e 3.2 corrigido para Parênteses) -->
                     <div class="p-4 rounded-2xl border-2 border-sumi bg-aka-light/40 space-y-2 md:col-span-2 lg:col-span-1">
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 rounded-full bg-sumi text-white text-xs font-black flex items-center justify-center">3</span>
@@ -591,10 +635,10 @@
                     <div class="p-4 rounded-2xl border-2 border-sumi bg-white space-y-1.5">
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 rounded-full bg-aka text-white text-xs font-black flex items-center justify-center">5</span>
-                            <h3 class="font-extrabold text-sm text-sumi">Exemplo com Furigana</h3>
+                            <h3 class="font-extrabold text-sm text-sumi">Exemplo com Furigana & Tradução</h3>
                         </div>
                         <p class="text-xs sm:text-sm text-sumi-muted leading-relaxed">
-                            Para finalizar, aqui é um exemplo rápido de como utilizar o kanji na prática, com a leitura em hiragana (<em>furigana</em>) logo acima do ideograma.
+                            Para finalizar, aqui é um exemplo rápido de como utilizar o kanji na prática, com a leitura em hiragana (<em>furigana</em>) logo acima do ideograma e a tradução logo abaixo.
                         </p>
                     </div>
 
@@ -602,10 +646,10 @@
                     <div class="p-4 rounded-2xl border-2 border-sumi bg-sumi text-white space-y-1.5">
                         <div class="flex items-center gap-2">
                             <span class="w-6 h-6 rounded-full bg-aka text-white text-xs font-black flex items-center justify-center">6</span>
-                            <h3 class="font-extrabold text-sm text-white">Observação Especial (*)</h3>
+                            <h3 class="font-extrabold text-sm text-white">Leituras Especiais (*)</h3>
                         </div>
                         <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-                            Palavras com asterisco (<strong class="text-aka-border">*</strong>) indicam uso especial, exceções fonéticas ou leituras irregulares no idioma.
+                            Leituras com asterisco (<strong class="text-aka-border">*</strong>) indicam uso contextual ou variação sonora (ex.: <span class="jp-font text-white font-bold">よん*</span> em 四 ou <span class="jp-font text-white font-bold">ばち*</span> em 一か八か). Kanjis sem leitura japonesa aparecem como <em>"Sem leitura kun"</em>.
                         </p>
                     </div>
                 </div>
@@ -623,121 +667,84 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- SEÇÃO 4B: KANJIS N5 (TABELA COMPLETA E PESQUISÁVEL DOS 78 KANJIS)     -->
+        <!-- SEÇÃO 4B: KANJIS N5 (TABELA INTERATIVA COMPLETA DOS 78 KANJIS)        -->
         <!-- ===================================================================== -->
-        <section id="panel-kanjis-n5" class="tab-panel space-y-8">
+        <section id="panel-kanjis-n5" class="tab-panel hidden space-y-8">
             <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
-
-                <!-- Cabeçalho + Controles da Tabela -->
-                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b-2 border-sumi pb-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Lista Oficial de Estudo • 78 Caracteres</span>
-                            <button onclick="selectKanjiSubpage('como-estudar')" class="text-xs font-extrabold text-sumi underline hover:text-aka transition">
-                                📖 Dicas de leitura
-                            </button>
+                            <span class="bg-aka text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">JLPT N5 • Completo</span>
+                            <span class="text-xs font-bold text-sumi-muted">Estudados: <strong id="kanjiTableCounter" class="text-sumi">0 / 78</strong></span>
                         </div>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Tabela Completa de Kanjis JLPT N5</h2>
-                        <p class="text-sm text-sumi-muted mt-1">
-                            Filtre por categoria, pesquise por leitura ou significado e marque cada Kanji conforme for dominando.
-                        </p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1.5">Tabela Completa de Kanjis JLPT N5</h2>
+                        <p class="text-sm text-sumi-muted mt-1">Marque os kanjis já memorizados, filtre por tema ou oculte o furigana para testar sua leitura.</p>
                     </div>
 
-                    <!-- Controles: Furigana Toggle + Contador -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="bg-sumi-washi border-2 border-sumi rounded-xl px-3.5 py-2 text-xs font-bold">
-                            Estudados: <span id="kanjiTableCounter" class="text-aka font-black">0 / 78</span>
-                        </div>
-                        <button
-                            onclick="toggleFuriganaMode()"
-                            id="btnToggleFurigana"
-                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-sumi bg-sumi text-white hover:bg-aka transition flex items-center gap-2"
-                        >
-                            <span id="furiganaEyeIcon">👁</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="selectKanjiSubpage('como-estudar')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            📖 Como ler a tabela
+                        </button>
+                        <button onclick="toggleFuriganaMode()" id="btnToggleFurigana" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 border-sumi bg-sumi text-white hover:bg-aka transition flex items-center gap-2">
                             <span id="furiganaBtnLabel">Ocultar Furigana</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Barra de Busca + Filtros por Categoria -->
-                <div class="space-y-4">
-                    <!-- Campo de Busca Instantânea -->
+                <!-- Barra de Pesquisa Interna + Filtros de Categoria -->
+                <div class="space-y-3">
                     <div class="relative">
                         <input
                             type="text"
                             id="kanjiSearchInput"
                             oninput="renderKanjiTable()"
-                            placeholder="Filtrar tabela por Kanji (ex: 大), leitura おんよみ/くんよみ (ex: ダイ, おお) ou tradução (ex: Grande, Água)..."
-                            class="w-full pl-11 pr-10 py-3 text-sm bg-sumi-paper border-2 border-sumi rounded-2xl focus:bg-white focus:border-aka outline-none transition placeholder:text-neutral-400"
+                            placeholder="Filtrar por kanji (ex: 大), leitura (dai, ookii), tradução (grande) ou exemplo..."
+                            class="w-full pl-10 pr-24 py-3 text-sm bg-sumi-paper border-2 border-sumi rounded-xl focus:bg-white focus:border-aka outline-none transition"
                         >
-                        <svg class="w-5 h-5 text-sumi absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-sumi absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
-                        <button
-                            onclick="clearKanjiFilters()"
-                            id="btnClearKanjiSearch"
-                            class="hidden absolute right-3.5 top-3 text-xs font-extrabold text-aka hover:underline"
-                        >
+                        <button onclick="clearKanjiFilters()" id="btnClearKanjiSearch" class="hidden absolute right-3 top-2.5 text-xs font-extrabold text-aka hover:underline px-2 py-1">
                             Limpar
                         </button>
                     </div>
 
-                    <!-- Botões de Categoria -->
-                    <div class="flex flex-wrap gap-2" id="kanjiCategoryButtons">
-                        <button onclick="setKanjiCategory('Todos')" data-cat="Todos" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-sumi bg-aka text-white transition">
-                            Todos (78)
-                        </button>
-                        <button onclick="setKanjiCategory('Números')" data-cat="Números" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Números (13)
-                        </button>
-                        <button onclick="setKanjiCategory('Tempo & Natureza')" data-cat="Tempo & Natureza" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Tempo & Natureza (11)
-                        </button>
-                        <button onclick="setKanjiCategory('Tamanho & Posição')" data-cat="Tamanho & Posição" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Tamanho & Posição (10)
-                        </button>
-                        <button onclick="setKanjiCategory('Tempo & Direções')" data-cat="Tempo & Direções" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Tempo & Direções (7)
-                        </button>
-                        <button onclick="setKanjiCategory('Ações & Tempo')" data-cat="Ações & Tempo" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Ações & Tempo (3)
-                        </button>
-                        <button onclick="setKanjiCategory('Pessoas & Comunicação')" data-cat="Pessoas & Comunicação" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Pessoas & Comunicação (10)
-                        </button>
-                        <button onclick="setKanjiCategory('Ações & Escola')" data-cat="Ações & Escola" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Ações & Escola (10)
-                        </button>
-                        <button onclick="setKanjiCategory('Cotidiano')" data-cat="Cotidiano" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Cotidiano (14)
-                        </button>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setKanjiCategory('Todos')" data-cat="Todos" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-sumi bg-aka text-white transition">Todos (78)</button>
+                        <button onclick="setKanjiCategory('Números')" data-cat="Números" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Números</button>
+                        <button onclick="setKanjiCategory('Tempo & Natureza')" data-cat="Tempo & Natureza" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Tempo & Natureza</button>
+                        <button onclick="setKanjiCategory('Tamanho & Posição')" data-cat="Tamanho & Posição" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Tamanho & Posição</button>
+                        <button onclick="setKanjiCategory('Tempo & Direções')" data-cat="Tempo & Direções" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Tempo & Direções</button>
+                        <button onclick="setKanjiCategory('Pessoas & Comunicação')" data-cat="Pessoas & Comunicação" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Pessoas & Comunicação</button>
+                        <button onclick="setKanjiCategory('Ações & Tempo')" data-cat="Ações & Tempo" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Ações & Tempo</button>
+                        <button onclick="setKanjiCategory('Ações & Escola')" data-cat="Ações & Escola" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Ações & Escola</button>
+                        <button onclick="setKanjiCategory('Cotidiano')" data-cat="Cotidiano" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">Cotidiano</button>
                     </div>
                 </div>
 
-                <!-- Tabela Responsiva com as 5 Colunas Exatas + Coluna de Progresso -->
+                <!-- Tabela Responsiva -->
                 <div id="kanjiTableWrapper" class="overflow-x-auto rounded-2xl border-2 border-sumi">
-                    <table class="w-full text-left border-collapse min-w-[720px]">
+                    <table class="w-full text-left border-collapse min-w-[760px]">
                         <thead>
                             <tr class="bg-sumi text-white text-xs sm:text-sm uppercase tracking-wider border-b-2 border-aka">
-                                <th class="py-3.5 px-3 text-center w-14" title="Marcar como estudado">✓</th>
-                                <th class="py-3.5 px-4 text-center w-24">漢字</th>
+                                <th class="py-3.5 px-3 text-center w-14">✓</th>
+                                <th class="py-3.5 px-4 text-center w-20">漢字</th>
                                 <th class="py-3.5 px-4">おんよみ</th>
                                 <th class="py-3.5 px-4">くんよみ</th>
                                 <th class="py-3.5 px-4">Tradução</th>
-                                <th class="py-3.5 px-4 text-right">Exemplo</th>
+                                <th class="py-3.5 px-4 text-right">Exemplo & Tradução</th>
                             </tr>
                         </thead>
                         <tbody id="kanjiTableBody" class="divide-y divide-sumi-line text-sm">
-                            <!-- Preenchido via JavaScript com todos os 78 Kanjis -->
+                            <!-- Preenchido via JavaScript (renderKanjiTable) -->
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Mensagem caso nenhum Kanji corresponda ao filtro -->
-                <div id="kanjiEmptyState" class="hidden text-center py-10 bg-sumi-paper rounded-2xl border-2 border-dashed border-sumi-line space-y-2">
-                    <div class="jp-serif text-3xl font-black text-sumi-muted">見つかりません</div>
-                    <p class="text-sm text-sumi-muted">Nenhum Kanji encontrado com esse termo de busca.</p>
-                    <button onclick="clearKanjiFilters()" class="mt-2 px-4 py-2 rounded-xl bg-aka text-white text-xs font-bold">
+                <!-- Estado Vazio quando a busca não encontra resultado -->
+                <div id="kanjiEmptyState" class="hidden text-center py-12 bg-sumi-paper border-2 border-dashed border-sumi rounded-2xl space-y-3">
+                    <div class="text-sm font-bold text-sumi">Nenhum kanji encontrado com esse filtro.</div>
+                    <button onclick="clearKanjiFilters()" class="px-4 py-2 rounded-xl bg-aka text-white text-xs font-extrabold border-2 border-sumi">
                         Mostrar todos os 78 Kanjis
                     </button>
                 </div>
@@ -790,7 +797,7 @@
                                 <th class="py-3.5 px-4">おんよみ</th>
                                 <th class="py-3.5 px-4">くんよみ</th>
                                 <th class="py-3.5 px-4">Tradução</th>
-                                <th class="py-3.5 px-4 text-right">Exemplo</th>
+                                <th class="py-3.5 px-4 text-right">Exemplo & Tradução</th>
                             </tr>
                         </thead>
                         <tbody id="kanjiN4TableBody" class="divide-y divide-sumi-line text-sm">
@@ -848,14 +855,14 @@
                         <div class="text-xs font-black uppercase text-aka">Foco de Estudo</div>
                         <div class="text-2xl font-extrabold text-sumi">Palavras Compostas</div>
                         <p class="text-xs text-sumi-muted leading-relaxed">
-                            No nível N3, dominar as leituras <em>On'yomi</em> torna-se essencial para compreender compostos de dois ou mais kanjis (熟語 - Jukugo).
+                            Combinação de dois ou mais kanjis (<em>jukugo</em>) usando principalmente as leituras <strong>On’yomi</strong>.
                         </p>
                     </div>
                     <div class="p-5 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-2">
                         <div class="text-xs font-black uppercase text-aka">Pré-requisito</div>
-                        <div class="text-2xl font-extrabold text-sumi">Base N5 & N4</div>
+                        <div class="text-2xl font-extrabold text-sumi">Base N5 + N4</div>
                         <p class="text-xs text-sumi-muted leading-relaxed">
-                            Recomendamos concluir 100% da tabela N5 antes de avançar para os ideogramas intermediários.
+                            Dominar os radicais e leituras dos 78 kanjis N5 torna o aprendizado dos kanjis N3 muito mais intuitivo.
                         </p>
                     </div>
                 </div>
@@ -967,73 +974,122 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- JAVASCRIPT: DADOS COMPLETOS (46 KANAS + 3 LIÇÕES + 78 KANJIS N5)      -->
+    <!-- JAVASCRIPT: DADOS COMPLETOS (46+25 KANAS + 3 LIÇÕES + 78 KANJIS N5)   -->
     <!-- ===================================================================== -->
     <script>
         /* -------------------------------------------------------------------
-           1. BANCO DE DADOS COMPLETO DOS 46 CARACTERES (HIRAGANA E KATAKANA)
+           1. BANCO DE DADOS DOS CARACTERES (46 BÁSICOS + 25 DAKUTEN/HANDAKUTEN)
            ------------------------------------------------------------------- */
         const KANA_LIST = [
-            // Vogais
-            { id: 'a', r: 'a', h: 'あ', k: 'ア', row: 'Vogais', pron: 'Som aberto de "A", como em "casa".', tipH: 'Lembra um "a" minúsculo cursivo com uma cruz.', tipK: 'Parece um machado ou letra "P" inclinada.' },
-            { id: 'i', r: 'i', h: 'い', k: 'イ', row: 'Vogais', pron: 'Som claro de "I", como em "ilha".', tipH: 'Dois traços verticais paralelos, como dois "i"s.', tipK: 'Lembra um cavalete ou "T" inclinado.' },
-            { id: 'u', r: 'u', h: 'う', k: 'ウ', row: 'Vogais', pron: 'Som de "U" suave, sem projetar muito os lábios.', tipH: 'Parece uma orelha vista de lado.', tipK: 'Tem um traço no topo como um chapéu sobre um "U".' },
-            { id: 'e', r: 'e', h: 'え', k: 'エ', row: 'Vogais', pron: 'Som de "E" fechado, como em "ele".', tipH: 'Lembra uma pessoa correndo para a direita.', tipK: 'Idêntico à letra "I" maiúscula de imprensa.' },
-            { id: 'o', r: 'o', h: 'お', k: 'オ', row: 'Vogais', pron: 'Som de "O" fechado, como em "ovo".', tipH: 'Um traço vertical com uma curva grande embaixo.', tipK: 'Parece um sinal de mais (+) com uma perna.' },
+            // Vogais (A I U E O)
+            { id: 'a', r: 'a', h: 'あ', k: 'ア', row: 'Vogais', pron: 'Som de "A" aberto, como em "casa".', tipH: 'Lembra uma letra "A" com um laço arredondado.', tipK: 'Parece uma letra "A" estilizada com traços retos.' },
+            { id: 'i', r: 'i', h: 'い', k: 'イ', row: 'Vogais', pron: 'Som de "I", como em "vida".', tipH: 'Dois traços verticais curvados lado a lado.', tipK: 'Lembra o número 1 ou a letra "I" inclinada.' },
+            { id: 'u', r: 'u', h: 'う', k: 'ウ', row: 'Vogais', pron: 'Som de "U", com lábios relaxados.', tipH: 'Um traço no topo sobre uma curva aberta.', tipK: 'Tem um pequeno traço vertical no topo de uma caixa aberta.' },
+            { id: 'e', r: 'e', h: 'え', k: 'エ', row: 'Vogais', pron: 'Som de "Ê" fechado, como em "você".', tipH: 'Parece um "Z" cursivo com um acento em cima.', tipK: 'Idêntico à letra "I" maiúscula com barras horizontais.' },
+            { id: 'o', r: 'o', h: 'お', k: 'オ', row: 'Vogais', pron: 'Som de "Ô" fechado, como em "ovo".', tipH: 'Parece a letra "a" com um laço e um ponto à direita.', tipK: 'Lembra uma cruz com uma perna inclinada para a esquerda.' },
+
             // Linha K
-            { id: 'ka', r: 'ka', h: 'か', k: 'カ', row: 'Linha K', pron: 'Som de "CA", como em "café".', tipH: 'Lembra a letra "K" com um traço extra.', tipK: 'Igual ao Hiragana か, mas sem o tracinho.' },
-            { id: 'ki', r: 'ki', h: 'き', k: 'キ', row: 'Linha K', pron: 'Som de "QUI", como em "quilo".', tipH: 'Parece uma chave antiga (Key).', tipK: 'Duas barras cruzadas como o dente de uma chave.' },
-            { id: 'ku', r: 'ku', h: 'く', k: 'ク', row: 'Linha K', pron: 'Som de "CU", como em "cubo".', tipH: 'Parece o bico de um pássaro (Cuco).', tipK: 'Lembra o número 7 com um traço no topo.' },
-            { id: 'ke', r: 'ke', h: 'け', k: 'ケ', row: 'Linha K', pron: 'Som de "QUÊ", como em "queda".', tipH: 'Parece um barril de madeira (Keg).', tipK: 'Lembra a letra "K" virada para a esquerda.' },
-            { id: 'ko', r: 'ko', h: 'こ', k: 'コ', row: 'Linha K', pron: 'Som de "CÔ", como em "copo".', tipH: 'Duas linhas horizontais formando um "C".', tipK: 'Um canto quadrado virado para a esquerda.' },
+            { id: 'ka', r: 'ka', h: 'か', k: 'カ', row: 'Linha K', pron: 'Som de "KA", como em "casa".', tipH: 'Igual ao Katakana カ, mas com um traço extra à direita.', tipK: 'Traço angulado cortado por uma linha inclinada.' },
+            { id: 'ki', r: 'ki', h: 'き', k: 'キ', row: 'Linha K', pron: 'Som de "QUI", como em "quilo".', tipH: 'Lembra uma chave antiga (key em inglês).', tipK: 'Duas barras horizontais cruzadas por um traço inclinado.' },
+            { id: 'ku', r: 'ku', h: 'く', k: 'ク', row: 'Linha K', pron: 'Som de "CU", como em "cubo".', tipH: 'Lembra o bico de um pássaro cuco aberto para a direita.', tipK: 'Dois traços inclinados formando um ângulo.' },
+            { id: 'ke', r: 'ke', h: 'け', k: 'ケ', row: 'Linha K', pron: 'Som de "QUÊ", como em "queijo".', tipH: 'Lembra a letra "K" com uma barra vertical à esquerda.', tipK: 'Parece uma letra "K" inclinada.' },
+            { id: 'ko', r: 'ko', h: 'こ', k: 'コ', row: 'Linha K', pron: 'Som de "CÔ", como em "copo".', tipH: 'Duas linhas horizontais curvas (superior e inferior).', tipK: 'Um canto quadrado aberto para a esquerda.' },
+
             // Linha S
-            { id: 'sa', r: 'sa', h: 'さ', k: 'サ', row: 'Linha S', pron: 'Som de "SA", como em "sapo".', tipH: 'Parece um rosto sorrindo de lado.', tipK: 'Lembra uma cerca ou tridente de 3 pontas.' },
-            { id: 'shi', r: 'shi', h: 'し', k: 'シ', row: 'Linha S', pron: 'Som de "XI", como em "xícara".', tipH: 'Parece um anzol de pesca.', tipK: 'Três tracinhos formando um rosto sorridente.' },
-            { id: 'su', r: 'su', h: 'す', k: 'ス', row: 'Linha S', pron: 'Som de "SU", como em "suco".', tipH: 'Um laço pendurado no meio do traço.', tipK: 'Parece um esquiador descendo a montanha.' },
-            { id: 'se', r: 'se', h: 'せ', k: 'セ', row: 'Linha S', pron: 'Som de "SÊ", como em "sede".', tipH: 'Lembra uma boca dizendo "sei".', tipK: 'Versão angular e simplificada do Hiragana せ.' },
-            { id: 'so', r: 'so', h: 'そ', k: 'ソ', row: 'Linha S', pron: 'Som de "SÔ", como em "sopa".', tipH: 'Um zigue-zague contínuo em um só traço.', tipK: 'Um ponto e um traço longo inclinado.' },
+            { id: 'sa', r: 'sa', h: 'さ', k: 'サ', row: 'Linha S', pron: 'Som de "SA", como em "sapo".', tipH: 'Espelhado do き (ki), mas com apenas uma barra horizontal.', tipK: 'Uma barra horizontal atravessada por duas verticais.' },
+            { id: 'shi', r: 'shi', h: 'し', k: 'シ', row: 'Linha S', pron: 'Som de "XI", como em "xícara".', tipH: 'Lembra um anzol de pesca.', tipK: 'Três traços que olham para cima (sorriso inclinado).' },
+            { id: 'su', r: 'su', h: 'す', k: 'ス', row: 'Linha S', pron: 'Som de "SU", como em "suco".', tipH: 'Uma linha vertical com um laço no meio.', tipK: 'Parece um cabide ou pessoa correndo.' },
+            { id: 'se', r: 'se', h: 'せ', k: 'セ', row: 'Linha S', pron: 'Som de "SÊ", como em "selo".', tipH: 'Lembra a boca aberta dizendo "se".', tipK: 'Versão angular simplificada do せ.' },
+            { id: 'so', r: 'so', h: 'そ', k: 'ソ', row: 'Linha S', pron: 'Som de "SÔ", como em "sopa".', tipH: 'Um zigue-zague que termina em curva.', tipK: 'Dois traços que descem juntos (cuidado para não confundir com ン).' },
+
             // Linha T
-            { id: 'ta', r: 'ta', h: 'た', k: 'タ', row: 'Linha T', pron: 'Som de "TA", como em "tatu".', tipH: 'Lembra as próprias letras "t" e "a" juntas.', tipK: 'Parece o caractere ク com um traço no meio.' },
-            { id: 'chi', r: 'chi', h: 'ち', k: 'チ', row: 'Linha T', pron: 'Som de "TCHI", como em "tchau" (com i).', tipH: 'Parece o número 5 arredondado.', tipK: 'Lembra uma antena ou bandeira.' },
-            { id: 'tsu', r: 'tsu', h: 'つ', k: 'ツ', row: 'Linha T', pron: 'Som de "TSU" (como o "ts" de pizza).', tipH: 'Parece uma onda tsunami quebrando.', tipK: 'Três traços verticais caindo como gotas.' },
-            { id: 'te', r: 'te', h: 'て', k: 'テ', row: 'Linha T', pron: 'Som de "TÊ", como em "tela".', tipH: 'Lembra a letra "T" com uma curva embaixo.', tipK: 'Duas linhas no topo e uma perna curvada.' },
-            { id: 'to', r: 'to', h: 'と', k: 'ト', row: 'Linha T', pron: 'Som de "TÔ", como em "topo".', tipH: 'Parece um dedo do pé (Toe) com um espinho.', tipK: 'Um poste vertical com um galho à direita.' },
+            { id: 'ta', r: 'ta', h: 'た', k: 'タ', row: 'Linha T', pron: 'Som de "TA", como em "tatu".', tipH: 'Lembra literalmente as letras "t" e "a" juntas.', tipK: 'Parece o ク (ku) com um traço cortando o meio.' },
+            { id: 'chi', r: 'chi', h: 'ち', k: 'チ', row: 'Linha T', pron: 'Som de "TCHI", como em "tia" (dialeto carioca/paulista).', tipH: 'Lembra o número 5.', tipK: 'Parece uma antena ou o número 5 invertido.' },
+            { id: 'tsu', r: 'tsu', h: 'つ', k: 'ツ', row: 'Linha T', pron: 'Som de "TSU" (como o "ts" de tsunami).', tipH: 'Uma onda curva de tsunami.', tipK: 'Três traços que caem de cima para baixo.' },
+            { id: 'te', r: 'te', h: 'て', k: 'テ', row: 'Linha T', pron: 'Som de "TÊ", como em "telefone".', tipH: 'Lembra a letra "T" curvada embaixo.', tipK: 'Duas barras no topo e um traço descendo no meio.' },
+            { id: 'to', r: 'to', h: 'と', k: 'ト', row: 'Linha T', pron: 'Som de "TÔ", como em "tomate".', tipH: 'Um espinho cravado numa curva.', tipK: 'Um poste vertical com um galho para a direita.' },
+
             // Linha N
-            { id: 'na', r: 'na', h: 'な', k: 'ナ', row: 'Linha N', pron: 'Som de "NA", como em "navio".', tipH: 'Uma cruz à esquerda e um nó à direita.', tipK: 'Uma cruz simples com a perna curvada.' },
-            { id: 'ni', r: 'ni', h: 'に', k: 'ニ', row: 'Linha N', pron: 'Som de "NI", como em "ninho".', tipH: 'Um traço vertical e o número 2 (Ni = 2 em japonês).', tipK: 'Exatamente o número 2 em kanji (二).' },
-            { id: 'nu', r: 'nu', h: 'ぬ', k: 'ヌ', row: 'Linha N', pron: 'Som de "NU", como em "nuvem".', tipH: 'Parece macarrão (Noodles) enrolado.', tipK: 'Lembra o número 7 cortado por um traço.' },
-            { id: 'ne', r: 'ne', h: 'ね', k: 'ネ', row: 'Linha N', pron: 'Som de "NÊ", como em "neto".', tipH: 'Um gato (Neko) enrolado com rabo.', tipK: 'Parece uma placa de trânsito ou poste.' },
-            { id: 'no', r: 'no', h: 'の', k: 'ノ', row: 'Linha N', pron: 'Som de "NÔ", como em "nome".', tipH: 'Um círculo espiral, como placa de "Proibido".', tipK: 'Um único traço diagonal simples.' },
+            { id: 'na', r: 'na', h: 'な', k: 'ナ', row: 'Linha N', pron: 'Som de "NA", como em "navio".', tipH: 'Uma cruz à esquerda e um nó à direita.', tipK: 'Uma cruz inclinada para a esquerda.' },
+            { id: 'ni', r: 'ni', h: 'に', k: 'ニ', row: 'Linha N', pron: 'Som de "NI", como em "ninho".', tipH: 'Uma linha vertical e o símbolo こ (dois) ao lado.', tipK: 'Duas linhas horizontais (é o próprio kanji 二 de dois!).' },
+            { id: 'nu', r: 'nu', h: 'ぬ', k: 'ヌ', row: 'Linha N', pron: 'Som de "NU", como em "nuvem".', tipH: 'Dois laços entrelaçados (como macarrão "noodles").', tipK: 'Um traço angulado cruzado por outro.' },
+            { id: 'ne', r: 'ne', h: 'ね', k: 'ネ', row: 'Linha N', pron: 'Som de "NÊ", como em "neto".', tipH: 'Traço vertical com zigue-zague e um laço na ponta.', tipK: 'Lembra uma árvore de Natal estilizada.' },
+            { id: 'no', r: 'no', h: 'の', k: 'ノ', row: 'Linha N', pron: 'Som de "NÔ", como em "noite".', tipH: 'Uma espiral redonda (muito usada como partícula de posse).', tipK: 'Um único traço diagonal descendo para a esquerda.' },
+
             // Linha H
-            { id: 'ha', r: 'ha', h: 'は', k: 'ハ', row: 'Linha H', pron: 'Som de "RA" aspirado (como "ha" em inglês).', tipH: 'Parece a letra "H" com um laço na perna.', tipK: 'Duas linhas abertas como um telhado.' },
-            { id: 'hi', r: 'hi', h: 'ひ', k: 'ヒ', row: 'Linha H', pron: 'Som de "RI" aspirado (como "he" em inglês).', tipH: 'Parece um grande sorriso (Hi-hi-hi!).', tipK: 'Lembra uma cadeira vista de lado.' },
-            { id: 'fu', r: 'fu', h: 'ふ', k: 'フ', row: 'Linha H', pron: 'Som suave entre "FU" e "HU" (assoprando).', tipH: 'Parece o Monte Fuji com nuvens aos lados.', tipK: 'Um único traço formando um canto arredondado.' },
-            { id: 'he', r: 'he', h: 'へ', k: 'ヘ', row: 'Linha H', pron: 'Som de "RÊ" aspirado (como "hey").', tipH: 'Parece uma montanha (igual ao Katakana!).', tipK: 'Idêntico ao Hiragana へ!' },
-            { id: 'ho', r: 'ho', h: 'ほ', k: 'ホ', row: 'Linha H', pron: 'Som de "RÔ" aspirado (como "home").', tipH: 'Parecido com は, mas com duas barras no topo.', tipK: 'Uma cruz com dois apoios na base.' },
+            { id: 'ha', r: 'ha', h: 'は', k: 'ハ', row: 'Linha H', pron: 'Som de "RA" aspirado (como o H em "house").', tipH: 'Lembra a letra "H" com um laço na perna direita.', tipK: 'Dois traços abertos como um telhado.' },
+            { id: 'hi', r: 'hi', h: 'ひ', k: 'ヒ', row: 'Linha H', pron: 'Som de "RI" aspirado (como "he" em inglês).', tipH: 'Lembra um sorriso largo.', tipK: 'Um traço horizontal cruzando uma curva em "L".' },
+            { id: 'fu', r: 'fu', h: 'ふ', k: 'フ', row: 'Linha H', pron: 'Som suave entre "FU" e "HU" (sem morder o lábio).', tipH: 'Lembra o Monte Fuji com nuvens ao lado.', tipK: 'Um ângulo simples aberto para a esquerda.' },
+            { id: 'he', r: 'he', h: 'へ', k: 'ヘ', row: 'Linha H', pron: 'Som de "RÊ" aspirado (como "hey" em inglês).', tipH: 'Uma montanha simples (igual no Hiragana e Katakana!).', tipK: 'Idêntico ao Hiragana へ!' },
+            { id: 'ho', r: 'ho', h: 'ほ', k: 'ホ', row: 'Linha H', pron: 'Som de "RÔ" aspirado (como "home" em inglês).', tipH: 'Igual ao は (ha), mas com duas barras horizontais.', tipK: 'Uma cruz com dois traços laterais.' },
+
             // Linha M
-            { id: 'ma', r: 'ma', h: 'ま', k: 'マ', row: 'Linha M', pron: 'Som de "MA", como em "mapa".', tipH: 'Duas barras horizontais e um laço embaixo.', tipK: 'Um triângulo aberto com um ponto na base.' },
-            { id: 'mi', r: 'mi', h: 'み', k: 'ミ', row: 'Linha M', pron: 'Som de "MI", como em "milho".', tipH: 'Parece o número 21 escrito junto.', tipK: 'Três traços inclinados paralelos.' },
-            { id: 'mu', r: 'mu', h: 'む', k: 'ム', row: 'Linha M', pron: 'Som de "MU", como em "muro".', tipH: 'Parece uma vaca fazendo "Muuu".', tipK: 'Lembra um nariz ou triângulo aberto.' },
-            { id: 'me', r: 'me', h: 'め', k: 'メ', row: 'Linha M', pron: 'Som de "MÊ", como em "mesa".', tipH: 'Parece um olho (Me = olho em japonês).', tipK: 'Um grande "X" inclinado.' },
-            { id: 'mo', r: 'mo', h: 'も', k: 'モ', row: 'Linha M', pron: 'Som de "MÔ", como em "moto".', tipH: 'Um anzol com duas iscas (More).', tipK: 'Duas linhas horizontais com um gancho.' },
-            // Linha Y
-            { id: 'ya', r: 'ya', h: 'や', k: 'ヤ', row: 'Linha Y', pron: 'Som de "IA", como em "iate".', tipH: 'Parece a cabeça de um iaque com chifres.', tipK: 'Versão reta e angular do Hiragana や.' },
+            { id: 'ma', r: 'ma', h: 'ま', k: 'マ', row: 'Linha M', pron: 'Som de "MA", como em "mapa".', tipH: 'Duas barras horizontais atravessadas por uma linha com laço.', tipK: 'Um ângulo superior apoiado sobre um traço inclinado.' },
+            { id: 'mi', r: 'mi', h: 'み', k: 'ミ', row: 'Linha M', pron: 'Som de "MI", como em "milho".', tipH: 'Lembra o número 21 escrito de forma cursiva.', tipK: 'Três traços inclinados paralelos.' },
+            { id: 'mu', r: 'mu', h: 'む', k: 'ム', row: 'Linha M', pron: 'Som de "MU", como em "muro".', tipH: 'Lembra o focinho de uma vaca fazendo "mu".', tipK: 'Um triângulo aberto com um ponto na base.' },
+            { id: 'me', r: 'me', h: 'め', k: 'メ', row: 'Linha M', pron: 'Som de "MÊ", como em "mesa".', tipH: 'Parecido com ぬ (nu), mas sem o laço final.', tipK: 'Um "X" com um traço mais longo.' },
+            { id: 'mo', r: 'mo', h: 'も', k: 'モ', row: 'Linha M', pron: 'Som de "MÔ", como em "moda".', tipH: 'Um anzol し (shi) atravessado por duas iscas.', tipK: 'Duas barras horizontais com um gancho vertical.' },
+
+            // Linha Y (3 kanas + 2 espaços vazios na grade de 5 colunas)
+            { id: 'ya', r: 'ya', h: 'や', k: 'ヤ', row: 'Linha Y', pron: 'Som de "IA", como em "iate".', tipH: 'Lembra a cabeça de um iaque com chifres.', tipK: 'Versão angular simplificada do や.' },
             { empty: true },
-            { id: 'yu', r: 'yu', h: 'ゆ', k: 'ユ', row: 'Linha Y', pron: 'Som de "IU", como em "ioga/you".', tipH: 'Parece um peixe nadando no círculo.', tipK: 'Lembra um periscópio de submarino.' },
+            { id: 'yu', r: 'yu', h: 'ゆ', k: 'ユ', row: 'Linha Y', pron: 'Som de "IU", como em "ioga/you".', tipH: 'Lembra um peixe nadando para a esquerda.', tipK: 'Um gancho reto apoiado sobre uma base horizontal.' },
             { empty: true },
-            { id: 'yo', r: 'yo', h: 'よ', k: 'ヨ', row: 'Linha Y', pron: 'Som de "IÔ", como em "ioiô".', tipH: 'Parece um ioiô pendurado na mão.', tipK: 'A letra "E" maiúscula virada para a esquerda.' },
+            { id: 'yo', r: 'yo', h: 'よ', k: 'ヨ', row: 'Linha Y', pron: 'Som de "IÔ", como em "ioiô".', tipH: 'Uma linha vertical com um braço e um laço.', tipK: 'Um "E" maiúsculo invertido para a esquerda.' },
+
             // Linha R
-            { id: 'ra', r: 'ra', h: 'ら', k: 'ラ', row: 'Linha R', pron: 'Som de "RA" brando (como em "arara").', tipH: 'Parece o número 5 com o chapéu solto.', tipK: 'Um traço no topo e um gancho abaixo.' },
-            { id: 'ri', r: 'ri', h: 'り', k: 'リ', row: 'Linha R', pron: 'Som de "RI" brando (como em "carinho").', tipH: 'Dois juncos (Reeds) lado a lado.', tipK: 'Muito parecido com o Hiragana り, mais reto.' },
-            { id: 'ru', r: 'ru', h: 'る', k: 'ル', row: 'Linha R', pron: 'Som de "RU" brando (como em "coruja").', tipH: 'Parece o número 3 com um loop no final.', tipK: 'Duas pernas abertas para fora.' },
-            { id: 're', r: 're', h: 'れ', k: 'レ', row: 'Linha R', pron: 'Som de "RÊ" brando (como em "parede").', tipH: 'Parece alguém ajoelhado.', tipK: 'Um traço vertical que sobe como um visto (✓).' },
-            { id: 'ro', r: 'ro', h: 'ろ', k: 'ロ', row: 'Linha R', pron: 'Som de "RÔ" brando (como em "garoto").', tipH: 'Igual ao る, mas sem o loop na ponta.', tipK: 'Um quadrado perfeito.' },
-            // Linha W + N
-            { id: 'wa', r: 'wa', h: 'わ', k: 'ワ', row: 'Linha W / N', pron: 'Som de "UA", como em "quase".', tipH: 'Parece um cisne branco (White swan).', tipK: 'Parece uma taça de vinho.' },
+            { id: 'ra', r: 'ra', h: 'ら', k: 'ラ', row: 'Linha R', pron: 'Som de "RA" brando (como o R em "arara").', tipH: 'Lembra o número 5 com um traço no topo.', tipK: 'Uma barra curta sobre um ângulo aberto.' },
+            { id: 'ri', r: 'ri', h: 'り', k: 'リ', row: 'Linha R', pron: 'Som de "RI" brando (como em "carinho").', tipH: 'Dois traços verticais, o da direita mais longo.', tipK: 'Quase idêntico ao Hiragana り, mas com traços retos.' },
+            { id: 'ru', r: 'ru', h: 'る', k: 'ル', row: 'Linha R', pron: 'Som de "RU" brando (como em "coruja").', tipH: 'Lembra o número 3 com um laço fechado na ponta.', tipK: 'Duas pernas abertas (uma reta e uma curvada).' },
+            { id: 're', r: 're', h: 'れ', k: 'レ', row: 'Linha R', pron: 'Som de "RÊ" brando (como em "parede").', tipH: 'Traço vertical com zigue-zague que sobe na ponta.', tipK: 'Um gancho único virado para a direita.' },
+            { id: 'ro', r: 'ro', h: 'ろ', k: 'ロ', row: 'Linha R', pron: 'Som de "RÔ" brando (como em "coroa").', tipH: 'Igual ao る (ru), mas sem o laço no final (parece o número 3).', tipK: 'Um quadrado fechado (igual ao kanji 口 de boca).' },
+
+            // Linha W (2 kanas + 3 espaços vazios na grade de 5 colunas)
+            { id: 'wa', r: 'wa', h: 'わ', k: 'ワ', row: 'Linha W', pron: 'Som de "UA", como em "água".', tipH: 'Traço vertical com uma curva larga à direita.', tipK: 'Parece um copo ou taça aberta para baixo.' },
             { empty: true },
-            { id: 'wo', r: 'wo (o)', h: 'を', k: 'ヲ', row: 'Linha W / N', pron: 'Usado apenas como partícula gramatical (lê-se "O").', tipH: 'Parece alguém fazendo acrobacia.', tipK: 'Lembra o フ com um traço no meio.' },
             { empty: true },
-            { id: 'n', r: 'n', h: 'ん', k: 'ン', row: 'Consoante N', pron: 'Som nasal de "N" no final da sílaba.', tipH: 'Exatamente como a letra "n" cursiva.', tipK: 'Um ponto e um traço que sobe da esquerda para a direita.' }
+            { empty: true },
+            { id: 'wo', r: 'wo (o)', h: 'を', k: 'ヲ', row: 'Linha W', pron: 'Lê-se "O" quando usado como partícula gramatical.', tipH: 'Usado exclusivamente como partícula de objeto direto.', tipK: 'Duas barras horizontais cortadas por uma curva.' },
+
+            // Consoante N (1 kana + 4 espaços vazios)
+            { id: 'n', r: 'n', h: 'ん', k: 'ン', row: 'Consoante N', pron: 'Som nasal de "N" no final da sílaba.', tipH: 'Exatamente como a letra "n" cursiva.', tipK: 'Um ponto e um traço que sobe da esquerda para a direita.' },
+            { empty: true },
+            { empty: true },
+            { empty: true },
+            { empty: true }
+        ];
+
+        const DAKUTEN_KANA_LIST = [
+            // Linha G (K + ゛)
+            { id: 'ga', r: 'ga', h: 'が', k: 'ガ', row: 'Linha G (Dakuten ゛)', pron: 'Som de "GA", como em "gato".', tipH: 'É o か (ka) com duas aspas (dakuten ゛) que suavizam o som.', tipK: 'É o カ (ka) com dakuten (゛).' },
+            { id: 'gi', r: 'gi', h: 'ぎ', k: 'ギ', row: 'Linha G (Dakuten ゛)', pron: 'Som de "GUI", como em "guitarra".', tipH: 'É o き (ki) com dakuten (゛).', tipK: 'É o キ (ki) com dakuten (゛).' },
+            { id: 'gu', r: 'gu', h: 'ぐ', k: 'グ', row: 'Linha G (Dakuten ゛)', pron: 'Som de "GU", como em "gula".', tipH: 'É o く (ku) com dakuten (゛).', tipK: 'É o ク (ku) com dakuten (゛).' },
+            { id: 'ge', r: 'ge', h: 'げ', k: 'ゲ', row: 'Linha G (Dakuten ゛)', pron: 'Som de "GUÊ", como em "guerra".', tipH: 'É o け (ke) com dakuten (゛).', tipK: 'É o ケ (ke) com dakuten (゛).' },
+            { id: 'go', r: 'go', h: 'ご', k: 'ゴ', row: 'Linha G (Dakuten ゛)', pron: 'Som de "GÔ", como em "gota".', tipH: 'É o こ (ko) com dakuten (゛).', tipK: 'É o コ (ko) com dakuten (゛).' },
+            // Linha Z (S + ゛)
+            { id: 'za', r: 'za', h: 'ざ', k: 'ザ', row: 'Linha Z (Dakuten ゛)', pron: 'Som de "ZA", como em "zebra".', tipH: 'É o さ (sa) com dakuten (゛).', tipK: 'É o サ (sa) com dakuten (゛).' },
+            { id: 'ji', r: 'ji', h: 'じ', k: 'ジ', row: 'Linha Z (Dakuten ゛)', pron: 'Som de "DJI", como em "jeans".', tipH: 'É o し (shi) com dakuten (゛). Muito comum no cotidiano!', tipK: 'É o シ (shi) com dakuten (゛).' },
+            { id: 'zu', r: 'zu', h: 'ず', k: 'ズ', row: 'Linha Z (Dakuten ゛)', pron: 'Som de "ZU", como em "zumbido".', tipH: 'É o す (su) com dakuten (゛).', tipK: 'É o ス (su) com dakuten (゛).' },
+            { id: 'ze', r: 'ze', h: 'ぜ', k: 'ゼ', row: 'Linha Z (Dakuten ゛)', pron: 'Som de "ZÊ", como em "zero".', tipH: 'É o せ (se) com dakuten (゛).', tipK: 'É o セ (se) com dakuten (゛).' },
+            { id: 'zo', r: 'zo', h: 'ぞ', k: 'ゾ', row: 'Linha Z (Dakuten ゛)', pron: 'Som de "ZÔ", como em "zona".', tipH: 'É o そ (so) com dakuten (゛).', tipK: 'É o ソ (so) com dakuten (゛).' },
+            // Linha D (T + ゛)
+            { id: 'da', r: 'da', h: 'だ', k: 'ダ', row: 'Linha D (Dakuten ゛)', pron: 'Som de "DA", como em "dado".', tipH: 'É o た (ta) com dakuten (゛).', tipK: 'É o タ (ta) com dakuten (゛).' },
+            { id: 'dji', r: 'ji (di)', h: 'ぢ', k: 'ヂ', row: 'Linha D (Dakuten ゛)', pron: 'Mesmo som de じ ("DJI"), usado em palavras específicas.', tipH: 'É o ち (chi) com dakuten (゛).', tipK: 'É o チ (chi) com dakuten (゛).' },
+            { id: 'dzu', r: 'zu (du)', h: 'づ', k: 'ヅ', row: 'Linha D (Dakuten ゛)', pron: 'Mesmo som de ず ("ZU"), aparece em palavras como つづく.', tipH: 'É o つ (tsu) com dakuten (゛).', tipK: 'É o ツ (tsu) com dakuten (゛).' },
+            { id: 'de', r: 'de', h: 'で', k: 'デ', row: 'Linha D (Dakuten ゛)', pron: 'Som de "DÊ", como em "dedo" (nunca "dji").', tipH: 'É o て (te) com dakuten (゛). Também é a partícula de lugar/meio!', tipK: 'É o テ (te) com dakuten (゛).' },
+            { id: 'do', r: 'do', h: 'ど', k: 'ド', row: 'Linha D (Dakuten ゛)', pron: 'Som de "DÔ", como em "doce".', tipH: 'É o と (to) com dakuten (゛).', tipK: 'É o ト (to) com dakuten (゛).' },
+            // Linha B (H + ゛)
+            { id: 'ba', r: 'ba', h: 'ば', k: 'バ', row: 'Linha B (Dakuten ゛)', pron: 'Som de "BA", como em "bala".', tipH: 'É o は (ha) com dakuten (゛).', tipK: 'É o ハ (ha) com dakuten (゛).' },
+            { id: 'bi', r: 'bi', h: 'び', k: 'ビ', row: 'Linha B (Dakuten ゛)', pron: 'Som de "BI", como em "bico".', tipH: 'É o ひ (hi) com dakuten (゛).', tipK: 'É o ヒ (hi) com dakuten (゛).' },
+            { id: 'bu', r: 'bu', h: 'ぶ', k: 'ブ', row: 'Linha B (Dakuten ゛)', pron: 'Som de "BU", como em "bule".', tipH: 'É o ふ (fu) com dakuten (゛).', tipK: 'É o フ (fu) com dakuten (゛).' },
+            { id: 'be', r: 'be', h: 'べ', k: 'ベ', row: 'Linha B (Dakuten ゛)', pron: 'Som de "BÊ", como em "bebe".', tipH: 'É o へ (he) com dakuten (゛).', tipK: 'É o ヘ (he) com dakuten (゛).' },
+            { id: 'bo', r: 'bo', h: 'ぼ', k: 'ボ', row: 'Linha B (Dakuten ゛)', pron: 'Som de "BÔ", como em "bola".', tipH: 'É o ほ (ho) com dakuten (゛).', tipK: 'É o ホ (ho) com dakuten (゛).' },
+            // Linha P (H + ゜ Handakuten)
+            { id: 'pa', r: 'pa', h: 'ぱ', k: 'パ', row: 'Linha P (Handakuten ゜)', pron: 'Som de "PA", como em "pato".', tipH: 'É o は (ha) com a bolinha (handakuten ゜).', tipK: 'É o ハ (ha) com handakuten (゜).' },
+            { id: 'pi', r: 'pi', h: 'ぴ', k: 'ピ', row: 'Linha P (Handakuten ゜)', pron: 'Som de "PI", como em "pipa".', tipH: 'É o ひ (hi) com handakuten (゜).', tipK: 'É o ヒ (hi) com handakuten (゜).' },
+            { id: 'pu', r: 'pu', h: 'ぷ', k: 'プ', row: 'Linha P (Handakuten ゜)', pron: 'Som de "PU", como em "pulo".', tipH: 'É o ふ (fu) com handakuten (゜).', tipK: 'É o フ (fu) com handakuten (゜).' },
+            { id: 'pe', r: 'pe', h: 'ぺ', k: 'ペ', row: 'Linha P (Handakuten ゜)', pron: 'Som de "PÊ", como em "pele".', tipH: 'É o へ (he) com handakuten (゜).', tipK: 'É o ヘ (he) com handakuten (゜).' },
+            { id: 'po', r: 'po', h: 'ぽ', k: 'ポ', row: 'Linha P (Handakuten ゜)', pron: 'Som de "PÔ", como em "pote".', tipH: 'É o ほ (ho) com handakuten (゜).', tipK: 'É o ホ (ho) com handakuten (゜).' }
         ];
 
         /* -------------------------------------------------------------------
@@ -1086,7 +1142,7 @@
                 tipTitle: 'Uso Exclusivo do Caractere を',
                 tipText: 'No japonês moderno, o hiragana を é usado exclusivamente como partícula gramatical de objeto direto — você nunca o encontrará no meio de uma palavra comum.',
                 quiz: {
-                    question: 'Na frase "本 を よみます" (Leio um livro), qual função a partícula を exerce?',
+                    question: 'Na frase "<ruby>本<rt>ほん</rt></ruby> を よみます" (Leio um livro), qual função a partícula を exerce?',
                     options: [
                         { text: 'Indica o objeto que sofre a ação (livro)', correct: true },
                         { text: 'Indica o destino da viagem', correct: false },
@@ -1124,111 +1180,109 @@
         ];
 
         /* -------------------------------------------------------------------
-           3. TABELA COMPLETA DOS 78 KANJIS JLPT N5 (EXATOS)
+           3. TABELA COMPLETA DOS 78 KANJIS JLPT N5 (REVISADA + TRADUÇÃO NOS EXEMPLOS)
            ------------------------------------------------------------------- */
         const KANJI_N5_DATA = [
             // Números (1-13)
-            { id: 1, kanji: '一', onyomi: 'イチ　イツ', kunyomi: 'ひと(つ)', traducao: 'Um', exemplo: '<ruby>一<rt>いち</rt></ruby>にちのよろこび', categoria: 'Números' },
-            { id: 2, kanji: '二', onyomi: 'ニ　ジ', kunyomi: 'ふた　ふた.(つ)', traducao: 'Dois', exemplo: 'りんごを<ruby>二<rt>ふた</rt></ruby>つください', categoria: 'Números' },
-            { id: 3, kanji: '三', onyomi: 'サン　ゾウ', kunyomi: 'み　み(つ)', traducao: 'Três', exemplo: '<ruby>三<rt>み</rt></ruby>っかぼうず', categoria: 'Números' },
-            { id: 4, kanji: '四', onyomi: 'シ', kunyomi: 'よ　よ(つ)　よっ(つ)', traducao: 'Quatro', exemplo: '<ruby>四<rt>よん</rt></ruby>ふんまちます', categoria: 'Números' },
-            { id: 5, kanji: '五', onyomi: 'ゴ', kunyomi: 'いつ', traducao: 'Cinco', exemplo: 'えんぴつを<ruby>五<rt>いつ</rt></ruby>つください', categoria: 'Números' },
-            { id: 6, kanji: '六', onyomi: 'ロク', kunyomi: 'む　む(つ)　むっ(つ)', traducao: 'Seis', exemplo: '<ruby>本<rt>ほん</rt></ruby>を<ruby>六<rt>ろく</rt></ruby>さつかった', categoria: 'Números' },
-            { id: 7, kanji: '七', onyomi: 'シチ', kunyomi: 'なな　なな(つ)', traducao: 'Sete', exemplo: '<ruby>七<rt>しち</rt></ruby>にちのやすみ', categoria: 'Números' },
-            { id: 8, kanji: '八', onyomi: 'ハチ', kunyomi: 'や　や(つ)　やっ(つ)', traducao: 'Oito', exemplo: '<ruby>一<rt>いち</rt></ruby>か<ruby>八<rt>ばち</rt></ruby>か', categoria: 'Números' },
-            { id: 9, kanji: '九', onyomi: 'キュウ　ク', kunyomi: 'ここの', traducao: 'Nove', exemplo: '<ruby>九<rt>きゅう</rt></ruby>びのクラマ', categoria: 'Números' },
-            { id: 10, kanji: '十', onyomi: 'ジュウ　ジッ　ジュッ', kunyomi: 'とお', traducao: 'Dez', exemplo: '<ruby>十円<rt>じゅうえん</rt></ruby>のガム', categoria: 'Números' },
-            { id: 11, kanji: '百', onyomi: 'ヒャク　ビャク', kunyomi: 'もも', traducao: 'Cem', exemplo: '<ruby>百<rt>ひゃく</rt></ruby>しきかんのん', categoria: 'Números' },
-            { id: 12, kanji: '千', onyomi: 'セン', kunyomi: '—', traducao: 'Mil', exemplo: '<ruby>一<rt>いっ</rt></ruby>トンは<ruby>千<rt>せん</rt></ruby>キログラム', categoria: 'Números' },
-            { id: 13, kanji: '万', onyomi: 'マン　バン', kunyomi: 'よろず', traducao: 'Dez Mil', exemplo: '200<ruby>万円<rt>まんえん</rt></ruby>の<ruby>車<rt>くるま</rt></ruby>', categoria: 'Números' },
+            { id: 1, kanji: '一', onyomi: 'イチ　イツ', kunyomi: 'ひと(つ)', traducao: 'Um', exemplo: '<ruby>一<rt>いち</rt></ruby>にちのよろこび', exemploPt: 'A alegria de um dia', categoria: 'Números' },
+            { id: 2, kanji: '二', onyomi: 'ニ　ジ', kunyomi: 'ふた　ふた(つ)', traducao: 'Dois', exemplo: 'りんごを<ruby>二<rt>ふた</rt></ruby>つください', exemploPt: 'Duas maçãs, por favor', categoria: 'Números' },
+            { id: 3, kanji: '三', onyomi: 'サン　ゾウ', kunyomi: 'み　み(つ)', traducao: 'Três', exemplo: '<ruby>三<rt>み</rt></ruby>っかぼうず', exemploPt: 'Desistir após três dias (inconstante)', categoria: 'Números' },
+            { id: 4, kanji: '四', onyomi: 'シ', kunyomi: 'よ　よ(つ)　よっ(つ)　よん*', traducao: 'Quatro', exemplo: '<ruby>四<rt>よん</rt></ruby>にんいます', exemploPt: 'Há quatro pessoas', categoria: 'Números' },
+            { id: 5, kanji: '五', onyomi: 'ゴ', kunyomi: 'いつ(つ)', traducao: 'Cinco', exemplo: 'えんぴつを<ruby>五<rt>いつ</rt></ruby>つください', exemploPt: 'Cinco lápis, por favor', categoria: 'Números' },
+            { id: 6, kanji: '六', onyomi: 'ロク', kunyomi: 'む　む(つ)　むっ(つ)', traducao: 'Seis', exemplo: '<ruby>本<rt>ほん</rt></ruby>を<ruby>六<rt>ろく</rt></ruby>さつかった', exemploPt: 'Comprei seis livros', categoria: 'Números' },
+            { id: 7, kanji: '七', onyomi: 'シチ', kunyomi: 'なな　なな(つ)', traducao: 'Sete', exemplo: '<ruby>七<rt>しち</rt></ruby>がつです', exemploPt: 'É julho', categoria: 'Números' },
+            { id: 8, kanji: '八', onyomi: 'ハチ　ばち*', kunyomi: 'や　や(つ)　やっ(つ)', traducao: 'Oito', exemplo: '<ruby>一<rt>いち</rt></ruby>か<ruby>八<rt>ばち</rt></ruby>か', exemploPt: 'Tudo ou nada (expressão)', categoria: 'Números' },
+            { id: 9, kanji: '九', onyomi: 'キュウ　ク', kunyomi: 'ここの', traducao: 'Nove', exemplo: '<ruby>九<rt>きゅう</rt></ruby>びのクラマ', exemploPt: 'Kurama de nove caudas', categoria: 'Números' },
+            { id: 10, kanji: '十', onyomi: 'ジュウ　ジッ　ジュッ', kunyomi: 'とお', traducao: 'Dez', exemplo: '<ruby>十円<rt>じゅうえん</rt></ruby>のガム', exemploPt: 'Chiclete de 10 ienes', categoria: 'Números' },
+            { id: 11, kanji: '百', onyomi: 'ヒャク　ビャク', kunyomi: 'もも', traducao: 'Cem', exemplo: '<ruby>百<rt>ひゃく</rt></ruby>しきかんのん', exemploPt: 'Kannon de cem formas', categoria: 'Números' },
+            { id: 12, kanji: '千', onyomi: 'セン', kunyomi: 'Sem leitura kun', traducao: 'Mil', exemplo: '<ruby>一<rt>いっ</rt></ruby>トンは<ruby>千<rt>せん</rt></ruby>キログラム', exemploPt: 'Uma tonelada são mil quilogramas', categoria: 'Números' },
+            { id: 13, kanji: '万', onyomi: 'マン　バン', kunyomi: 'よろず', traducao: 'Dez Mil', exemplo: '200<ruby>万円<rt>まんえん</rt></ruby>の<ruby>車<rt>くるま</rt></ruby>', exemploPt: 'Carro de 2 milhões de ienes', categoria: 'Números' },
 
             // Tempo e Natureza (14-24)
-            { id: 14, kanji: '日', onyomi: 'ニチ　ジツ', kunyomi: 'ひ　び', traducao: 'Dia, sol (Domingo-feira)', exemplo: '<ruby>日<rt>にち</rt></ruby>ようびはかいもの', categoria: 'Tempo & Natureza' },
-            { id: 15, kanji: '月', onyomi: 'ゲツ　ガツ', kunyomi: 'つき', traducao: 'Mês, lua (Segunda-feira)', exemplo: '<ruby>月<rt>つき</rt></ruby>とすっぽん', categoria: 'Tempo & Natureza' },
-            { id: 16, kanji: '火', onyomi: 'カ', kunyomi: 'ひ　び　ほ', traducao: 'Fogo (Terça-feira)', exemplo: '<ruby>火<rt>か</rt></ruby>じにちゅうい', categoria: 'Tempo & Natureza' },
-            { id: 17, kanji: '水', onyomi: 'スイ', kunyomi: 'みず', traducao: 'Água (Quarta-feira)', exemplo: '<ruby>水<rt>みず</rt></ruby>のながれ', categoria: 'Tempo & Natureza' },
-            { id: 18, kanji: '木', onyomi: 'ボク　モク', kunyomi: 'き', traducao: 'Árvore, madeira (Quinta-feira)', exemplo: '<ruby>木<rt>もく</rt></ruby>とんのじゅつ', categoria: 'Tempo & Natureza' },
-            { id: 19, kanji: '金', onyomi: 'キン　コン　ゴン　-ガ', kunyomi: 'かね　かな', traducao: 'Ouro, dinheiro (Sexta-feira)', exemplo: 'ちょ<ruby>金<rt>きん</rt></ruby>する', categoria: 'Tempo & Natureza' },
-            { id: 20, kanji: '土', onyomi: 'ド　ト', kunyomi: 'つち', traducao: 'Solo, terra, chão (Sábado)', exemplo: '<ruby>土<rt>つち</rt></ruby>のにおい', categoria: 'Tempo & Natureza' },
-            { id: 21, kanji: '天', onyomi: 'テン', kunyomi: 'あめ　あま', traducao: 'Céu, Paraíso', exemplo: '<ruby>天<rt>てん</rt></ruby>ごくにいきたい', categoria: 'Tempo & Natureza' },
-            { id: 22, kanji: '雨', onyomi: 'ウ', kunyomi: 'あめ　あま　さめ', traducao: 'Chuva', exemplo: '<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', categoria: 'Tempo & Natureza' },
-            { id: 23, kanji: '山', onyomi: 'サン　セン', kunyomi: 'やま', traducao: 'Montanha', exemplo: '<ruby>山<rt>やま</rt></ruby>にのぼる', categoria: 'Tempo & Natureza' },
-            { id: 24, kanji: '川', onyomi: 'セン', kunyomi: 'かわ', traducao: 'Rio', exemplo: '<ruby>川<rt>かわ</rt></ruby>でおよぐ', categoria: 'Tempo & Natureza' },
+            { id: 14, kanji: '日', onyomi: 'ニチ　ジツ', kunyomi: 'ひ　び', traducao: 'Dia, sol (Domingo)', exemplo: '<ruby>日<rt>にち</rt></ruby>ようびはかいもの', exemploPt: 'Domingo é dia de compras', categoria: 'Tempo & Natureza' },
+            { id: 15, kanji: '月', onyomi: 'ゲツ　ガツ', kunyomi: 'つき', traducao: 'Mês, lua (Segunda-feira)', exemplo: '<ruby>月<rt>つき</rt></ruby>とすっぽん', exemploPt: 'Como a lua e uma tartaruga (opostos)', categoria: 'Tempo & Natureza' },
+            { id: 16, kanji: '火', onyomi: 'カ', kunyomi: 'ひ　び　ほ', traducao: 'Fogo (Terça-feira)', exemplo: '<ruby>火<rt>か</rt></ruby>じにちゅうい', exemploPt: 'Cuidado com incêndios', categoria: 'Tempo & Natureza' },
+            { id: 17, kanji: '水', onyomi: 'スイ', kunyomi: 'みず', traducao: 'Água (Quarta-feira)', exemplo: '<ruby>水<rt>みず</rt></ruby>のながれ', exemploPt: 'O fluxo da água', categoria: 'Tempo & Natureza' },
+            { id: 18, kanji: '木', onyomi: 'ボク　モク', kunyomi: 'き', traducao: 'Árvore, madeira (Quinta-feira)', exemplo: '<ruby>木<rt>もく</rt></ruby>とんのじゅつ', exemploPt: 'Técnica ninja da madeira', categoria: 'Tempo & Natureza' },
+            { id: 19, kanji: '金', onyomi: 'キン　コン　ゴン　-ガ', kunyomi: 'かね　かな', traducao: 'Ouro, dinheiro (Sexta-feira)', exemplo: 'ちょ<ruby>金<rt>きん</rt></ruby>する', exemploPt: 'Economizar / poupar dinheiro', categoria: 'Tempo & Natureza' },
+            { id: 20, kanji: '土', onyomi: 'ド　ト', kunyomi: 'つち', traducao: 'Solo, terra, chão (Sábado)', exemplo: '<ruby>土<rt>つち</rt></ruby>のにおい', exemploPt: 'Cheiro de terra', categoria: 'Tempo & Natureza' },
+            { id: 21, kanji: '天', onyomi: 'テン', kunyomi: 'あま　あめ (poético)', traducao: 'Céu, Paraíso', exemplo: '<ruby>天<rt>てん</rt></ruby>ごくにいきたい', exemploPt: 'Quero ir para o paraíso', categoria: 'Tempo & Natureza' },
+            { id: 22, kanji: '雨', onyomi: 'ウ', kunyomi: 'あめ　あま　さめ', traducao: 'Chuva', exemplo: '<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', exemploPt: 'Dia de chuva', categoria: 'Tempo & Natureza' },
+            { id: 23, kanji: '山', onyomi: 'サン　セン', kunyomi: 'やま', traducao: 'Montanha', exemplo: '<ruby>山<rt>やま</rt></ruby>にのぼる', exemploPt: 'Subir a montanha', categoria: 'Tempo & Natureza' },
+            { id: 24, kanji: '川', onyomi: 'セン', kunyomi: 'かわ', traducao: 'Rio', exemplo: '<ruby>川<rt>かわ</rt></ruby>でおよぐ', exemploPt: 'Nadar no rio', categoria: 'Tempo & Natureza' },
 
             // Tamanho & Posição (25-34)
-            { id: 25, kanji: '大', onyomi: 'ダイ　タイ', kunyomi: 'おお-　おお(きい)', traducao: 'Grande', exemplo: '<ruby>大<rt>おお</rt></ruby>きいいぬ', categoria: 'Tamanho & Posição' },
-            { id: 26, kanji: '中', onyomi: 'チュウ', kunyomi: 'なか　うち', traducao: 'Dentro, meio, centro', exemplo: 'はこの<ruby>中<rt>なか</rt></ruby>', categoria: 'Tamanho & Posição' },
-            { id: 27, kanji: '小', onyomi: 'ショウ', kunyomi: 'ちい(さい)　こ', traducao: 'Pequeno', exemplo: '<ruby>小<rt>ちい</rt></ruby>さいねこ', categoria: 'Tamanho & Posição' },
-            { id: 28, kanji: '上', onyomi: 'ジョウ　ショウ', kunyomi: 'うえ　うわ　かみ　あ(げる)　あ(がる)　のぼ(る)　のぼ(り)', traducao: 'Cima, para cima, subir', exemplo: 'つくえの<ruby>上<rt>うえ</rt></ruby>', categoria: 'Tamanho & Posição' },
-            { id: 29, kanji: '下', onyomi: 'カ　ゲ', kunyomi: 'した　しも　もと　さ(げる)　さ(がる)　くだ(る)　くだ(り)　くだ(す)　お(ろす)', traducao: 'Baixo, para baixo, descer', exemplo: 'テーブルの<ruby>下<rt>した</rt></ruby>', categoria: 'Tamanho & Posição' },
-            { id: 30, kanji: '外', onyomi: 'ガイ　ゲ', kunyomi: 'そと　ほか　はず(す)　はず(れる)　と', traducao: 'Fora', exemplo: 'いえの<ruby>外<rt>そと</rt></ruby>', categoria: 'Tamanho & Posição' },
-            { id: 31, kanji: '左', onyomi: 'サ　シャ', kunyomi: 'ひだり', traducao: 'Esquerda', exemplo: '<ruby>左<rt>ひだり</rt></ruby>にまがる', categoria: 'Tamanho & Posição' },
-            { id: 32, kanji: '右', onyomi: 'ウ　ユウ', kunyomi: 'みぎ', traducao: 'Direita', exemplo: '<ruby>右<rt>みぎ</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', categoria: 'Tamanho & Posição' },
-            { id: 33, kanji: '前', onyomi: 'ゼン', kunyomi: 'まえ', traducao: 'Frente, antes', exemplo: '<ruby>前<rt>まえ</rt></ruby>のコンビニ', categoria: 'Tamanho & Posição' },
-            { id: 34, kanji: '後', onyomi: 'ゴ　コウ', kunyomi: 'のち　うし(ろ)　あと', traducao: 'Atrás, depois', exemplo: '<ruby>後<rt>うし</rt></ruby>ろの<ruby>人<rt>ひと</rt></ruby>たち', categoria: 'Tamanho & Posição' },
+            { id: 25, kanji: '大', onyomi: 'ダイ　タイ', kunyomi: 'おお-　おお(きい)', traducao: 'Grande', exemplo: '<ruby>大<rt>おお</rt></ruby>きいいぬ', exemploPt: 'Cachorro grande', categoria: 'Tamanho & Posição' },
+            { id: 26, kanji: '中', onyomi: 'チュウ', kunyomi: 'なか　うち', traducao: 'Dentro, meio, centro', exemplo: 'はこの<ruby>中<rt>なか</rt></ruby>', exemploPt: 'Dentro da caixa', categoria: 'Tamanho & Posição' },
+            { id: 27, kanji: '小', onyomi: 'ショウ', kunyomi: 'ちい(さい)　こ', traducao: 'Pequeno', exemplo: '<ruby>小<rt>ちい</rt></ruby>さいねこ', exemploPt: 'Gato pequeno', categoria: 'Tamanho & Posição' },
+            { id: 28, kanji: '上', onyomi: 'ジョウ　ショウ', kunyomi: 'うえ　うわ　かみ　あ(げる)　あ(がる)　のぼ(る)　のぼ(り)', traducao: 'Cima, para cima, subir', exemplo: 'つくえの<ruby>上<rt>うえ</rt></ruby>', exemploPt: 'Em cima da mesa', categoria: 'Tamanho & Posição' },
+            { id: 29, kanji: '下', onyomi: 'カ　ゲ', kunyomi: 'した　しも　もと　さ(げる)　さ(がる)　くだ(る)　くだ(り)　くだ(す)　お(ろす)', traducao: 'Baixo, para baixo, descer', exemplo: 'テーブルの<ruby>下<rt>した</rt></ruby>', exemploPt: 'Embaixo da mesa', categoria: 'Tamanho & Posição' },
+            { id: 30, kanji: '外', onyomi: 'ガイ　ゲ', kunyomi: 'そと　ほか　はず(す)　はず(れる)　と', traducao: 'Fora', exemplo: 'いえの<ruby>外<rt>そと</rt></ruby>', exemploPt: 'Fora de casa', categoria: 'Tamanho & Posição' },
+            { id: 31, kanji: '左', onyomi: 'サ　シャ', kunyomi: 'ひだり', traducao: 'Esquerda', exemplo: '<ruby>左<rt>ひだり</rt></ruby>にまがる', exemploPt: 'Virar à esquerda', categoria: 'Tamanho & Posição' },
+            { id: 32, kanji: '右', onyomi: 'ウ　ユウ', kunyomi: 'みぎ', traducao: 'Direita', exemplo: '<ruby>右<rt>みぎ</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', exemploPt: 'Ir para a direita', categoria: 'Tamanho & Posição' },
+            { id: 33, kanji: '前', onyomi: 'ゼン', kunyomi: 'まえ', traducao: 'Frente, antes', exemplo: '<ruby>前<rt>まえ</rt></ruby>のコンビニ', exemploPt: 'A loja de conveniência da frente', categoria: 'Tamanho & Posição' },
+            { id: 34, kanji: '後', onyomi: 'ゴ　コウ', kunyomi: 'のち　うし(ろ)　あと', traducao: 'Atrás, depois', exemplo: '<ruby>後<rt>うし</rt></ruby>ろの<ruby>人<rt>ひと</rt></ruby>たち', exemploPt: 'As pessoas de trás', categoria: 'Tamanho & Posição' },
 
             // Tempo & Direções + Ações & Tempo (35-44)
-            { id: 35, kanji: '午', onyomi: 'ゴ', kunyomi: 'うま', traducao: 'Meio-dia', exemplo: '<ruby>午前<rt>ごぜん</rt></ruby>のアルバイト', categoria: 'Tempo & Direções' },
-            { id: 36, kanji: '東', onyomi: 'トウ', kunyomi: 'ひがし', traducao: 'Leste', exemplo: 'かん<ruby>東<rt>とう</rt></ruby>ちほう', categoria: 'Tempo & Direções' },
-            { id: 37, kanji: '西', onyomi: 'セイ　サイ　ザイ', kunyomi: 'にし', traducao: 'Oeste, Espanha', exemplo: '<ruby>西<rt>せい</rt></ruby>ようのりょうり', categoria: 'Tempo & Direções' },
-            { id: 38, kanji: '南', onyomi: 'ナン　ナ', kunyomi: 'みなみ', traducao: 'Sul', exemplo: '<ruby>南<rt>みなみ</rt></ruby>のしま', categoria: 'Tempo & Direções' },
-            { id: 39, kanji: '北', onyomi: 'ホク　ボク', kunyomi: 'きた', traducao: 'Norte', exemplo: '<ruby>北<rt>きた</rt></ruby>のくに', categoria: 'Tempo & Direções' },
-            { id: 40, kanji: '行', onyomi: 'コウ　ギョウ　アン　オコ.ナ', kunyomi: 'い(く)　い(き)　ゆ(く)　-ゆ(き)　おこな(う)', traducao: 'Ir, viagem, realizar', exemplo: 'りょ<ruby>行<rt>こう</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', categoria: 'Ações & Tempo' },
-            { id: 41, kanji: '来', onyomi: 'ライ　タイ', kunyomi: 'く(る)　きた(る)　きた(す)　き(たす)　き(たる)　き', traducao: 'Vir, próximo', exemplo: '<ruby>私<rt>わたし</rt></ruby>が<ruby>来<rt>き</rt></ruby>た！', categoria: 'Ações & Tempo' },
-            { id: 42, kanji: '毎', onyomi: 'マイ　-ゴト', kunyomi: 'ごと', traducao: 'Cada', exemplo: '<ruby>毎日<rt>まいにち</rt></ruby>べんきょうする', categoria: 'Tempo & Direções' },
-            { id: 43, kanji: '分', onyomi: 'フン　ブン', kunyomi: 'わ(かる)　わ(ける)', traducao: 'Entender, Dividir, Minuto', exemplo: '3にん<ruby>分<rt>ぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', categoria: 'Ações & Tempo' },
-            { id: 44, kanji: '時', onyomi: 'ジ', kunyomi: 'とき', traducao: 'Hora, tempo', exemplo: '10<ruby>時<rt>じ</rt></ruby>にあきます', categoria: 'Tempo & Direções' },
+            { id: 35, kanji: '午', onyomi: 'ゴ', kunyomi: 'うま', traducao: 'Meio-dia', exemplo: '<ruby>午前<rt>ごぜん</rt></ruby>のアルバイト', exemploPt: 'Trabalho de meio período pela manhã', categoria: 'Tempo & Direções' },
+            { id: 36, kanji: '東', onyomi: 'トウ', kunyomi: 'ひがし', traducao: 'Leste', exemplo: 'かん<ruby>東<rt>とう</rt></ruby>ちほう', exemploPt: 'Região de Kanto', categoria: 'Tempo & Direções' },
+            { id: 37, kanji: '西', onyomi: 'セイ　サイ　ザイ', kunyomi: 'にし', traducao: 'Oeste, Espanha', exemplo: '<ruby>西<rt>せい</rt></ruby>ようのりょうり', exemploPt: 'Culinária ocidental', categoria: 'Tempo & Direções' },
+            { id: 38, kanji: '南', onyomi: 'ナン　ナ', kunyomi: 'みなみ', traducao: 'Sul', exemplo: '<ruby>南<rt>みなみ</rt></ruby>のしま', exemploPt: 'Ilha do sul', categoria: 'Tempo & Direções' },
+            { id: 39, kanji: '北', onyomi: 'ホク　ボク', kunyomi: 'きた', traducao: 'Norte', exemplo: '<ruby>北<rt>きた</rt></ruby>のくに', exemploPt: 'País do norte', categoria: 'Tempo & Direções' },
+            { id: 40, kanji: '行', onyomi: 'コウ　ギョウ　アン', kunyomi: 'い(く)　い(き)　ゆ(く)　-ゆ(き)　おこな(う)', traducao: 'Ir, viagem, realizar', exemplo: 'りょ<ruby>行<rt>こう</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', exemploPt: 'Ir viajar', categoria: 'Ações & Tempo' },
+            { id: 41, kanji: '来', onyomi: 'ライ　タイ', kunyomi: 'く(る)　きた(る)　きた(す)　き', traducao: 'Vir, próximo', exemplo: '<ruby>私<rt>わたし</rt></ruby>が<ruby>来<rt>き</rt></ruby>た！', exemploPt: 'Eu cheguei! / Eu vim!', categoria: 'Ações & Tempo' },
+            { id: 42, kanji: '毎', onyomi: 'マイ　-ゴト', kunyomi: 'ごと', traducao: 'Cada', exemplo: '<ruby>毎日<rt>まいにち</rt></ruby>べんきょうする', exemploPt: 'Estudar todos os dias', categoria: 'Tempo & Direções' },
+            { id: 43, kanji: '分', onyomi: 'フン　ブン', kunyomi: 'わ(かる)　わ(ける)', traducao: 'Entender, Dividir, Minuto', exemplo: '3にん<ruby>分<rt>ぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', exemploPt: 'Dividir em porções para 3 pessoas', categoria: 'Ações & Tempo' },
+            { id: 44, kanji: '時', onyomi: 'ジ', kunyomi: 'とき', traducao: 'Hora, tempo', exemplo: '10<ruby>時<rt>じ</rt></ruby>にあきます', exemploPt: 'Abre às 10 horas', categoria: 'Tempo & Direções' },
 
             // Pessoas & Comunicação + Ações & Escola (45-64)
-            { id: 45, kanji: '先', onyomi: 'セン　マ', kunyomi: 'さき', traducao: 'Frente, futuro, precedente', exemplo: '<ruby>先<rt>せん</rt></ruby>せいのはなし', categoria: 'Pessoas & Comunicação' },
-            { id: 46, kanji: '女', onyomi: 'ジョ　ニョ　ニョウ', kunyomi: 'おんな', traducao: 'Mulher, feminino', exemplo: 'きれいな<ruby>女<rt>おんな</rt></ruby>のこ', categoria: 'Pessoas & Comunicação' },
-            { id: 47, kanji: '男', onyomi: 'ダン　ナン', kunyomi: 'おとこ', traducao: 'Homem, masculino', exemplo: 'かっこいい<ruby>男<rt>おとこ</rt></ruby>のこ', categoria: 'Pessoas & Comunicação' },
-            { id: 48, kanji: '子', onyomi: 'シ　ス　ツ', kunyomi: 'こ　ご', traducao: 'Criança', exemplo: '<ruby>子<rt>こ</rt></ruby>どもはいますか', categoria: 'Pessoas & Comunicação' },
-            { id: 49, kanji: '父', onyomi: 'フ', kunyomi: 'ちち', traducao: 'Pai', exemplo: '<ruby>父<rt>ちち</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', categoria: 'Pessoas & Comunicação' },
-            { id: 50, kanji: '母', onyomi: 'ボ', kunyomi: 'はは　も', traducao: 'Mãe', exemplo: '<ruby>母<rt>はは</rt></ruby>のプレゼント', categoria: 'Pessoas & Comunicação' },
-            { id: 51, kanji: '友', onyomi: 'ユウ', kunyomi: 'とも', traducao: 'Amigo', exemplo: '<ruby>友<rt>とも</rt></ruby>だちの<ruby>本<rt>ほん</rt></ruby>です', categoria: 'Pessoas & Comunicação' },
-            { id: 52, kanji: '見', onyomi: 'ケン', kunyomi: 'み(る)　み(える)　み(せる)', traducao: 'Ver, olhar, ideia', exemplo: 'めが<ruby>見<rt>み</rt></ruby>えない', categoria: 'Ações & Escola' },
-            { id: 53, kanji: '語', onyomi: 'ゴ', kunyomi: 'かた(る)　かた(らう)', traducao: 'Linguagem, palavra, contar história', exemplo: 'れきしを<ruby>語<rt>かた</rt></ruby>る', categoria: 'Pessoas & Comunicação' },
-            { id: 54, kanji: '聞', onyomi: 'ブン　モン', kunyomi: 'き(く)', traducao: 'Ouvir, perguntar', exemplo: 'おんがくを<ruby>聞<rt>き</rt></ruby>く', categoria: 'Pessoas & Comunicação' },
-            { id: 55, kanji: '食', onyomi: 'ショク　ジキ　ハ', kunyomi: 'く(う)　く(らう)　た(べる)', traducao: 'Comer, comestível', exemplo: 'すしを<ruby>食<rt>た</rt></ruby>べる', categoria: 'Ações & Escola' },
-            { id: 56, kanji: '読', onyomi: 'ドク　トク　トウ', kunyomi: 'よ(む)', traducao: 'Ler', exemplo: 'しん<ruby>聞<rt>ぶん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>む', categoria: 'Ações & Escola' },
-            { id: 57, kanji: '休', onyomi: 'キュウ', kunyomi: 'やす(む)　やす(める)', traducao: 'Descansar, feriado', exemplo: 'あしたは<ruby>休<rt>やす</rt></ruby>みです', categoria: 'Ações & Escola' },
-            { id: 58, kanji: '話', onyomi: 'ワ', kunyomi: 'はな(す)　はなし', traducao: 'Conversar, falar', exemplo: '<ruby>話<rt>はなし</rt></ruby>をしましょう', categoria: 'Pessoas & Comunicação' },
-            { id: 59, kanji: '書', onyomi: 'ショ', kunyomi: 'か(く)　-が(き)', traducao: 'Escrever, escrita', exemplo: 'てがみを<ruby>書<rt>か</rt></ruby>きます', categoria: 'Ações & Escola' },
-            { id: 60, kanji: '出', onyomi: 'シュツ　スイ', kunyomi: 'で(る)　-で　だ(す)', traducao: 'Sair, livrar', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>を<ruby>出<rt>で</rt></ruby>る', categoria: 'Ações & Escola' },
-            { id: 61, kanji: '入', onyomi: 'ニュウ　ジュ', kunyomi: 'い(れる)　はい(る)', traducao: 'Entrar, inserir', exemplo: '<ruby>入<rt>にゅう</rt></ruby>がくしきに<ruby>行<rt>い</rt></ruby>く', categoria: 'Ações & Escola' },
-            { id: 62, kanji: '学', onyomi: 'ガク', kunyomi: 'まな', traducao: 'Aprender, curso', exemplo: 'えい<ruby>語<rt>ご</rt></ruby>を<ruby>学<rt>まな</rt></ruby>ぶ', categoria: 'Ações & Escola' },
-            { id: 63, kanji: '校', onyomi: 'コウ　キョ', kunyomi: '—', traducao: 'Escola', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>の<ruby>校<rt>こう</rt></ruby>しゃ', categoria: 'Ações & Escola' },
-            { id: 64, kanji: '本', onyomi: 'ホン', kunyomi: 'もと', traducao: 'Livro, base, real, verdadeiro', exemplo: '<ruby>日本語<rt>にほんご</rt></ruby>の<ruby>本<rt>ほん</rt></ruby>', categoria: 'Ações & Escola' },
+            { id: 45, kanji: '先', onyomi: 'セン　マ', kunyomi: 'さき', traducao: 'Frente, futuro, precedente', exemplo: '<ruby>先<rt>せん</rt></ruby>せいのはなし', exemploPt: 'A história / fala do professor', categoria: 'Pessoas & Comunicação' },
+            { id: 46, kanji: '女', onyomi: 'ジョ　ニョ　ニョウ', kunyomi: 'おんな', traducao: 'Mulher, feminino', exemplo: 'きれいな<ruby>女<rt>おんな</rt></ruby>のこ', exemploPt: 'Menina bonita', categoria: 'Pessoas & Comunicação' },
+            { id: 47, kanji: '男', onyomi: 'ダン　ナン', kunyomi: 'おとこ', traducao: 'Homem, masculino', exemplo: 'かっこいい<ruby>男<rt>おとこ</rt></ruby>のこ', exemploPt: 'Menino bonito / estiloso', categoria: 'Pessoas & Comunicação' },
+            { id: 48, kanji: '子', onyomi: 'シ　ス　ツ', kunyomi: 'こ　ご', traducao: 'Criança', exemplo: '<ruby>子<rt>こ</rt></ruby>どもはいますか', exemploPt: 'Você tem filhos?', categoria: 'Pessoas & Comunicação' },
+            { id: 49, kanji: '父', onyomi: 'フ', kunyomi: 'ちち', traducao: 'Pai', exemplo: '<ruby>父<rt>ちち</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', exemploPt: 'Dia dos Pais', categoria: 'Pessoas & Comunicação' },
+            { id: 50, kanji: '母', onyomi: 'ボ', kunyomi: 'はは　も', traducao: 'Mãe', exemplo: '<ruby>母<rt>はは</rt></ruby>のプレゼント', exemploPt: 'Presente da mãe', categoria: 'Pessoas & Comunicação' },
+            { id: 51, kanji: '友', onyomi: 'ユウ', kunyomi: 'とも', traducao: 'Amigo', exemplo: '<ruby>友<rt>とも</rt></ruby>だちの<ruby>本<rt>ほん</rt></ruby>です', exemploPt: 'É o livro do amigo', categoria: 'Pessoas & Comunicação' },
+            { id: 52, kanji: '見', onyomi: 'ケン', kunyomi: 'み(る)　み(える)　み(せる)', traducao: 'Ver, olhar, ideia', exemplo: 'めが<ruby>見<rt>み</rt></ruby>えない', exemploPt: 'Não consigo enxergar', categoria: 'Ações & Escola' },
+            { id: 53, kanji: '語', onyomi: 'ゴ', kunyomi: 'かた(る)　かた(らう)', traducao: 'Linguagem, palavra, contar história', exemplo: 'れきしを<ruby>語<rt>かた</rt></ruby>る', exemploPt: 'Contar / narrar a história', categoria: 'Pessoas & Comunicação' },
+            { id: 54, kanji: '聞', onyomi: 'ブン　モン', kunyomi: 'き(く)', traducao: 'Ouvir, perguntar', exemplo: 'おんがくを<ruby>聞<rt>き</rt></ruby>く', exemploPt: 'Ouvir música', categoria: 'Pessoas & Comunicação' },
+            { id: 55, kanji: '食', onyomi: 'ショク　ジキ　ハ', kunyomi: 'く(う)　く(らう)　た(べる)', traducao: 'Comer, comestível', exemplo: 'すしを<ruby>食<rt>た</rt></ruby>べる', exemploPt: 'Comer sushi', categoria: 'Ações & Escola' },
+            { id: 56, kanji: '読', onyomi: 'ドク　トク　トウ', kunyomi: 'よ(む)', traducao: 'Ler', exemplo: 'しん<ruby>聞<rt>ぶん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>む', exemploPt: 'Ler jornal', categoria: 'Ações & Escola' },
+            { id: 57, kanji: '休', onyomi: 'キュウ', kunyomi: 'やす(む)　やす(める)', traducao: 'Descansar, feriado', exemplo: 'あしたは<ruby>休<rt>やす</rt></ruby>みです', exemploPt: 'Amanhã é folga / feriado', categoria: 'Ações & Escola' },
+            { id: 58, kanji: '話', onyomi: 'ワ', kunyomi: 'はな(す)　はなし', traducao: 'Conversar, falar', exemplo: '<ruby>話<rt>はなし</rt></ruby>をしましょう', exemploPt: 'Vamos conversar', categoria: 'Pessoas & Comunicação' },
+            { id: 59, kanji: '書', onyomi: 'ショ', kunyomi: 'か(く)　-が(き)', traducao: 'Escrever, escrita', exemplo: 'てがみを<ruby>書<rt>か</rt></ruby>きます', exemploPt: 'Escrevo uma carta', categoria: 'Ações & Escola' },
+            { id: 60, kanji: '出', onyomi: 'シュツ　スイ', kunyomi: 'で(る)　-で　だ(す)', traducao: 'Sair, livrar', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>を<ruby>出<rt>で</rt></ruby>る', exemploPt: 'Sair da escola', categoria: 'Ações & Escola' },
+            { id: 61, kanji: '入', onyomi: 'ニュウ　ジュ', kunyomi: 'い(れる)　はい(る)', traducao: 'Entrar, inserir', exemplo: '<ruby>入<rt>にゅう</rt></ruby>がくしきに<ruby>行<rt>い</rt></ruby>く', exemploPt: 'Ir à cerimônia de entrada escolar', categoria: 'Ações & Escola' },
+            { id: 62, kanji: '学', onyomi: 'ガク', kunyomi: 'まな(ぶ)', traducao: 'Aprender, curso', exemplo: 'えい<ruby>語<rt>ご</rt></ruby>を<ruby>学<rt>まな</rt></ruby>ぶ', exemploPt: 'Aprender inglês', categoria: 'Ações & Escola' },
+            { id: 63, kanji: '校', onyomi: 'コウ　キョ', kunyomi: 'Sem leitura kun', traducao: 'Escola', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>の<ruby>校<rt>こう</rt></ruby>しゃ', exemploPt: 'Prédio da escola', categoria: 'Ações & Escola' },
+            { id: 64, kanji: '本', onyomi: 'ホン', kunyomi: 'もと', traducao: 'Livro, base, real, verdadeiro', exemplo: '<ruby>日本語<rt>にほんご</rt></ruby>の<ruby>本<rt>ほん</rt></ruby>', exemploPt: 'Livro de japonês', categoria: 'Ações & Escola' },
 
             // Cotidiano (65-78)
-            { id: 65, kanji: '電', onyomi: 'デン', kunyomi: 'いなずま', traducao: 'Eletricidade', exemplo: '<ruby>電<rt>でん</rt></ruby>きじどうしゃ', categoria: 'Cotidiano' },
-            { id: 66, kanji: '車', onyomi: 'シャ', kunyomi: 'くるま', traducao: 'Carro', exemplo: '<ruby>車<rt>くるま</rt></ruby>をうんてんする', categoria: 'Cotidiano' },
-            { id: 67, kanji: '名', onyomi: 'メイ　ミョウ　-', kunyomi: 'な', traducao: 'Nome, reputação', exemplo: 'きみの<ruby>名<rt>な</rt></ruby>は', categoria: 'Cotidiano' },
-            { id: 68, kanji: '人', onyomi: 'ジン　ニン　-', kunyomi: 'ひと　-り', traducao: 'Pessoa', exemplo: 'しょうぎの<ruby>名人<rt>めいじん</rt></ruby>', categoria: 'Pessoas & Comunicação' },
-            { id: 69, kanji: '何', onyomi: 'カ', kunyomi: 'なに　なに-　なん　なん-', traducao: 'O que', exemplo: 'これは<ruby>何<rt>なん</rt></ruby>ですか', categoria: 'Cotidiano' },
-            { id: 70, kanji: '国', onyomi: 'コク', kunyomi: 'くに', traducao: 'País', exemplo: '<ruby>国<rt>くに</rt></ruby>にかえります', categoria: 'Cotidiano' },
-            { id: 71, kanji: '気', onyomi: 'キ　ケ', kunyomi: 'いき', traducao: 'Espírito, mente', exemplo: '<ruby>電気<rt>でんき</rt></ruby>をつける', categoria: 'Cotidiano' },
-            { id: 72, kanji: '白', onyomi: 'ハク　ビャク', kunyomi: 'しろ(い)　しら-', traducao: 'Branco', exemplo: '<ruby>白<rt>しろ</rt></ruby>いバイク', categoria: 'Cotidiano' },
-            { id: 73, kanji: '円', onyomi: 'エン', kunyomi: 'まる(い)　まる　まど　まど(か)', traducao: 'Círculo, Moeda Yen, redor', exemplo: '<ruby>円<rt>えん</rt></ruby>やすドルだか', categoria: 'Cotidiano' },
-            { id: 74, kanji: '半', onyomi: 'ハン', kunyomi: 'なか　(ば)', traducao: 'Metade, meio', exemplo: '<ruby>半分<rt>はんぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', categoria: 'Cotidiano' },
-            { id: 75, kanji: '生', onyomi: 'セイ　ショウ　-', kunyomi: 'い(きる)　い(ける)　う(まれる)　う(まれ)　お(う)　は(える)　は(やす)　き　なま　なま-　な(る)', traducao: 'Viver, nascer, genuíno', exemplo: '<ruby>外国<rt>がいこく</rt></ruby>で<ruby>生<rt>う</rt></ruby>まれた', categoria: 'Cotidiano' },
-            { id: 76, kanji: '間', onyomi: 'カン　ケン', kunyomi: 'あいだ　ま　あい', traducao: 'Intervalo, espaço', exemplo: '<ruby>本<rt>ほん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>にお<ruby>金<rt>かね</rt></ruby>があった', categoria: 'Cotidiano' },
-            { id: 77, kanji: '高', onyomi: 'コウ', kunyomi: 'たか(い)　たか　たか(まる)　-だか', traducao: 'Alto, caro', exemplo: '<ruby>高<rt>たか</rt></ruby>いビル', categoria: 'Cotidiano' },
-            { id: 78, kanji: '長', onyomi: 'チョウ　オ', kunyomi: 'なが(い)', traducao: 'Longo, líder', exemplo: '<ruby>長<rt>なが</rt></ruby>いのぼりざか', categoria: 'Cotidiano' }
+            { id: 65, kanji: '電', onyomi: 'デン', kunyomi: 'いなずま', traducao: 'Eletricidade', exemplo: '<ruby>電<rt>でん</rt></ruby>きじどうしゃ', exemploPt: 'Carro elétrico', categoria: 'Cotidiano' },
+            { id: 66, kanji: '車', onyomi: 'シャ', kunyomi: 'くるま', traducao: 'Carro', exemplo: '<ruby>車<rt>くるま</rt></ruby>をうんてんする', exemploPt: 'Dirigir um carro', categoria: 'Cotidiano' },
+            { id: 67, kanji: '名', onyomi: 'メイ　ミョウ　-', kunyomi: 'な', traducao: 'Nome, reputação', exemplo: 'きみの<ruby>名<rt>な</rt></ruby>は', exemploPt: 'Qual é o seu nome?', categoria: 'Cotidiano' },
+            { id: 68, kanji: '人', onyomi: 'ジン　ニン　-', kunyomi: 'ひと　-り', traducao: 'Pessoa', exemplo: 'しょうぎの<ruby>名人<rt>めいじん</rt></ruby>', exemploPt: 'Mestre de shogi (xadrez japonês)', categoria: 'Pessoas & Comunicação' },
+            { id: 69, kanji: '何', onyomi: 'カ', kunyomi: 'なに　なに-　なん　なん-', traducao: 'O que', exemplo: 'これは<ruby>何<rt>なん</rt></ruby>ですか', exemploPt: 'O que é isto?', categoria: 'Cotidiano' },
+            { id: 70, kanji: '国', onyomi: 'コク', kunyomi: 'くに', traducao: 'País', exemplo: '<ruby>国<rt>くに</rt></ruby>にかえります', exemploPt: 'Volto para o meu país', categoria: 'Cotidiano' },
+            { id: 71, kanji: '気', onyomi: 'キ　ケ', kunyomi: 'いき', traducao: 'Espírito, mente', exemplo: '<ruby>電気<rt>でんき</rt></ruby>をつける', exemploPt: 'Ligar a luz / eletricidade', categoria: 'Cotidiano' },
+            { id: 72, kanji: '白', onyomi: 'ハク　ビャク', kunyomi: 'しろ(い)　しら-', traducao: 'Branco', exemplo: '<ruby>白<rt>しろ</rt></ruby>いバイク', exemploPt: 'Moto branca', categoria: 'Cotidiano' },
+            { id: 73, kanji: '円', onyomi: 'エン', kunyomi: 'まる(い)　まる　まど　まど(か)', traducao: 'Círculo, Moeda Yen, redor', exemplo: '<ruby>円<rt>えん</rt></ruby>やすドルだか', exemploPt: 'Iene desvalorizado e dólar alto', categoria: 'Cotidiano' },
+            { id: 74, kanji: '半', onyomi: 'ハン', kunyomi: 'なか　(ば)', traducao: 'Metade, meio', exemplo: '<ruby>半分<rt>はんぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', exemploPt: 'Dividir pela metade', categoria: 'Cotidiano' },
+            { id: 75, kanji: '生', onyomi: 'セイ　ショウ　-', kunyomi: 'い(きる)　い(ける)　う(まれる)　う(まれ)　お(う)　は(える)　は(やす)　き　なま　なま-　な(る)', traducao: 'Viver, nascer, genuíno', exemplo: '<ruby>外国<rt>がいこく</rt></ruby>で<ruby>生<rt>う</rt></ruby>まれた', exemploPt: 'Nasceu no exterior', categoria: 'Cotidiano' },
+            { id: 76, kanji: '間', onyomi: 'カン　ケン', kunyomi: 'あいだ　ま　あい', traducao: 'Intervalo, espaço', exemplo: '<ruby>本<rt>ほん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>にお<ruby>金<rt>かね</rt></ruby>があった', exemploPt: 'Havia dinheiro entre os livros', categoria: 'Cotidiano' },
+            { id: 77, kanji: '高', onyomi: 'コウ', kunyomi: 'たか(い)　たか　たか(まる)　-だか', traducao: 'Alto, caro', exemplo: '<ruby>高<rt>たか</rt></ruby>いビル', exemploPt: 'Prédio alto', categoria: 'Cotidiano' },
+            { id: 78, kanji: '長', onyomi: 'チョウ', kunyomi: 'なが(い)', traducao: 'Longo, líder', exemplo: '<ruby>長<rt>なが</rt></ruby>いのぼりざか', exemploPt: 'Longa ladeira (subida)', categoria: 'Cotidiano' }
         ];
 
         /* -------------------------------------------------------------------
            3B. PRÉVIA KANJIS JLPT N4 (EXPANSÍVEL NO FUTURO)
-           Para adicionar mais Kanjis N4, basta copiar uma linha { ... } e
-           colar antes do colchete de fechamento ]; separando por vírgula.
            ------------------------------------------------------------------- */
         const KANJI_N4_DATA = [
-            { kanji: '会', onyomi: 'カイ　エ', kunyomi: 'あ(う)', traducao: 'Encontrar, reunião, associação', exemplo: '<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます' },
-            { kanji: '同', onyomi: 'ドウ', kunyomi: 'おな(じ)', traducao: 'Mesmo, igual', exemplo: '<ruby>同<rt>おな</rt></ruby>じ<ruby>学校<rt>がっこう</rt></ruby>です' },
-            { kanji: '事', onyomi: 'ジ　ズ', kunyomi: 'こと', traducao: 'Coisa, assunto, fato', exemplo: '<ruby>仕事<rt>しごと</rt></ruby>が<ruby>忙<rt>いそが</rt></ruby>しい' },
-            { kanji: '自', onyomi: 'ジ　シ', kunyomi: 'みずか(ら)', traducao: 'Próprio, si mesmo', exemplo: '<ruby>自分<rt>じぶん</rt></ruby>でやります' },
-            { kanji: '社', onyomi: 'シャ', kunyomi: 'やしろ', traducao: 'Empresa, sociedade, santuário', exemplo: '<ruby>神社<rt>じんじゃ</rt></ruby>に<ruby>行<rt>い</rt></ruby>く' }
+            { kanji: '会', onyomi: 'カイ　エ', kunyomi: 'あ(う)', traducao: 'Encontrar, reunião, associação', exemplo: '<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます', exemploPt: 'Vou para a empresa' },
+            { kanji: '同', onyomi: 'ドウ', kunyomi: 'おな(じ)', traducao: 'Mesmo, igual', exemplo: '<ruby>同<rt>おな</rt></ruby>じ<ruby>学校<rt>がっこう</rt></ruby>です', exemploPt: 'É a mesma escola' },
+            { kanji: '事', onyomi: 'ジ　ズ', kunyomi: 'こと', traducao: 'Coisa, assunto, fato', exemplo: '<ruby>仕事<rt>しごと</rt></ruby>が<ruby>忙<rt>いそが</rt></ruby>しい', exemploPt: 'O trabalho está corrido' },
+            { kanji: '自', onyomi: 'ジ　シ', kunyomi: 'みずか(ら)', traducao: 'Próprio, si mesmo', exemplo: '<ruby>自分<rt>じぶん</rt></ruby>でやります', exemploPt: 'Faço por conta própria' },
+            { kanji: '社', onyomi: 'シャ', kunyomi: 'やしろ', traducao: 'Empresa, sociedade, santuário', exemplo: '<ruby>神社<rt>じんじゃ</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', exemploPt: 'Ir ao santuário xintoísta' }
         ];
 
         /* -------------------------------------------------------------------
@@ -1253,6 +1307,7 @@
            ESTADO GLOBAL E PERSISTÊNCIA (LOCALSTORAGE)
            ------------------------------------------------------------------- */
         let currentScript = 'hiragana';
+        let currentKanaGroup = 'basic';
         let selectedKanaId = 'a';
         let currentDailyIdx = 0;
         let currentKanjiCategory = 'Todos';
@@ -1272,8 +1327,7 @@
         }
 
         function updateProgressUI() {
-            // Progresso Kanas
-            const totalKana = 92;
+            const totalKana = 142;
             const countKana = learnedSet.size;
             const pctKana = Math.round((countKana / totalKana) * 100);
 
@@ -1281,7 +1335,6 @@
             document.getElementById('progressKanaText').textContent = `${countKana}/${totalKana} (${pctKana}%)`;
             document.getElementById('progressKanaFill').style.width = `${pctKana}%`;
 
-            // Progresso Kanjis N5
             const totalKanji = KANJI_N5_DATA.length;
             const countKanji = studiedKanjis.size;
             const pctKanji = Math.round((countKanji / totalKanji) * 100);
@@ -1293,7 +1346,7 @@
         }
 
         /* -------------------------------------------------------------------
-           SEÇÃO B DE KANJIS N5: RENDERIZAÇÃO, FILTRO, FURIGANA E CHECKBOX
+           TABELA DE KANJIS N5: RENDERIZAÇÃO, FILTRO, FURIGANA E CHECKBOX
            ------------------------------------------------------------------- */
         function setKanjiCategory(category) {
             currentKanjiCategory = category;
@@ -1358,14 +1411,14 @@
                 if (!matchCat) return false;
                 if (!q) return true;
 
-                // Remove tags ruby para busca limpa no texto de exemplo também
                 const cleanExample = item.exemplo.replace(/<rt>.*?<\/rt>/g, '').replace(/<[^>]+>/g, '').toLowerCase();
                 return (
                     item.kanji.includes(rawQuery) ||
                     item.onyomi.toLowerCase().includes(q) ||
                     item.kunyomi.toLowerCase().includes(q) ||
                     item.traducao.toLowerCase().includes(q) ||
-                    cleanExample.includes(q)
+                    cleanExample.includes(q) ||
+                    (item.exemploPt && item.exemploPt.toLowerCase().includes(q))
                 );
             });
 
@@ -1412,8 +1465,9 @@
                         <td class="py-3.5 px-4 text-xs sm:text-sm font-bold text-sumi">
                             ${item.traducao}
                         </td>
-                        <td class="py-3.5 px-4 text-right jp-font text-sm sm:text-base font-bold text-sumi whitespace-nowrap">
-                            ${item.exemplo}
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="jp-font text-sm sm:text-base font-bold text-sumi">${item.exemplo}</div>
+                            <div class="text-[11px] font-medium text-sumi-muted mt-0.5">${item.exemploPt || ''}</div>
                         </td>
                     </tr>
                 `;
@@ -1421,8 +1475,31 @@
         }
 
         /* -------------------------------------------------------------------
-           RENDERIZAÇÃO DO ALFABETO (46 CARACTERES)
+           RENDERIZAÇÃO DO ALFABETO (46 BÁSICOS + 25 DERIVADOS)
            ------------------------------------------------------------------- */
+        function getActiveKanaList() {
+            return currentKanaGroup === 'basic' ? KANA_LIST : DAKUTEN_KANA_LIST;
+        }
+
+        function setKanaGroup(group) {
+            currentKanaGroup = group;
+            const btnBasic = document.getElementById('kana-group-basic');
+            const btnDakuten = document.getElementById('kana-group-dakuten');
+
+            if (group === 'basic') {
+                btnBasic.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-sumi bg-aka text-white transition';
+                btnDakuten.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition';
+                selectedKanaId = 'a';
+            } else {
+                btnDakuten.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 border-sumi bg-aka text-white transition';
+                btnBasic.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition';
+                selectedKanaId = 'ga';
+            }
+
+            renderKanaMatrix();
+            updateKanaDetailCard();
+        }
+
         function setKanaScript(script) {
             currentScript = script;
             const btnH = document.getElementById('script-btn-hiragana');
@@ -1443,7 +1520,7 @@
             const grid = document.getElementById('kanaMatrixGrid');
             grid.innerHTML = '';
 
-            KANA_LIST.forEach(item => {
+            getActiveKanaList().forEach(item => {
                 if (item.empty) {
                     const spacer = document.createElement('div');
                     spacer.className = 'rounded-xl border border-dashed border-sumi-line bg-sumi-paper/40';
@@ -1483,7 +1560,8 @@
         }
 
         function updateKanaDetailCard() {
-            const item = KANA_LIST.find(k => k.id === selectedKanaId) || KANA_LIST[0];
+            const list = getActiveKanaList();
+            const item = list.find(k => k.id === selectedKanaId) || list[0];
             const char = currentScript === 'hiragana' ? item.h : item.k;
             const tip = currentScript === 'hiragana' ? item.tipH : item.tipK;
             const key = `${currentScript}_${item.id}`;
@@ -1644,7 +1722,6 @@
             closeKanjiDropdown();
             switchTab(subpageId);
 
-            // Atualiza etiqueta e destaque no submenu
             const badgeMap = {
                 'como-estudar': 'Guia',
                 'kanjis-n5': 'N5',
@@ -1675,7 +1752,6 @@
                 btn.className = 'nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi';
             });
 
-            // Se for qualquer subpágina de Kanjis, destaca o botão principal '漢 Kanjis ▾'
             const isKanjiSection = ['como-estudar', 'kanjis-n5', 'kanjis-n4', 'kanjis-n3'].includes(tabName);
             const activeBtn = isKanjiSection
                 ? document.getElementById('tab-btn-kanjis-group')
@@ -1689,7 +1765,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Fecha o menu suspenso de Kanjis ao clicar fora dele ou pressionar ESC
         document.addEventListener('click', function(event) {
             const wrapper = document.getElementById('kanjiDropdownWrapper');
             if (wrapper && !wrapper.contains(event.target)) {
@@ -1711,7 +1786,10 @@
                     <td class="py-3.5 px-4 jp-font text-xs sm:text-sm font-semibold text-sumi-muted">${item.onyomi}</td>
                     <td class="py-3.5 px-4 jp-font text-xs sm:text-sm font-semibold text-sumi">${item.kunyomi}</td>
                     <td class="py-3.5 px-4 text-xs sm:text-sm font-bold text-sumi">${item.traducao}</td>
-                    <td class="py-3.5 px-4 text-right jp-font text-sm sm:text-base font-bold text-sumi whitespace-nowrap">${item.exemplo}</td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="jp-font text-sm sm:text-base font-bold text-sumi">${item.exemplo}</div>
+                        <div class="text-[11px] font-medium text-sumi-muted mt-0.5">${item.exemploPt || ''}</div>
+                    </td>
                 </tr>
             `).join('');
         }
@@ -1774,7 +1852,8 @@
                     item.kanji.includes(raw) ||
                     item.onyomi.toLowerCase().includes(q) ||
                     item.kunyomi.toLowerCase().includes(q) ||
-                    item.traducao.toLowerCase().includes(q)
+                    item.traducao.toLowerCase().includes(q) ||
+                    (item.exemploPt && item.exemploPt.toLowerCase().includes(q))
                 ) {
                     results.push({
                         tag: 'Kanji N5',
@@ -1790,16 +1869,18 @@
                 }
             });
 
-            // Busca em Kanas
-            KANA_LIST.forEach(k => {
+            // Busca em Kanas (Básicos + Dakuten/Handakuten)
+            [...KANA_LIST, ...DAKUTEN_KANA_LIST].forEach(k => {
                 if (!k.empty && (k.r.includes(q) || k.h === q || k.k === q)) {
+                    const isDakuten = DAKUTEN_KANA_LIST.some(d => d.id === k.id);
                     results.push({
-                        tag: 'Alfabeto',
+                        tag: isDakuten ? 'Alfabeto (゛/゜)' : 'Alfabeto',
                         title: `${k.h} / ${k.k} (${k.r.toUpperCase()})`,
                         sub: k.pron,
                         action: () => {
-                            selectedKanaId = k.id;
                             switchTab('alfabeto');
+                            setKanaGroup(isDakuten ? 'dakuten' : 'basic');
+                            selectedKanaId = k.id;
                             renderKanaMatrix();
                             updateKanaDetailCard();
                         }
