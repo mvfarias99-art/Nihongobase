@@ -654,6 +654,100 @@
                     </div>
                 </div>
 
+                <!-- Bloco Didático Extra: Como ler os Números (1 a 10) sem confundir -tsu com ordinais -->
+                <div class="bg-sumi-paper border-2 border-sumi rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sumi-line pb-3">
+                        <div class="space-y-1">
+                            <span class="bg-aka text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Dúvida Comum • Números 1 a 10</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-sumi">Onde estão "ichi, ni, san..." e o que significa o "つ (-tsu)"?</h3>
+                        </div>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-sumi-muted leading-relaxed">
+                        Ao olhar os números na tabela N5, é comum pensar que <span class="jp-font font-bold text-sumi">ひとつ (hitotsu)</span>, <span class="jp-font font-bold text-sumi">ふたつ (futatsu)</span> e <span class="jp-font font-bold text-sumi">みっつ (mittsu)</span> são números ordinais (<em>"primeiro, segundo, terceiro"</em>). <strong>Na verdade, não são!</strong> O japonês possui dois sistemas de contagem cardinal (1 a 10):
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3.5 rounded-xl bg-white border border-sumi-line space-y-1">
+                            <div class="font-extrabold text-sumi">1. Contagem Padrão (On’yomi + yon / nana)</div>
+                            <p class="text-sumi-muted leading-relaxed">
+                                É a sequência clássica (<strong>ichi, ni, san, yon/shi, go, roku, nana/shichi, hachi, kyuu, juu</strong>), usada para matemática, preços, horas, telefone e contadores específicos. Fica principalmente na coluna <strong>On’yomi</strong> (Katakana).
+                            </p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-aka-light/50 border border-aka-border space-y-1">
+                            <div class="font-extrabold text-aka">2. Contagem Nativa de Objetos (Kun’yomi com -tsu)</div>
+                            <p class="text-sumi-muted leading-relaxed">
+                                Terminada em <strong class="jp-font text-sumi">つ (-tsu)</strong> de 1 a 9 (e <span class="jp-font font-bold text-sumi">とお</span> no 10), é usada para contar <strong>unidades ou coisas em geral</strong> (<em>"1 item, 2 itens, 3 itens..."</em>). Já os números ordinais usam <span class="jp-font font-bold text-sumi">〜番目 (-banme)</span>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tabela Comparativa dos 2 Sistemas (1 a 10) -->
+                    <div class="overflow-x-auto rounded-xl border border-sumi bg-white">
+                        <table class="w-full text-left border-collapse min-w-[540px] text-xs">
+                            <thead>
+                                <tr class="bg-sumi text-white uppercase tracking-wider text-[11px]">
+                                    <th class="py-2.5 px-3 text-center w-16">Kanji</th>
+                                    <th class="py-2.5 px-3">Contagem Padrão (On’yomi + yon/nana)</th>
+                                    <th class="py-2.5 px-3">Contagem Nativa de Objetos (Kun’yomi)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-sumi-line">
+                                <tr>
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">一</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">イチ <span class="font-normal text-sumi-muted">(ichi)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">ひとつ <span class="font-normal text-sumi-muted">(hitotsu — 1 unidade)</span></td>
+                                </tr>
+                                <tr class="bg-sumi-paper">
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">二</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">ニ <span class="font-normal text-sumi-muted">(ni)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">ふたつ <span class="font-normal text-sumi-muted">(futatsu — 2 unidades)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">三</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">サン <span class="font-normal text-sumi-muted">(san)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">みっつ <span class="font-normal text-sumi-muted">(mittsu — 3 unidades)</span></td>
+                                </tr>
+                                <tr class="bg-sumi-paper">
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">四</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">シ <span class="font-normal text-sumi-muted">(shi)</span> / よん <span class="font-normal text-sumi-muted">(yon)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">よっつ <span class="font-normal text-sumi-muted">(yottsu — 4 unidades)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">五</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">ゴ <span class="font-normal text-sumi-muted">(go)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">いつつ <span class="font-normal text-sumi-muted">(itsutsu — 5 unidades)</span></td>
+                                </tr>
+                                <tr class="bg-sumi-paper">
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">六</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">ロク <span class="font-normal text-sumi-muted">(roku)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">むっつ <span class="font-normal text-sumi-muted">(muttsu — 6 unidades)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">七</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">シチ <span class="font-normal text-sumi-muted">(shichi)</span> / なな <span class="font-normal text-sumi-muted">(nana)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">ななつ <span class="font-normal text-sumi-muted">(nanatsu — 7 unidades)</span></td>
+                                </tr>
+                                <tr class="bg-sumi-paper">
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">八</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">ハチ <span class="font-normal text-sumi-muted">(hachi)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">やっつ <span class="font-normal text-sumi-muted">(yattsu — 8 unidades)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">九</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">キュウ <span class="font-normal text-sumi-muted">(kyuu)</span> / ク <span class="font-normal text-sumi-muted">(ku)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">ここのつ <span class="font-normal text-sumi-muted">(kokonotsu — 9 unidades)</span></td>
+                                </tr>
+                                <tr class="bg-sumi-paper">
+                                    <td class="py-2 px-3 text-center jp-serif font-black text-base text-sumi">十</td>
+                                    <td class="py-2 px-3 jp-font font-bold text-sumi">ジュウ <span class="font-normal text-sumi-muted">(juu)</span></td>
+                                    <td class="py-2 px-3 jp-font font-bold text-aka">とお <span class="font-normal text-sumi-muted">(too — 10 unidades)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- Botão de Ação para ir direto à Tabela Kanjis N5 -->
                 <div class="pt-2 flex flex-wrap items-center justify-between gap-4 border-t-2 border-sumi-line">
                     <p class="text-xs sm:text-sm text-sumi-muted font-medium">
