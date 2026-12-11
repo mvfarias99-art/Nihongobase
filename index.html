@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portal gratuito de estudos de japonês: Hiragana, Katakana, Gramática básica, Kanji e Cultura Japonesa.">
+    <title>NIHONGO BASE | Portal de Estudos de Japonês</title>
+
+    <!-- Tailwind CSS (Estilização responsiva) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fontes Google: Plus Jakarta Sans + Noto Sans JP + Noto Serif JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        jp: ['Noto Sans JP', 'sans-serif'],
+                        serifjp: ['Noto Serif JP', 'serif'],
+                    },
+                    colors: {
+                        /* Vermelho oficial da bandeira do Japão (Hinomaru) */
+                        aka: {
+                            DEFAULT: '#BC002D',
+                            dark: '#960024',
+                            light: '#FFF0F3',
+                            border: '#F8B4C4'
+                        },
+                        /* Preto tinta Sumi-e */
+                        sumi: {
+                            DEFAULT: '#111111',
+                            soft: '#1F1F1F',
+                            muted: '#525252',
+                            line: '#E5E5E5',
+                            paper: '#FAFAFA',
+                            washi: '#F6F5F2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Textura geométrica tradicional japonesa Seigaiha (ondas) super sutil */
+        .bg-seigaiha {
+            background-color: #FFFFFF;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='30' viewBox='0 0 60 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23111111' stroke-width='0.75' stroke-opacity='0.045'%3E%3Cpath d='M30 30c0-16.569-13.431-30-30-30M60 30c0-16.569-13.431-30-30-30M30 30c0-11.046-8.954-20-20-20M60 30c0-11.046-8.954-20-20-20M30 30c0-5.523-4.477-10-10-10M60 30c0-5.523-4.477-10-10-10'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .jp-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        .jp-serif {
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        /* Carimbo tradicional japonês (Hanko) */
+        .hanko-stamp {
+            border: 2.5px solid #BC002D;
+            color: #BC002D;
+            font-family: 'Noto Serif JP', serif;
+            font-weight: 900;
+            line-height: 1.05;
+            user-select: none;
+            box-shadow: inset 0 0 0 1px rgba(188, 0, 45, 0.2);
+        }
+
+        /* Animação suave ao trocar abas */
+        .tab-panel {
+            animation: slideFade 0.22s ease-out;
+        }
+
+        @keyframes slideFade {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Oculta barra de rolagem horizontal no menu mobile mantendo o scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-seigaiha text-sumi antialiased min-h-screen flex flex-col selection:bg-aka selection:text-white">
+
+    <!-- ================= BARRA SUPERIOR PRETA (ESTÉTICA EDITORIAL) ================= -->
+    <div class="bg-sumi text-white text-xs py-2 px-4 border-b-2 border-aka">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-aka"></span>
+                <span class="font-semibold tracking-wide uppercase text-[11px]">Acervo Aberto de Língua Japonesa</span>
+            </div>
+            <div class="text-neutral-300 text-[11px]">
+                Progresso salvo automaticamente neste navegador • <span id="topProgressBadge" class="text-white font-bold">0/92 caracteres aprendidos</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CABEÇALHO E NAVEGAÇÃO PRINCIPAL ================= -->
+    <header class="bg-white/95 backdrop-blur-sm border-b-2 border-sumi sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-4">
+
+                <!-- Logotipo com Sol Hinomaru e Portal Torii -->
+                <div class="flex items-center justify-between">
+                    <button onclick="switchTab('inicio')" class="flex items-center gap-3.5 text-left group focus:outline-none">
+                        <div class="relative w-12 h-12 rounded-2xl bg-white border-2 border-sumi flex items-center justify-center shadow-[3px_3px_0px_#111111] group-hover:shadow-[3px_3px_0px_#BC002D] group-hover:border-aka transition-all">
+                            <!-- Círculo vermelho Hinomaru ao fundo -->
+                            <span class="w-7 h-7 rounded-full bg-aka flex items-center justify-center text-white jp-serif font-bold text-sm">
+                                日
+                            </span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl font-extrabold tracking-tight text-sumi">NIHONGO BASE</span>
+                                <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 border border-sumi rounded text-sumi">JP • BR</span>
+                            </div>
+                            <p class="text-xs text-sumi-muted font-medium">Do alfabeto à leitura real, passo a passo</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Barra de Busca Global -->
+                <div class="relative w-full md:w-80">
+                    <div class="relative">
+                        <input
+                            type="text"
+                            id="globalSearchInput"
+                            oninput="handleGlobalSearch(this.value)"
+                            placeholder="Buscar kana, lição, kanji ou palavra..."
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-sumi-paper border-2 border-sumi rounded-xl focus:bg-white focus:border-aka outline-none transition placeholder:text-neutral-400"
+                        >
+                        <svg class="w-4 h-4 text-sumi absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <!-- Resultados Instantâneos -->
+                    <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-2 bg-white border-2 border-sumi rounded-xl shadow-[4px_4px_0px_#111111] overflow-hidden z-50 max-h-80 overflow-y-auto">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menu de Navegação por Abas -->
+            <nav class="flex items-center gap-1.5 overflow-x-auto pb-3 pt-1 no-scrollbar" aria-label="Menu principal">
+                <button onclick="switchTab('inicio')" id="tab-btn-inicio" class="nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi">
+                    <span>Início</span>
+                </button>
+                <button onclick="switchTab('alfabeto')" id="tab-btn-alfabeto" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
+                    <span class="jp-font text-aka font-black">あ</span>
+                    <span>Hiragana & Katakana</span>
+                </button>
+                <button onclick="switchTab('gramatica')" id="tab-btn-gramatica" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
+                    <span class="jp-font text-aka font-black">文</span>
+                    <span>Lições de Gramática</span>
+                </button>
+                <button onclick="switchTab('vocabulario')" id="tab-btn-vocabulario" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
+                    <span class="jp-font text-aka font-black">漢</span>
+                    <span>Vocabulário & Kanji</span>
+                </button>
+                <button onclick="switchTab('cultura')" id="tab-btn-cultura" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
+                    <span>Guia & Cultura</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= CONTEÚDO PRINCIPAL ================= -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 1: INÍCIO (HERO BANDEIRA DO JAPÃO + PALAVRA DO DIA + TRILHA)    -->
+        <!-- ===================================================================== -->
+        <section id="panel-inicio" class="tab-panel space-y-10">
+
+            <!-- Hero Card Inspirado na Bandeira do Japão -->
+            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-10 shadow-[6px_6px_0px_#111111] relative overflow-hidden">
+                <!-- Grande disco solar Hinomaru decorativo ao fundo -->
+                <div class="hidden lg:block absolute -right-12 -top-12 w-72 h-72 rounded-full bg-aka opacity-95 pointer-events-none"></div>
+                <div class="hidden lg:flex absolute right-10 top-12 w-32 h-32 items-center justify-center text-white jp-serif text-5xl font-black tracking-widest writing-vertical pointer-events-none select-none">
+                    日本語
+                </div>
+
+                <div class="relative z-10 max-w-2xl space-y-5">
+                    <div class="flex items-center gap-3">
+                        <!-- Selo Hanko Vermelho -->
+                        <div class="hanko-stamp px-2.5 py-1.5 rounded text-xs tracking-tighter">
+                            学習<br>自由
+                        </div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-aka bg-aka-light border border-aka-border px-3 py-1 rounded-full">
+                            100% Gratuito • Sem Mensalidades
+                        </span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl font-extrabold text-sumi tracking-tight leading-[1.12]">
+                        Estude japonês com <span class="text-aka underline decoration-sumi decoration-4 underline-offset-4">clareza</span>, estrutura e método.
+                    </h1>
+
+                    <p class="text-sumi-muted text-sm sm:text-base leading-relaxed">
+                        Bem-vindo ao meu repositório pessoal de estudos da língua japonesa. Aqui você encontra tabelas completas de escrita, explicações diretas de gramática, vocabulário essencial e exercícios interativos para aprender no seu ritmo.
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button onclick="switchTab('alfabeto')" class="bg-aka hover:bg-aka-dark text-white font-bold px-6 py-3.5 rounded-xl text-sm border-2 border-sumi shadow-[3px_3px_0px_#111111] active:translate-y-0.5 transition">
+                            Começar pelo Alfabeto (あ・ア) →
+                        </button>
+                        <button onclick="switchTab('gramatica')" class="bg-white hover:bg-sumi-washi text-sumi font-bold px-6 py-3.5 rounded-xl text-sm border-2 border-sumi transition">
+                            Ir para Lição 01
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid: Palavra do Dia + Progresso de Estudo -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Card Palavra do Dia (Fundo Preto Sumi com destaque Vermelho) -->
+                <div class="bg-sumi text-white rounded-3xl p-6 sm:p-7 border-2 border-sumi shadow-[5px_5px_0px_#BC002D] flex flex-col justify-between space-y-5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-1 rounded-full">
+                            Expressão em Destaque
+                        </span>
+                        <button onclick="nextDailyWord()" class="text-xs text-neutral-300 hover:text-white underline font-semibold">
+                            Trocar palavra ↻
+                        </button>
+                    </div>
+
+                    <div class="space-y-1 py-2">
+                        <div id="dailyReading" class="text-xs text-aka-border font-bold tracking-wider">がんばって (Ganbatte)</div>
+                        <div id="dailyKanji" class="jp-serif text-4xl sm:text-5xl font-black text-white tracking-wide">頑張って</div>
+                        <div id="dailyMeaning" class="text-base font-bold text-neutral-100 pt-2">"Dê o seu melhor! / Força!"</div>
+                    </div>
+
+                    <div class="pt-3 border-t border-neutral-800 text-xs text-neutral-300 leading-relaxed" id="dailyNote">
+                        Usada diariamente no Japão para encorajar amigos, colegas e estudantes antes de uma prova ou desafio.
+                    </div>
+                </div>
+
+                <!-- Card Trilha Recomendada em 3 Passos -->
+                <div class="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-7 border-2 border-sumi flex flex-col justify-between space-y-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-sumi">Como usar este site para aprender do zero</h2>
+                        <p class="text-xs sm:text-sm text-sumi-muted mt-1">Siga a sequência abaixo para construir uma base sólida sem pular etapas importantes:</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <!-- Passo 1 -->
+                        <div onclick="switchTab('alfabeto')" class="cursor-pointer group p-4 rounded-2xl border-2 border-sumi bg-sumi-paper hover:bg-aka-light hover:border-aka transition space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black uppercase text-aka">Passo 01</span>
+                                <span class="jp-serif text-2xl font-black text-sumi group-hover:text-aka">あ</span>
+                            </div>
+                            <h3 class="font-bold text-sumi text-sm">Domine os Kanas</h3>
+                            <p class="text-xs text-sumi-muted leading-relaxed">
+                                Aprenda os 46 sons básicos do Hiragana e Katakana para abandonar o alfabeto romano.
+                            </p>
+                        </div>
+
+                        <!-- Passo 2 -->
+                        <div onclick="switchTab('gramatica')" class="cursor-pointer group p-4 rounded-2xl border-2 border-sumi bg-sumi-paper hover:bg-aka-light hover:border-aka transition space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black uppercase text-aka">Passo 02</span>
+                                <span class="jp-serif text-2xl font-black text-sumi group-hover:text-aka">は</span>
+                            </div>
+                            <h3 class="font-bold text-sumi text-sm">Partículas & Frases</h3>
+                            <p class="text-xs text-sumi-muted leading-relaxed">
+                                Entenda a ordem das palavras em japonês e como usar partículas como は, を e か.
+                            </p>
+                        </div>
+
+                        <!-- Passo 3 -->
+                        <div onclick="switchTab('vocabulario')" class="cursor-pointer group p-4 rounded-2xl border-2 border-sumi bg-sumi-paper hover:bg-aka-light hover:border-aka transition space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black uppercase text-aka">Passo 03</span>
+                                <span class="jp-serif text-2xl font-black text-sumi group-hover:text-aka">漢</span>
+                            </div>
+                            <h3 class="font-bold text-sumi text-sm">Vocabulário & Kanji</h3>
+                            <p class="text-xs text-sumi-muted leading-relaxed">
+                                Memorize palavras do cotidiano e reconheça seus primeiros ideogramas JLPT N5.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Progresso Visual -->
+                    <div class="bg-sumi-washi border border-sumi-line rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1 flex-grow">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span>Seu progresso nos alfabetos (Hiragana + Katakana)</span>
+                                <span id="progressPercentText" class="text-aka">0%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-white border border-sumi rounded-full overflow-hidden">
+                                <div id="progressBarFill" class="h-full bg-aka transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button onclick="switchTab('alfabeto')" class="text-xs font-bold text-sumi underline hover:text-aka whitespace-nowrap">
+                            Continuar estudando →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 2: ALFABETO COMPLETO (46 HIRAGANA + 46 KATAKANA INTERATIVO)      -->
+        <!-- ===================================================================== -->
+        <section id="panel-alfabeto" class="tab-panel hidden space-y-6">
+            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
+
+                <!-- Cabeçalho e Seletor Hiragana / Katakana -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
+                    <div>
+                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Sistema de Escrita • Tabela Gojūon</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Tabela Completa de Hiragana e Katakana</h2>
+                        <p class="text-sm text-sumi-muted mt-1">Clique em qualquer caractere para ver a pronúncia, dica de memorização e marcar como aprendido.</p>
+                    </div>
+
+                    <!-- Botões Alternadores -->
+                    <div class="inline-flex bg-sumi-washi p-1.5 rounded-xl border-2 border-sumi self-start">
+                        <button onclick="setKanaScript('hiragana')" id="script-btn-hiragana" class="px-4 py-2 rounded-lg text-sm font-extrabold bg-sumi text-white transition">
+                            Hiragana (ひらがな)
+                        </button>
+                        <button onclick="setKanaScript('katakana')" id="script-btn-katakana" class="px-4 py-2 rounded-lg text-sm font-bold text-sumi hover:text-aka transition">
+                            Katakana (カタカナ)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layout: Grade dos 46 Caracteres + Cartão Lateral Fixo -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                    <!-- Grade de 5 colunas (A, I, U, E, O) -->
+                    <div class="lg:col-span-8">
+                        <div class="grid grid-cols-5 gap-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-sumi-muted mb-2">
+                            <div>Vogal A</div>
+                            <div>Vogal I</div>
+                            <div>Vogal U</div>
+                            <div>Vogal E</div>
+                            <div>Vogal O</div>
+                        </div>
+                        <div id="kanaMatrixGrid" class="grid grid-cols-5 gap-2 sm:gap-2.5">
+                            <!-- Preenchido via JavaScript com os 46 caracteres -->
+                        </div>
+                    </div>
+
+                    <!-- Painel de Detalhes do Caractere Selecionado -->
+                    <div class="lg:col-span-4 bg-sumi-paper border-2 border-sumi rounded-2xl p-6 sticky top-28 space-y-5 shadow-[4px_4px_0px_#BC002D]">
+                        <div class="flex items-center justify-between border-b border-sumi-line pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sumi">Ficha do Caractere</span>
+                            <span id="kanaBadgeScript" class="text-[11px] font-bold bg-aka text-white px-2.5 py-0.5 rounded-full">Hiragana</span>
+                        </div>
+
+                        <div class="flex items-center gap-5">
+                            <div id="kanaPreviewChar" class="w-24 h-24 rounded-2xl bg-white border-2 border-sumi flex items-center justify-center jp-serif text-6xl font-black text-sumi shadow-sm">
+                                あ
+                            </div>
+                            <div class="space-y-1">
+                                <div class="text-xs font-bold text-sumi-muted uppercase">Leitura (Romaji)</div>
+                                <div id="kanaPreviewRomaji" class="text-4xl font-black text-aka uppercase">A</div>
+                                <div id="kanaPreviewRow" class="text-xs font-semibold text-sumi">Linha das Vogais</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-extrabold uppercase text-sumi">Pronúncia em Português:</h4>
+                            <p id="kanaPreviewPron" class="text-sm text-sumi-muted leading-relaxed bg-white p-3 rounded-xl border border-sumi-line">
+                                Som aberto de "A", como em "casa".
+                            </p>
+                        </div>
+
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-extrabold uppercase text-sumi">Associação Visual:</h4>
+                            <p id="kanaPreviewTip" class="text-xs text-sumi-muted leading-relaxed bg-aka-light/60 p-3 rounded-xl border border-aka-border">
+                                Lembra a letra "a" minúscula cursiva com uma cruz no topo.
+                            </p>
+                        </div>
+
+                        <button onclick="toggleKanaLearned()" id="btnMarkLearned" class="w-full py-3 px-4 rounded-xl font-bold text-sm border-2 border-sumi transition flex items-center justify-center gap-2 bg-white hover:bg-sumi hover:text-white">
+                            <span>✓ Marcar como aprendido</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 3: LIÇÕES DE GRAMÁTICA (3 AULAS COMPLETAS + MINI-QUIZ)          -->
+        <!-- ===================================================================== -->
+        <section id="panel-gramatica" class="tab-panel hidden space-y-6">
+
+            <!-- Seletor de Lições (Fácil de adicionar novas lições no futuro) -->
+            <div class="bg-white border-2 border-sumi rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sumi px-2">
+                    Selecione a Lição:
+                </div>
+                <div class="flex flex-wrap gap-2" id="lessonSelectorButtons">
+                    <button onclick="selectLesson(0)" id="lesson-btn-0" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-sumi text-white transition">
+                        Lição 01: Partícula は (WA)
+                    </button>
+                    <button onclick="selectLesson(1)" id="lesson-btn-1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                        Lição 02: Perguntas com か (KA)
+                    </button>
+                    <button onclick="selectLesson(2)" id="lesson-btn-2" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                        Lição 03: Partícula を (O) & Verbos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Conteúdo Dinâmico da Lição Selecionada -->
+            <article id="lessonContainer" class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-10 shadow-[6px_6px_0px_#111111] space-y-8">
+                <!-- Renderizado via JavaScript -->
+            </article>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 4: VOCABULÁRIO & KANJI (CARTÕES INTERATIVOS DE MEMORIZAÇÃO)     -->
+        <!-- ===================================================================== -->
+        <section id="panel-vocabulario" class="tab-panel hidden space-y-6">
+            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
+                    <div>
+                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Banco de Palavras & Ideogramas</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Vocabulário Essencial e Kanji N5</h2>
+                        <p class="text-sm text-sumi-muted mt-1">Clique em qualquer cartão para revelar ou ocultar a tradução e praticar sua leitura.</p>
+                    </div>
+
+                    <!-- Filtro por Categoria -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterVocab('todos')" id="vocab-cat-todos" class="vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-sumi text-white">
+                            Todos
+                        </button>
+                        <button onclick="filterVocab('saudacoes')" id="vocab-cat-saudacoes" class="vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi">
+                            Saudações
+                        </button>
+                        <button onclick="filterVocab('kanji')" id="vocab-cat-kanji" class="vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi">
+                            Kanji N5
+                        </button>
+                        <button onclick="filterVocab('cotidiano')" id="vocab-cat-cotidiano" class="vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi">
+                            Cotidiano
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grade de Cartões -->
+                <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 5: GUIA DE ESTUDOS, CULTURA & SOBRE O AUTOR (EDITÁVEL)          -->
+        <!-- ===================================================================== -->
+        <section id="panel-cultura" class="tab-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Coluna Esquerda: Dicas Práticas -->
+                <div class="lg:col-span-2 bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
+                    <div class="border-b-2 border-sumi pb-4">
+                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Metodologia & Cultura</span>
+                        <h2 class="text-2xl font-extrabold text-sumi mt-1">Guia para Não Desistir no Meio do Caminho</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-2">
+                            <h3 class="font-extrabold text-sumi text-base flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-aka text-white text-xs flex items-center justify-center font-black">1</span>
+                                Abandone o Romaji o quanto antes
+                            </h3>
+                            <p class="text-sm text-sumi-muted leading-relaxed">
+                                Escrever japonês com letras latinas (<em>watashi wa...</em>) ajuda nos primeiros dias, mas atrapalha sua pronúncia e leitura real. Dedique suas duas primeiras semanas exclusivamente ao <strong>Hiragana</strong> e ao <strong>Katakana</strong>.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-2">
+                            <h3 class="font-extrabold text-sumi text-base flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-aka text-white text-xs flex items-center justify-center font-black">2</span>
+                                Fala Educada (Desu / Masu) vs. Fala Informal
+                            </h3>
+                            <p class="text-sm text-sumi-muted leading-relaxed">
+                                Nos animes você ouve muito a forma informal entre amigos. Porém, na vida real no Japão, começa-se aprendendo a forma educada (terminada em <strong>です</strong> e <strong>ます</strong>), que garante respeito ao conversar com desconhecidos, professores e colegas.
+                            </p>
+                        </div>
+
+                        <div class="p-5 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-2">
+                            <h3 class="font-extrabold text-sumi text-base flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-aka text-white text-xs flex items-center justify-center font-black">3</span>
+                                Consistência vence intensidade
+                            </h3>
+                            <p class="text-sm text-sumi-muted leading-relaxed">
+                                Estudar 20 minutos todos os dias gera muito mais retenção de vocabulário do que estudar 3 horas apenas no domingo. Use os cartões deste portal para revisar sempre que tiver um tempo livre.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Cartão Sobre o Projeto (VOCÊ PODE EDITAR ESTE TEXTO) -->
+                <aside class="bg-sumi text-white border-2 border-sumi rounded-3xl p-6 sm:p-7 shadow-[5px_5px_0px_#BC002D] flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="hanko-stamp bg-white px-2.5 py-1 rounded text-xs">
+                                先生<br>ノート
+                            </div>
+                            <span class="text-xs font-bold text-neutral-300 uppercase tracking-wider">Sobre o Projeto</span>
+                        </div>
+
+                        <!-- EDITE AQUI COM O SEU NOME E SUA HISTÓRIA COM O JAPONÊS -->
+                        <h3 class="text-xl font-extrabold text-white">Por que criei este portal?</h3>
+                        <p class="text-sm text-neutral-300 leading-relaxed">
+                            Este espaço nasceu da vontade de organizar todo o meu conhecimento sobre a língua japonesa em um lugar limpo, acessível e 100% gratuito para qualquer pessoa que queira aprender.
+                        </p>
+                        <p class="text-sm text-neutral-300 leading-relaxed">
+                            Novas lições de gramática, listas de kanji e materiais de apoio são adicionados regularmente.
+                        </p>
+                    </div>
+
+                    <div class="pt-4 border-t border-neutral-800 space-y-3">
+                        <div class="text-xs text-neutral-400">
+                            Quer sugerir um tema para a próxima lição?
+                        </div>
+                        <button onclick="showNotification('Dica: Aqui você pode colocar o link do seu Instagram, YouTube ou e-mail!')" class="w-full py-3 px-4 rounded-xl bg-aka hover:bg-aka-dark text-white font-bold text-xs uppercase tracking-wider transition">
+                            Entrar em Contato
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= RODAPÉ (PRETO SUMI COM LINHA VERMELHA) ================= -->
+    <footer class="bg-sumi text-white border-t-4 border-aka mt-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-aka text-white flex items-center justify-center jp-serif font-bold text-xs">
+                    日
+                </span>
+                <div>
+                    <div class="text-sm font-extrabold tracking-wide">NIHONGO BASE</div>
+                    <div class="text-[11px] text-neutral-400">Portal Independente de Estudos de Japonês</div>
+                </div>
+            </div>
+            <div class="text-xs text-neutral-400 text-center sm:text-right">
+                Hospedado gratuitamente via GitHub Pages • Conteúdo aberto para estudantes
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notificação Discreta (Toast) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 bg-sumi text-white border-2 border-aka text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: DADOS, INTERATIVIDADE E SALVAMENTO DE PROGRESSO           -->
+    <!-- ===================================================================== -->
+    <script>
+        /* -------------------------------------------------------------------
+           1. BANCO DE DADOS COMPLETO DOS 46 CARACTERES (HIRAGANA E KATAKANA)
+           ------------------------------------------------------------------- */
+        const KANA_LIST = [
+            // Vogais
+            { id: 'a', r: 'a', h: 'あ', k: 'ア', row: 'Vogais', pron: 'Som aberto de "A", como em "casa".', tipH: 'Lembra um "a" minúsculo cursivo com uma cruz.', tipK: 'Parece um machado ou letra "P" inclinada.' },
+            { id: 'i', r: 'i', h: 'い', k: 'イ', row: 'Vogais', pron: 'Som claro de "I", como em "ilha".', tipH: 'Dois traços verticais paralelos, como dois "i"s.', tipK: 'Lembra um cavalete ou "T" inclinado.' },
+            { id: 'u', r: 'u', h: 'う', k: 'ウ', row: 'Vogais', pron: 'Som de "U" suave, sem projetar muito os lábios.', tipH: 'Parece uma orelha vista de lado.', tipK: 'Tem um traço no topo como um chapéu sobre um "U".' },
+            { id: 'e', r: 'e', h: 'え', k: 'エ', row: 'Vogais', pron: 'Som de "E" fechado, como em "ele".', tipH: 'Lembra uma pessoa correndo para a direita.', tipK: 'Idêntico à letra "I" maiúscula de imprensa.' },
+            { id: 'o', r: 'o', h: 'お', k: 'オ', row: 'Vogais', pron: 'Som de "O" fechado, como em "ovo".', tipH: 'Um traço vertical com uma curva grande embaixo.', tipK: 'Parece um sinal de mais (+) com uma perna.' },
+            // Linha K
+            { id: 'ka', r: 'ka', h: 'か', k: 'カ', row: 'Linha K', pron: 'Som de "CA", como em "café".', tipH: 'Lembra a letra "K" com um traço extra.', tipK: 'Igual ao Hiragana か, mas sem o tracinho.' },
+            { id: 'ki', r: 'ki', h: 'き', k: 'キ', row: 'Linha K', pron: 'Som de "QUI", como em "quilo".', tipH: 'Parece uma chave antiga (Key).', tipK: 'Duas barras cruzadas como o dente de uma chave.' },
+            { id: 'ku', r: 'ku', h: 'く', k: 'ク', row: 'Linha K', pron: 'Som de "CU", como em "cubo".', tipH: 'Parece o bico de um pássaro (Cuco).', tipK: 'Lembra o número 7 com um traço no topo.' },
+            { id: 'ke', r: 'ke', h: 'け', k: 'ケ', row: 'Linha K', pron: 'Som de "QUÊ", como em "queda".', tipH: 'Parece um barril de madeira (Keg).', tipK: 'Lembra a letra "K" virada para a esquerda.' },
+            { id: 'ko', r: 'ko', h: 'こ', k: 'コ', row: 'Linha K', pron: 'Som de "CÔ", como em "copo".', tipH: 'Duas linhas horizontais formando um "C".', tipK: 'Um canto quadrado virado para a esquerda.' },
+            // Linha S
+            { id: 'sa', r: 'sa', h: 'さ', k: 'サ', row: 'Linha S', pron: 'Som de "SA", como em "sapo".', tipH: 'Parece um rosto sorrindo de lado.', tipK: 'Lembra uma cerca ou tridente de 3 pontas.' },
+            { id: 'shi', r: 'shi', h: 'し', k: 'シ', row: 'Linha S', pron: 'Som de "XI", como em "xícara".', tipH: 'Parece um anzol de pesca.', tipK: 'Três tracinhos formando um rosto sorridente.' },
+            { id: 'su', r: 'su', h: 'す', k: 'ス', row: 'Linha S', pron: 'Som de "SU", como em "suco".', tipH: 'Um laço pendurado no meio do traço.', tipK: 'Parece um esquiador descendo a montanha.' },
+            { id: 'se', r: 'se', h: 'せ', k: 'セ', row: 'Linha S', pron: 'Som de "SÊ", como em "sede".', tipH: 'Lembra uma boca dizendo "sei".', tipK: 'Versão angular e simplificada do Hiragana せ.' },
+            { id: 'so', r: 'so', h: 'そ', k: 'ソ', row: 'Linha S', pron: 'Som de "SÔ", como em "sopa".', tipH: 'Um zigue-zague contínuo em um só traço.', tipK: 'Um ponto e um traço longo inclinado.' },
+            // Linha T
+            { id: 'ta', r: 'ta', h: 'た', k: 'タ', row: 'Linha T', pron: 'Som de "TA", como em "tatu".', tipH: 'Lembra as próprias letras "t" e "a" juntas.', tipK: 'Parece o caractere ク com um traço no meio.' },
+            { id: 'chi', r: 'chi', h: 'ち', k: 'チ', row: 'Linha T', pron: 'Som de "TCHI", como em "tchau" (com i).', tipH: 'Parece o número 5 arredondado.', tipK: 'Lembra uma antena ou bandeira.' },
+            { id: 'tsu', r: 'tsu', h: 'つ', k: 'ツ', row: 'Linha T', pron: 'Som de "TSU" (como o "ts" de pizza).', tipH: 'Parece uma onda tsunami quebrando.', tipK: 'Três traços verticais caindo como gotas.' },
+            { id: 'te', r: 'te', h: 'て', k: 'テ', row: 'Linha T', pron: 'Som de "TÊ", como em "tela".', tipH: 'Lembra a letra "T" com uma curva embaixo.', tipK: 'Duas linhas no topo e uma perna curvada.' },
+            { id: 'to', r: 'to', h: 'と', k: 'ト', row: 'Linha T', pron: 'Som de "TÔ", como em "topo".', tipH: 'Parece um dedo do pé (Toe) com um espinho.', tipK: 'Um poste vertical com um galho à direita.' },
+            // Linha N
+            { id: 'na', r: 'na', h: 'な', k: 'ナ', row: 'Linha N', pron: 'Som de "NA", como em "navio".', tipH: 'Uma cruz à esquerda e um nó à direita.', tipK: 'Uma cruz simples com a perna curvada.' },
+            { id: 'ni', r: 'ni', h: 'に', k: 'ニ', row: 'Linha N', pron: 'Som de "NI", como em "ninho".', tipH: 'Um traço vertical e o número 2 (Ni = 2 em japonês).', tipK: 'Exatamente o número 2 em kanji (二).' },
+            { id: 'nu', r: 'nu', h: 'ぬ', k: 'ヌ', row: 'Linha N', pron: 'Som de "NU", como em "nuvem".', tipH: 'Parece macarrão (Noodles) enrolado.', tipK: 'Lembra o número 7 cortado por um traço.' },
+            { id: 'ne', r: 'ne', h: 'ね', k: 'ネ', row: 'Linha N', pron: 'Som de "NÊ", como em "neto".', tipH: 'Um gato (Neko) enrolado com rabo.', tipK: 'Parece uma placa de trânsito ou poste.' },
+            { id: 'no', r: 'no', h: 'の', k: 'ノ', row: 'Linha N', pron: 'Som de "NÔ", como em "nome".', tipH: 'Um círculo espiral, como placa de "Proibido".', tipK: 'Um único traço diagonal simples.' },
+            // Linha H
+            { id: 'ha', r: 'ha', h: 'は', k: 'ハ', row: 'Linha H', pron: 'Som de "RA" aspirado (como "ha" em inglês).', tipH: 'Parece a letra "H" com um laço na perna.', tipK: 'Duas linhas abertas como um telhado.' },
+            { id: 'hi', r: 'hi', h: 'ひ', k: 'ヒ', row: 'Linha H', pron: 'Som de "RI" aspirado (como "he" em inglês).', tipH: 'Parece um grande sorriso (Hi-hi-hi!).', tipK: 'Lembra uma cadeira vista de lado.' },
+            { id: 'fu', r: 'fu', h: 'ふ', k: 'フ', row: 'Linha H', pron: 'Som suave entre "FU" e "HU" (assoprando).', tipH: 'Parece o Monte Fuji com nuvens aos lados.', tipK: 'Um único traço formando um canto arredondado.' },
+            { id: 'he', r: 'he', h: 'へ', k: 'ヘ', row: 'Linha H', pron: 'Som de "RÊ" aspirado (como "hey").', tipH: 'Parece uma montanha (igual ao Katakana!).', tipK: 'Idêntico ao Hiragana へ!' },
+            { id: 'ho', r: 'ho', h: 'ほ', k: 'ホ', row: 'Linha H', pron: 'Som de "RÔ" aspirado (como "home").', tipH: 'Parecido com は, mas com duas barras no topo.', tipK: 'Uma cruz com dois apoios na base.' },
+            // Linha M
+            { id: 'ma', r: 'ma', h: 'ま', k: 'マ', row: 'Linha M', pron: 'Som de "MA", como em "mapa".', tipH: 'Duas barras horizontais e um laço embaixo.', tipK: 'Um triângulo aberto com um ponto na base.' },
+            { id: 'mi', r: 'mi', h: 'み', k: 'ミ', row: 'Linha M', pron: 'Som de "MI", como em "milho".', tipH: 'Parece o número 21 escrito junto.', tipK: 'Três traços inclinados paralelos.' },
+            { id: 'mu', r: 'mu', h: 'む', k: 'ム', row: 'Linha M', pron: 'Som de "MU", como em "muro".', tipH: 'Parece uma vaca fazendo "Muuu".', tipK: 'Lembra um nariz ou triângulo aberto.' },
+            { id: 'me', r: 'me', h: 'め', k: 'メ', row: 'Linha M', pron: 'Som de "MÊ", como em "mesa".', tipH: 'Parece um olho (Me = olho em japonês).', tipK: 'Um grande "X" inclinado.' },
+            { id: 'mo', r: 'mo', h: 'も', k: 'モ', row: 'Linha M', pron: 'Som de "MÔ", como em "moto".', tipH: 'Um anzol com duas iscas (More).', tipK: 'Duas linhas horizontais com um gancho.' },
+            // Linha Y (3 caracteres + 2 espaços vazios na tabela tradicional)
+            { id: 'ya', r: 'ya', h: 'や', k: 'ヤ', row: 'Linha Y', pron: 'Som de "IA", como em "iate".', tipH: 'Parece a cabeça de um iaque com chifres.', tipK: 'Versão reta e angular do Hiragana や.' },
+            { empty: true },
+            { id: 'yu', r: 'yu', h: 'ゆ', k: 'ユ', row: 'Linha Y', pron: 'Som de "IU", como em "ioga/you".', tipH: 'Parece um peixe nadando no círculo.', tipK: 'Lembra um periscópio de submarino.' },
+            { empty: true },
+            { id: 'yo', r: 'yo', h: 'よ', k: 'ヨ', row: 'Linha Y', pron: 'Som de "IÔ", como em "ioiô".', tipH: 'Parece um ioiô pendurado na mão.', tipK: 'A letra "E" maiúscula virada para a esquerda.' },
+            // Linha R
+            { id: 'ra', r: 'ra', h: 'ら', k: 'ラ', row: 'Linha R', pron: 'Som de "RA" brando (como em "arara").', tipH: 'Parece o número 5 com o chapéu solto.', tipK: 'Um traço no topo e um gancho abaixo.' },
+            { id: 'ri', r: 'ri', h: 'り', k: 'リ', row: 'Linha R', pron: 'Som de "RI" brando (como em "carinho").', tipH: 'Dois juncos (Reeds) lado a lado.', tipK: 'Muito parecido com o Hiragana り, mais reto.' },
+            { id: 'ru', r: 'ru', h: 'る', k: 'ル', row: 'Linha R', pron: 'Som de "RU" brando (como em "coruja").', tipH: 'Parece o número 3 com um loop no final.', tipK: 'Duas pernas abertas para fora.' },
+            { id: 're', r: 're', h: 'れ', k: 'レ', row: 'Linha R', pron: 'Som de "RÊ" brando (como em "parede").', tipH: 'Parece alguém ajoelhado.', tipK: 'Um traço vertical que sobe como um visto (✓).' },
+            { id: 'ro', r: 'ro', h: 'ろ', k: 'ロ', row: 'Linha R', pron: 'Som de "RÔ" brando (como em "garoto").', tipH: 'Igual ao る, mas sem o loop na ponta.', tipK: 'Um quadrado perfeito.' },
+            // Linha W + N final
+            { id: 'wa', r: 'wa', h: 'わ', k: 'ワ', row: 'Linha W / N', pron: 'Som de "UA", como em "quase".', tipH: 'Parece um cisne branco (White swan).', tipK: 'Parece uma taça de vinho.' },
+            { empty: true },
+            { id: 'wo', r: 'wo (o)', h: 'を', k: 'ヲ', row: 'Linha W / N', pron: 'Usado apenas como partícula gramatical (lê-se "O").', tipH: 'Parece alguém fazendo acrobacia.', tipK: 'Lembra o フ com um traço no meio.' },
+            { empty: true },
+            { id: 'n', r: 'n', h: 'ん', k: 'ン', row: 'Consoante N', pron: 'Som nasal de "N" no final da sílaba.', tipH: 'Exatamente como a letra "n" cursiva.', tipK: 'Um ponto e um traço que sobe da esquerda para a direita.' }
+        ];
+
+        /* -------------------------------------------------------------------
+           2. LIÇÕES DE GRAMÁTICA ESTRUTURADAS (FÁCIL DE ADICIONAR NOVAS)
+           ------------------------------------------------------------------- */
+        const LESSONS_DATA = [
+            {
+                number: 'Lição 01',
+                level: 'Iniciante N5',
+                title: 'A Estrutura Básica e a Partícula は (WA)',
+                subtitle: 'Aprenda a montar frases afirmativas simples usando o padrão "A é B".',
+                formula: [
+                    { label: 'Tópico', jp: 'わたし', romaji: 'Watashi (Eu)', highlight: false },
+                    { label: 'Partícula', jp: 'は', romaji: 'Lê-se "WA"', highlight: true },
+                    { label: 'Informação + Verbo', jp: 'がくせい です', romaji: 'Gakusei desu (sou estudante)', highlight: false }
+                ],
+                explanation: 'Em japonês, o verbo sempre vai para o final da frase. A partícula は (escrita com o hiragana "ha", mas pronunciada "wa") serve como uma etiqueta que avisa ao ouvinte sobre quem ou o que você vai falar.',
+                examples: [
+                    { jp: 'わたし は ブラジルじん です。', romaji: 'Watashi wa Burajiru-jin desu.', pt: 'Eu sou brasileiro(a).' },
+                    { jp: 'たなかさん は せんせい です。', romaji: 'Tanaka-san wa sensei desu.', pt: 'O(A) Sr.(a) Tanaka é professor(a).' },
+                    { jp: 'これ は ほん です。', romaji: 'Kore wa hon desu.', pt: 'Isto é um livro.' }
+                ],
+                tipTitle: 'Atenção na Leitura da Partícula は',
+                tipText: 'No alfabeto Hiragana, o caractere は tem som de "HA". Porém, sempre que ele estiver funcionando como partícula gramatical ligando o tópico da frase, ele deve ser pronunciado como "WA".',
+                quiz: {
+                    question: 'Como se pronuncia o caractere は quando atua como partícula na frase "わたし は がくせい です"?',
+                    options: [
+                        { text: 'Pronuncia-se "HA"', correct: false },
+                        { text: 'Pronuncia-se "WA"', correct: true },
+                        { text: 'Não se pronuncia', correct: false }
+                    ]
+                }
+            },
+            {
+                number: 'Lição 02',
+                level: 'Iniciante N5',
+                title: 'Fazendo Perguntas com a Partícula か (KA)',
+                subtitle: 'Transforme qualquer frase afirmativa em uma pergunta sem mudar a ordem das palavras.',
+                formula: [
+                    { label: 'Frase Afirmativa', jp: 'がくせい です', romaji: 'É estudante', highlight: false },
+                    { label: 'Partícula Interrogativa', jp: 'か', romaji: 'KA (funciona como "?")', highlight: true },
+                    { label: 'Resultado', jp: 'がくせい ですか', romaji: 'É estudante?', highlight: false }
+                ],
+                explanation: 'Diferente do português ou inglês, no japonês você não precisa inverter palavras para fazer uma pergunta. Basta adicionar か (ka) no final da frase após です.',
+                examples: [
+                    { jp: 'あなた は がくせい ですか。', romaji: 'Anata wa gakusei desu ka.', pt: 'Você é estudante?' },
+                    { jp: 'それ は にほんご の ほん ですか。', romaji: 'Sore wa nihongo no hon desu ka.', pt: 'Isso é um livro de japonês?' },
+                    { jp: 'はい、そう です。', romaji: 'Hai, sou desu.', pt: 'Sim, é isso mesmo.' }
+                ],
+                tipTitle: 'Ponto de Interrogação (?) em Japonês',
+                tipText: 'Na escrita japonesa formal, usa-se o ponto final japonês (。) mesmo nas perguntas, porque a própria partícula か já indica que a frase é uma interrogação.',
+                quiz: {
+                    question: 'O que devemos colocar no final de "せんせい です" para perguntar "É professor?"?',
+                    options: [
+                        { text: 'Adicionar か (ka) no final', correct: true },
+                        { text: 'Adicionar は (wa) no final', correct: false },
+                        { text: 'Trocar です por わたし', correct: false }
+                    ]
+                }
+            },
+            {
+                number: 'Lição 03',
+                level: 'Iniciante N5',
+                title: 'A Partícula を (O) e Ações do Cotidiano',
+                subtitle: 'Aprenda a indicar o objeto direto de um verbo (o que você come, bebe ou lê).',
+                formula: [
+                    { label: 'Objeto da Ação', jp: 'みず', romaji: 'Mizu (Água)', highlight: false },
+                    { label: 'Partícula de Objeto', jp: 'を', romaji: 'Lê-se "O"', highlight: true },
+                    { label: 'Verbo no Presente', jp: 'のみます', romaji: 'Nomimasu (Beber)', highlight: false }
+                ],
+                explanation: 'Em japonês, o objeto vem ANTES do verbo. A partícula を (pronunciada simplesmente como "O") marca exatamente qual coisa está sofrendo a ação do verbo.',
+                examples: [
+                    { jp: 'わたし は みず を のみます。', romaji: 'Watashi wa mizu o nomimasu.', pt: 'Eu bebo água.' },
+                    { jp: 'すし を たべます。', romaji: 'Sushi o tabemasu.', pt: 'Eu como sushi.' },
+                    { jp: 'まいにち にほんご を べんきょうします。', romaji: 'Mainichi nihongo o benkyou shimasu.', pt: 'Todos os dias estudo japonês.' }
+                ],
+                tipTitle: 'Uso Exclusivo do Caractere を',
+                tipText: 'O hiragana を existe no idioma moderno quase exclusivamente para servir como esta partícula gramatical. Você nunca o verá no meio de uma palavra comum.',
+                quiz: {
+                    question: 'Na frase "すし を たべます" (Como sushi), qual função a partícula を exerce?',
+                    options: [
+                        { text: 'Indica o lugar onde estou', correct: false },
+                        { text: 'Indica o objeto que sofre a ação (sushi)', correct: true },
+                        { text: 'Transforma a frase em passado', correct: false }
+                    ]
+                }
+            }
+        ];
+
+        /* -------------------------------------------------------------------
+           3. VOCABULÁRIO & KANJI N5
+           ------------------------------------------------------------------- */
+        const VOCAB_DATA = [
+            { cat: 'saudacoes', jp: 'おはようございます', romaji: 'Ohayou gozaimasu', pt: 'Bom dia (educado)', ex: 'Usado pela manhã até por volta das 10h.' },
+            { cat: 'saudacoes', jp: 'こんにちは', romaji: 'Konnichiwa', pt: 'Boa tarde / Olá', ex: 'Saudação padrão durante o dia.' },
+            { cat: 'saudacoes', jp: 'ありがとうございます', romaji: 'Arigatou gozaimasu', pt: 'Muito obrigado(a)', ex: 'Forma educada de agradecimento.' },
+            { cat: 'kanji', jp: '日', romaji: 'Nichi / Hi', pt: 'Sol / Dia', ex: '日本 (Nihon) = Japão' },
+            { cat: 'kanji', jp: '本', romaji: 'Hon / Moto', pt: 'Livro / Origem', ex: '本 (Hon) = Livro' },
+            { cat: 'kanji', jp: '人', romaji: 'Jin / Hito', pt: 'Pessoa', ex: '日本人 (Nihonjin) = Pessoa japonesa' },
+            { cat: 'kanji', jp: '水', romaji: 'Mizu / Sui', pt: 'Água', ex: 'お水 (Omizu) = Água' },
+            { cat: 'cotidiano', jp: '先生', romaji: 'Sensei', pt: 'Professor(a) / Mestre', ex: 'たなか先生 = Professor Tanaka' },
+            { cat: 'cotidiano', jp: '勉強', romaji: 'Benkyou', pt: 'Estudo', ex: '日本語の勉強 = Estudo de japonês' }
+        ];
+
+        /* -------------------------------------------------------------------
+           4. PALAVRAS EM DESTAQUE NA PÁGINA INICIAL
+           ------------------------------------------------------------------- */
+        const DAILY_WORDS = [
+            { reading: 'がんばって (Ganbatte)', kanji: '頑張って', meaning: '"Dê o seu melhor! / Força!"', note: 'Usada diariamente no Japão para encorajar amigos, colegas e estudantes antes de uma prova ou desafio.' },
+            { reading: '一期一会 (Ichigo Ichie)', kanji: '一期一会', meaning: '"Um momento, um encontro"', note: 'Provérbio tradicional japonês que lembra que cada encontro na vida é único e irrepetível.' },
+            { reading: 'いただきます (Itadakimasu)', kanji: '頂きます', meaning: '"Recebo humildemente"', note: 'Expressão dita antes de qualquer refeição no Japão em agradecimento pelo alimento.' }
+        ];
+
+        /* -------------------------------------------------------------------
+           ESTADO GLOBAL E PERSISTÊNCIA (LOCALSTORAGE)
+           ------------------------------------------------------------------- */
+        let currentScript = 'hiragana';
+        let selectedKanaId = 'a';
+        let currentDailyIdx = 0;
+        let learnedSet = new Set(JSON.parse(localStorage.getItem('nihongo_learned_kanas') || '[]'));
+
+        function saveProgress() {
+            localStorage.setItem('nihongo_learned_kanas', JSON.stringify([...learnedSet]));
+            updateProgressUI();
+        }
+
+        function updateProgressUI() {
+            const total = 92; // 46 Hiragana + 46 Katakana
+            const count = learnedSet.size;
+            const percent = Math.round((count / total) * 100);
+
+            document.getElementById('topProgressBadge').textContent = `${count}/${total} caracteres aprendidos`;
+            document.getElementById('progressPercentText').textContent = `${percent}%`;
+            document.getElementById('progressBarFill').style.width = `${percent}%`;
+        }
+
+        /* -------------------------------------------------------------------
+           NAVEGAÇÃO ENTRE ABAS
+           ------------------------------------------------------------------- */
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const activePanel = document.getElementById(`panel-${tabName}`);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                btn.className = 'nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi';
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.className = 'nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi';
+            }
+
+            document.getElementById('globalSearchResults').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* -------------------------------------------------------------------
+           RENDERIZAÇÃO DO ALFABETO (46 CARACTERES)
+           ------------------------------------------------------------------- */
+        function setKanaScript(script) {
+            currentScript = script;
+            const btnH = document.getElementById('script-btn-hiragana');
+            const btnK = document.getElementById('script-btn-katakana');
+
+            if (script === 'hiragana') {
+                btnH.className = 'px-4 py-2 rounded-lg text-sm font-extrabold bg-sumi text-white transition';
+                btnK.className = 'px-4 py-2 rounded-lg text-sm font-bold text-sumi hover:text-aka transition';
+            } else {
+                btnK.className = 'px-4 py-2 rounded-lg text-sm font-extrabold bg-sumi text-white transition';
+                btnH.className = 'px-4 py-2 rounded-lg text-sm font-bold text-sumi hover:text-aka transition';
+            }
+            renderKanaMatrix();
+            updateKanaDetailCard();
+        }
+
+        function renderKanaMatrix() {
+            const grid = document.getElementById('kanaMatrixGrid');
+            grid.innerHTML = '';
+
+            KANA_LIST.forEach(item => {
+                if (item.empty) {
+                    const spacer = document.createElement('div');
+                    spacer.className = 'rounded-xl border border-dashed border-sumi-line bg-sumi-paper/40';
+                    grid.appendChild(spacer);
+                    return;
+                }
+
+                const char = currentScript === 'hiragana' ? item.h : item.k;
+                const key = `${currentScript}_${item.id}`;
+                const isLearned = learnedSet.has(key);
+                const isSelected = selectedKanaId === item.id;
+
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    selectedKanaId = item.id;
+                    renderKanaMatrix();
+                    updateKanaDetailCard();
+                };
+
+                let classes = 'relative p-2.5 sm:p-3.5 rounded-xl border-2 transition flex flex-col items-center justify-center ';
+                if (isSelected) {
+                    classes += 'bg-aka text-white border-sumi shadow-[3px_3px_0px_#111111] -translate-y-0.5';
+                } else if (isLearned) {
+                    classes += 'bg-sumi-washi text-sumi border-sumi hover:border-aka';
+                } else {
+                    classes += 'bg-white text-sumi border-sumi-line hover:border-sumi';
+                }
+                btn.className = classes;
+
+                btn.innerHTML = `
+                    ${isLearned ? `<span class="absolute top-1 right-1.5 text-[10px] font-black ${isSelected ? 'text-white' : 'text-aka'}">✓</span>` : ''}
+                    <span class="jp-serif text-xl sm:text-2xl font-bold leading-tight">${char}</span>
+                    <span class="text-[11px] font-bold uppercase mt-0.5 ${isSelected ? 'text-white/90' : 'text-sumi-muted'}">${item.r}</span>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateKanaDetailCard() {
+            const item = KANA_LIST.find(k => k.id === selectedKanaId) || KANA_LIST[0];
+            const char = currentScript === 'hiragana' ? item.h : item.k;
+            const tip = currentScript === 'hiragana' ? item.tipH : item.tipK;
+            const key = `${currentScript}_${item.id}`;
+            const isLearned = learnedSet.has(key);
+
+            document.getElementById('kanaBadgeScript').textContent = currentScript === 'hiragana' ? 'Hiragana' : 'Katakana';
+            document.getElementById('kanaPreviewChar').textContent = char;
+            document.getElementById('kanaPreviewRomaji').textContent = item.r;
+            document.getElementById('kanaPreviewRow').textContent = item.row;
+            document.getElementById('kanaPreviewPron').textContent = item.pron;
+            document.getElementById('kanaPreviewTip').textContent = tip;
+
+            const btn = document.getElementById('btnMarkLearned');
+            if (isLearned) {
+                btn.className = 'w-full py-3 px-4 rounded-xl font-bold text-sm border-2 border-sumi transition flex items-center justify-center gap-2 bg-sumi text-white';
+                btn.innerHTML = '<span>✓ Aprendido (Clique para desmarcar)</span>';
+            } else {
+                btn.className = 'w-full py-3 px-4 rounded-xl font-bold text-sm border-2 border-sumi transition flex items-center justify-center gap-2 bg-white text-sumi hover:bg-aka hover:text-white hover:border-sumi';
+                btn.innerHTML = '<span>+ Marcar como aprendido</span>';
+            }
+        }
+
+        function toggleKanaLearned() {
+            const key = `${currentScript}_${selectedKanaId}`;
+            if (learnedSet.has(key)) {
+                learnedSet.delete(key);
+            } else {
+                learnedSet.add(key);
+                showNotification('Caractere salvo no seu progresso!');
+            }
+            saveProgress();
+            renderKanaMatrix();
+            updateKanaDetailCard();
+        }
+
+        /* -------------------------------------------------------------------
+           RENDERIZAÇÃO DAS LIÇÕES DE GRAMÁTICA
+           ------------------------------------------------------------------- */
+        function selectLesson(index) {
+            const lesson = LESSONS_DATA[index];
+            if (!lesson) return;
+
+            // Atualiza botões seletores
+            LESSONS_DATA.forEach((_, idx) => {
+                const btn = document.getElementById(`lesson-btn-${idx}`);
+                if (btn) {
+                    btn.className = idx === index
+                        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-sumi text-white transition'
+                        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition';
+                }
+            });
+
+            const container = document.getElementById('lessonContainer');
+            container.innerHTML = `
+                <header class="border-b-2 border-sumi pb-6 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="bg-aka text-white text-xs font-extrabold uppercase px-3 py-1 rounded-full">${lesson.number}</span>
+                        <span class="border border-sumi text-sumi text-xs font-bold px-3 py-1 rounded-full">${lesson.level}</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi">${lesson.title}</h2>
+                    <p class="text-sm sm:text-base text-sumi-muted">${lesson.subtitle}</p>
+                </header>
+
+                <!-- Estrutura Visual da Frase -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-sumi">1. Fórmula da Estrutura</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        ${lesson.formula.map(part => `
+                            <div class="p-4 rounded-2xl border-2 ${part.highlight ? 'border-aka bg-aka-light' : 'border-sumi bg-sumi-paper'} text-center">
+                                <div class="text-[11px] font-extrabold uppercase ${part.highlight ? 'text-aka' : 'text-sumi-muted'}">${part.label}</div>
+                                <div class="jp-serif text-xl font-black ${part.highlight ? 'text-aka' : 'text-sumi'} mt-1">${part.jp}</div>
+                                <div class="text-xs font-semibold text-sumi-muted mt-1">${part.romaji}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p class="text-sm text-sumi-muted leading-relaxed pt-2">${lesson.explanation}</p>
+                </div>
+
+                <!-- Exemplos Práticos -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-sumi">2. Exemplos Práticos</h3>
+                    <div class="space-y-3">
+                        ${lesson.examples.map(ex => `
+                            <div class="p-4 rounded-2xl border-2 border-sumi-line hover:border-sumi transition bg-white">
+                                <div class="jp-font text-lg sm:text-xl font-bold text-sumi">${ex.jp}</div>
+                                <div class="text-xs font-bold text-aka mt-1">${ex.romaji}</div>
+                                <div class="text-sm text-sumi-muted mt-1">${ex.pt}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Nota Cultural / Dica em Preto Sumi -->
+                <div class="bg-sumi text-white rounded-2xl p-5 sm:p-6 border-l-8 border-aka space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-aka-border">Nota Importante</div>
+                    <h4 class="font-bold text-base">${lesson.tipTitle}</h4>
+                    <p class="text-sm text-neutral-300 leading-relaxed">${lesson.tipText}</p>
+                </div>
+
+                <!-- Exercício Rápido -->
+                <div class="bg-sumi-washi border-2 border-sumi rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-aka">Teste Rápido de Fixação</div>
+                    <p class="text-sm font-bold text-sumi">${lesson.quiz.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        ${lesson.quiz.options.map((opt, oIdx) => `
+                            <button onclick="answerLessonQuiz(${opt.correct}, this)" class="lesson-quiz-opt text-left p-3.5 rounded-xl bg-white border-2 border-sumi text-xs sm:text-sm font-bold hover:bg-sumi hover:text-white transition">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="lessonQuizResult" class="hidden text-xs font-extrabold pt-1"></div>
+                </div>
+            `;
+        }
+
+        function answerLessonQuiz(isCorrect, btn) {
+            document.querySelectorAll('.lesson-quiz-opt').forEach(b => {
+                b.className = 'lesson-quiz-opt text-left p-3.5 rounded-xl bg-white border-2 border-sumi text-xs sm:text-sm font-bold transition';
+            });
+            const res = document.getElementById('lessonQuizResult');
+            res.classList.remove('hidden');
+
+            if (isCorrect) {
+                btn.className = 'lesson-quiz-opt text-left p-3.5 rounded-xl bg-sumi text-white border-2 border-sumi text-xs sm:text-sm font-bold';
+                res.className = 'text-xs font-extrabold text-sumi pt-1';
+                res.textContent = '✓ Resposta correta! Você dominou este ponto.';
+            } else {
+                btn.className = 'lesson-quiz-opt text-left p-3.5 rounded-xl bg-aka-light text-aka border-2 border-aka text-xs sm:text-sm font-bold';
+                res.className = 'text-xs font-extrabold text-aka pt-1';
+                res.textContent = '✕ Ainda não. Releia a explicação acima e tente novamente.';
+            }
+        }
+
+        /* -------------------------------------------------------------------
+           RENDERIZAÇÃO DO VOCABULÁRIO & KANJI
+           ------------------------------------------------------------------- */
+        function filterVocab(category) {
+            document.querySelectorAll('.vocab-filter-btn').forEach(btn => {
+                btn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi';
+            });
+            const active = document.getElementById(`vocab-cat-${category}`);
+            if (active) {
+                active.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-sumi text-white';
+            }
+
+            const list = category === 'todos' ? VOCAB_DATA : VOCAB_DATA.filter(v => v.cat === category);
+            const grid = document.getElementById('vocabGrid');
+            grid.innerHTML = list.map((item, idx) => `
+                <div onclick="this.querySelector('.vocab-answer').classList.toggle('hidden')" class="cursor-pointer bg-white border-2 border-sumi rounded-2xl p-5 hover:shadow-[4px_4px_0px_#BC002D] transition flex flex-col justify-between space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-sumi-washi border border-sumi-line text-sumi-muted">
+                            ${item.cat}
+                        </span>
+                        <span class="text-[11px] font-bold text-aka">Clique para ver/ocultar</span>
+                    </div>
+                    <div class="py-2">
+                        <div class="jp-serif text-2xl sm:text-3xl font-black text-sumi">${item.jp}</div>
+                        <div class="text-xs font-bold text-sumi-muted mt-1">${item.romaji}</div>
+                    </div>
+                    <div class="vocab-answer pt-3 border-t border-sumi-line space-y-1">
+                        <div class="text-sm font-extrabold text-aka">${item.pt}</div>
+                        <div class="text-xs text-sumi-muted">${item.ex}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* -------------------------------------------------------------------
+           BUSCA GLOBAL INSTANTÂNEA
+           ------------------------------------------------------------------- */
+        function handleGlobalSearch(query) {
+            const box = document.getElementById('globalSearchResults');
+            const q = query.trim().toLowerCase();
+
+            if (!q) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const results = [];
+
+            // Busca em Kanas
+            KANA_LIST.forEach(k => {
+                if (!k.empty && (k.r.includes(q) || k.h === q || k.k === q)) {
+                    results.push({
+                        tag: 'Alfabeto',
+                        title: `${k.h} / ${k.k} (${k.r.toUpperCase()})`,
+                        sub: k.pron,
+                        action: () => {
+                            selectedKanaId = k.id;
+                            switchTab('alfabeto');
+                            renderKanaMatrix();
+                            updateKanaDetailCard();
+                        }
+                    });
+                }
+            });
+
+            // Busca em Lições
+            LESSONS_DATA.forEach((l, idx) => {
+                if (l.title.toLowerCase().includes(q) || l.subtitle.toLowerCase().includes(q)) {
+                    results.push({
+                        tag: l.number,
+                        title: l.title,
+                        sub: l.subtitle,
+                        action: () => {
+                            switchTab('gramatica');
+                            selectLesson(idx);
+                        }
+                    });
+                }
+            });
+
+            // Busca em Vocabulário
+            VOCAB_DATA.forEach(v => {
+                if (v.jp.includes(q) || v.romaji.toLowerCase().includes(q) || v.pt.toLowerCase().includes(q)) {
+                    results.push({
+                        tag: 'Vocabulário',
+                        title: `${v.jp} — ${v.pt}`,
+                        sub: v.romaji,
+                        action: () => {
+                            switchTab('vocabulario');
+                            filterVocab('todos');
+                        }
+                    });
+                }
+            });
+
+            if (results.length === 0) {
+                box.innerHTML = `<div class="p-4 text-xs text-sumi-muted">Nenhum resultado encontrado para "<strong>${query}</strong>".</div>`;
+            } else {
+                box.innerHTML = results.slice(0, 6).map((r, i) => `
+                    <button id="search-res-item-${i}" class="w-full text-left px-4 py-3 hover:bg-aka-light border-b border-sumi-line last:border-0 transition block">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-sumi">${r.title}</span>
+                            <span class="text-[10px] font-bold uppercase text-aka">${r.tag}</span>
+                        </div>
+                        <div class="text-[11px] text-sumi-muted truncate mt-0.5">${r.sub}</div>
+                    </button>
+                `).join('');
+
+                results.slice(0, 6).forEach((r, i) => {
+                    document.getElementById(`search-res-item-${i}`).onclick = () => {
+                        r.action();
+                        document.getElementById('globalSearchInput').value = '';
+                        box.classList.add('hidden');
+                    };
+                });
+            }
+            box.classList.remove('hidden');
+        }
+
+        /* -------------------------------------------------------------------
+           PALAVRA DO DIA E NOTIFICAÇÕES
+           ------------------------------------------------------------------- */
+        function nextDailyWord() {
+            currentDailyIdx = (currentDailyIdx + 1) % DAILY_WORDS.length;
+            const w = DAILY_WORDS[currentDailyIdx];
+            document.getElementById('dailyReading').textContent = w.reading;
+            document.getElementById('dailyKanji').textContent = w.kanji;
+            document.getElementById('dailyMeaning').textContent = w.meaning;
+            document.getElementById('dailyNote').textContent = w.note;
+        }
+
+        let toastTimer;
+        function showNotification(message) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = message;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3200);
+        }
+
+        /* -------------------------------------------------------------------
+           INICIALIZAÇÃO AO CARREGAR A PÁGINA
+           ------------------------------------------------------------------- */
+        window.onload = function() {
+            updateProgressUI();
+            renderKanaMatrix();
+            updateKanaDetailCard();
+            selectLesson(0);
+            filterVocab('todos');
+        };
+    </script>
+</body>
+</html>
