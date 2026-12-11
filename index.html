@@ -172,7 +172,7 @@
             </div>
 
             <!-- Menu de Navegação por Abas -->
-            <nav class="flex items-center gap-1.5 overflow-x-auto pb-3 pt-1 no-scrollbar" aria-label="Menu principal">
+            <nav class="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible pb-3 pt-1 no-scrollbar relative" aria-label="Menu principal">
                 <button onclick="switchTab('inicio')" id="tab-btn-inicio" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
                     <span>Início</span>
                 </button>
@@ -184,12 +184,68 @@
                     <span class="jp-font text-aka font-black">文</span>
                     <span>Gramática</span>
                 </button>
-                <!-- Aba Kanjis N5 destacada como principal desta atualização -->
-                <button onclick="switchTab('kanjis')" id="tab-btn-kanjis" class="nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]">
-                    <span class="jp-font text-aka-border font-black">漢</span>
-                    <span>Kanjis N5</span>
-                    <span class="text-[10px] bg-aka text-white px-1.5 py-0.5 rounded font-black">78</span>
-                </button>
+
+                <!-- MENU SUSPENSO (DROPDOWN) DE KANJIS -->
+                <div class="relative inline-block" id="kanjiDropdownWrapper">
+                    <button
+                        type="button"
+                        onclick="toggleKanjiDropdown(event)"
+                        id="tab-btn-kanjis-group"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        class="nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]"
+                    >
+                        <span class="jp-font text-aka-border font-black">漢</span>
+                        <span>Kanjis</span>
+                        <span id="kanjiActiveSubLabel" class="text-[10px] bg-aka text-white px-1.5 py-0.5 rounded font-black">N5</span>
+                        <svg id="kanjiDropdownChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Painel do Submenu (abre ao clicar e fecha ao clicar fora) -->
+                    <div
+                        id="kanjiDropdownMenu"
+                        class="hidden fixed sm:absolute left-4 right-4 sm:left-0 sm:right-auto mt-2 sm:w-72 bg-white border-2 border-sumi rounded-2xl shadow-[5px_5px_0px_#111111] py-2 z-50"
+                        role="menu"
+                    >
+                        <div class="px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-sumi-muted border-b border-sumi-line">
+                            Trilha de Ideogramas (漢字)
+                        </div>
+
+                        <button onclick="selectKanjiSubpage('como-estudar')" id="sub-btn-como-estudar" role="menuitem" class="kanji-sub-btn w-full text-left px-4 py-2.5 hover:bg-aka-light transition flex items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold text-sumi">📖 Como estudar</div>
+                                <div class="text-[11px] text-sumi-muted">Guia de leitura On/Kun e furigana</div>
+                            </div>
+                        </button>
+
+                        <button onclick="selectKanjiSubpage('kanjis-n5')" id="sub-btn-kanjis-n5" role="menuitem" class="kanji-sub-btn w-full text-left px-4 py-2.5 bg-aka-light/70 hover:bg-aka-light transition flex items-center justify-between gap-2 border-t border-sumi-line/60">
+                            <div>
+                                <div class="text-xs sm:text-sm font-extrabold text-aka">漢 Kanjis N5</div>
+                                <div class="text-[11px] text-sumi-muted">Tabela completa e pesquisável</div>
+                            </div>
+                            <span class="text-[10px] font-black bg-aka text-white px-2 py-0.5 rounded-full">78</span>
+                        </button>
+
+                        <button onclick="selectKanjiSubpage('kanjis-n4')" id="sub-btn-kanjis-n4" role="menuitem" class="kanji-sub-btn w-full text-left px-4 py-2.5 hover:bg-aka-light transition flex items-center justify-between gap-2 border-t border-sumi-line/60">
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-sumi">漢 Kanjis N4</div>
+                                <div class="text-[11px] text-sumi-muted">Prévia + estrutura em expansão</div>
+                            </div>
+                            <span class="text-[10px] font-extrabold bg-sumi-washi border border-sumi text-sumi px-2 py-0.5 rounded-full">Em breve</span>
+                        </button>
+
+                        <button onclick="selectKanjiSubpage('kanjis-n3')" id="sub-btn-kanjis-n3" role="menuitem" class="kanji-sub-btn w-full text-left px-4 py-2.5 hover:bg-aka-light transition flex items-center justify-between gap-2 border-t border-sumi-line/60">
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-sumi">漢 Kanjis N3</div>
+                                <div class="text-[11px] text-sumi-muted">Roteiro nível intermediário</div>
+                            </div>
+                            <span class="text-[10px] font-extrabold bg-sumi-washi border border-sumi text-sumi px-2 py-0.5 rounded-full">Em breve</span>
+                        </button>
+                    </div>
+                </div>
+
                 <button onclick="switchTab('vocabulario')" id="tab-btn-vocabulario" class="nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi">
                     <span>Vocabulário & Cultura</span>
                 </button>
@@ -233,11 +289,11 @@
                     </p>
 
                     <div class="pt-2 flex flex-wrap items-center gap-3">
-                        <button onclick="switchTab('kanjis')" class="bg-aka hover:bg-aka-dark text-white font-bold px-6 py-3.5 rounded-xl text-sm border-2 border-sumi shadow-[3px_3px_0px_#111111] active:translate-y-0.5 transition">
+                        <button onclick="selectKanjiSubpage('kanjis-n5')" class="bg-aka hover:bg-aka-dark text-white font-bold px-6 py-3.5 rounded-xl text-sm border-2 border-sumi shadow-[3px_3px_0px_#111111] active:translate-y-0.5 transition">
                             Explorar Tabela dos 78 Kanjis N5 →
                         </button>
-                        <button onclick="switchTab('alfabeto')" class="bg-white hover:bg-sumi-washi text-sumi font-bold px-6 py-3.5 rounded-xl text-sm border-2 border-sumi transition">
-                            Começar pelo Alfabeto (あ・ア)
+                        <button onclick="selectKanjiSubpage('como-estudar')" class="bg-white hover:bg-sumi-washi text-sumi font-bold px-6 py-3.5 rounded-xl text-sm border-2 border-sumi transition">
+                            Como estudar Kanjis
                         </button>
                     </div>
                 </div>
@@ -301,7 +357,7 @@
                         </div>
 
                         <!-- Passo 3 -->
-                        <div onclick="switchTab('kanjis')" class="cursor-pointer group p-4 rounded-2xl border-2 border-sumi bg-sumi-paper hover:bg-aka-light hover:border-aka transition space-y-2">
+                        <div onclick="selectKanjiSubpage('kanjis-n5')" class="cursor-pointer group p-4 rounded-2xl border-2 border-sumi bg-sumi-paper hover:bg-aka-light hover:border-aka transition space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-black uppercase text-aka">Etapa 03</span>
                                 <span class="jp-serif text-2xl font-black text-sumi group-hover:text-aka">大</span>
@@ -339,125 +395,98 @@
         </section>
 
         <!-- ===================================================================== -->
-        <!-- SEÇÃO 2: ALFABETO COMPLETO (46 HIRAGANA + 46 KATAKANA INTERATIVO)      -->
+        <!-- SEÇÃO 2: ALFABETO (HIRAGANA E KATAKANA INTERATIVOS)                   -->
         <!-- ===================================================================== -->
-        <section id="panel-alfabeto" class="tab-panel hidden space-y-6">
-            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
-
-                <!-- Cabeçalho e Seletor Hiragana / Katakana -->
+        <section id="panel-alfabeto" class="tab-panel hidden space-y-8">
+            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
                     <div>
-                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Sistema de Escrita • Tabela Gojūon</span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Tabela Completa de Hiragana e Katakana</h2>
-                        <p class="text-sm text-sumi-muted mt-1">Clique em qualquer caractere para ver a pronúncia, dica de memorização e marcar como aprendido.</p>
+                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Silabários Japoneses • 46 Caracteres</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Tabela Interativa de Hiragana & Katakana</h2>
+                        <p class="text-sm text-sumi-muted mt-1">Clique em qualquer caractere para ver a pronúncia, dica de memorização e salvar seu progresso.</p>
                     </div>
 
-                    <!-- Botões Alternadores -->
-                    <div class="inline-flex bg-sumi-washi p-1.5 rounded-xl border-2 border-sumi self-start">
+                    <!-- Alternador Hiragana / Katakana -->
+                    <div class="inline-flex p-1 bg-sumi-washi border-2 border-sumi rounded-xl self-start">
                         <button onclick="setKanaScript('hiragana')" id="script-btn-hiragana" class="px-4 py-2 rounded-lg text-sm font-extrabold bg-sumi text-white transition">
-                            Hiragana (ひらがな)
+                            あ Hiragana
                         </button>
                         <button onclick="setKanaScript('katakana')" id="script-btn-katakana" class="px-4 py-2 rounded-lg text-sm font-bold text-sumi hover:text-aka transition">
-                            Katakana (カタカナ)
+                            ア Katakana
                         </button>
                     </div>
                 </div>
 
-                <!-- Layout: Grade dos 46 Caracteres + Cartão Lateral Fixo -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-                    <!-- Grade de 5 colunas (A, I, U, E, O) -->
-                    <div class="lg:col-span-8">
-                        <div class="grid grid-cols-5 gap-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-sumi-muted mb-2">
-                            <div>Vogal A</div>
-                            <div>Vogal I</div>
-                            <div>Vogal U</div>
-                            <div>Vogal E</div>
-                            <div>Vogal O</div>
-                        </div>
-                        <div id="kanaMatrixGrid" class="grid grid-cols-5 gap-2 sm:gap-2.5">
-                            <!-- Preenchido via JavaScript -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                    <!-- Matriz dos 46 Kanas -->
+                    <div class="lg:col-span-2">
+                        <div class="grid grid-cols-5 gap-2 sm:gap-2.5" id="kanaMatrixGrid">
+                            <!-- Preenchido via JavaScript (renderKanaMatrix) -->
                         </div>
                     </div>
 
-                    <!-- Painel de Detalhes do Caractere Selecionado -->
-                    <div class="lg:col-span-4 bg-sumi-paper border-2 border-sumi rounded-2xl p-6 sticky top-28 space-y-5 shadow-[4px_4px_0px_#BC002D]">
-                        <div class="flex items-center justify-between border-b border-sumi-line pb-3">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-sumi">Ficha do Caractere</span>
-                            <span id="kanaBadgeScript" class="text-[11px] font-bold bg-aka text-white px-2.5 py-0.5 rounded-full">Hiragana</span>
+                    <!-- Painel Lateral de Detalhes do Caractere Selecionado -->
+                    <aside class="bg-sumi-paper border-2 border-sumi rounded-2xl p-6 space-y-5 sticky top-28">
+                        <div class="flex items-center justify-between">
+                            <span id="kanaBadgeScript" class="text-xs font-extrabold uppercase tracking-wider bg-aka text-white px-3 py-1 rounded-full">
+                                Hiragana
+                            </span>
+                            <span id="kanaPreviewRow" class="text-xs font-bold text-sumi-muted">Vogais</span>
                         </div>
 
-                        <div class="flex items-center gap-5">
-                            <div id="kanaPreviewChar" class="w-24 h-24 rounded-2xl bg-white border-2 border-sumi flex items-center justify-center jp-serif text-6xl font-black text-sumi shadow-sm">
-                                あ
+                        <div class="bg-white border-2 border-sumi rounded-2xl py-6 text-center shadow-[3px_3px_0px_#BC002D]">
+                            <div id="kanaPreviewChar" class="jp-serif text-7xl font-black text-sumi">あ</div>
+                            <div id="kanaPreviewRomaji" class="text-lg font-extrabold uppercase text-aka mt-2 tracking-widest">a</div>
+                        </div>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="p-3.5 rounded-xl bg-white border border-sumi-line">
+                                <div class="text-[11px] font-extrabold uppercase text-sumi-muted">Pronúncia</div>
+                                <p id="kanaPreviewPron" class="font-semibold text-sumi mt-0.5">Som aberto de "A", como em "casa".</p>
                             </div>
-                            <div class="space-y-1">
-                                <div class="text-xs font-bold text-sumi-muted uppercase">Leitura (Romaji)</div>
-                                <div id="kanaPreviewRomaji" class="text-4xl font-black text-aka uppercase">A</div>
-                                <div id="kanaPreviewRow" class="text-xs font-semibold text-sumi">Linha das Vogais</div>
+                            <div class="p-3.5 rounded-xl bg-aka-light/50 border border-aka-border">
+                                <div class="text-[11px] font-extrabold uppercase text-aka">Dica Visual</div>
+                                <p id="kanaPreviewTip" class="text-xs sm:text-sm text-sumi mt-0.5">Lembra um "a" minúsculo cursivo com uma cruz.</p>
                             </div>
                         </div>
 
-                        <div class="space-y-2">
-                            <h4 class="text-xs font-extrabold uppercase text-sumi">Pronúncia em Português:</h4>
-                            <p id="kanaPreviewPron" class="text-sm text-sumi-muted leading-relaxed bg-white p-3 rounded-xl border border-sumi-line">
-                                Som aberto de "A", como em "casa".
-                            </p>
-                        </div>
-
-                        <div class="space-y-2">
-                            <h4 class="text-xs font-extrabold uppercase text-sumi">Associação Visual:</h4>
-                            <p id="kanaPreviewTip" class="text-xs text-sumi-muted leading-relaxed bg-aka-light/60 p-3 rounded-xl border border-aka-border">
-                                Lembra a letra "a" minúscula cursiva com uma cruz no topo.
-                            </p>
-                        </div>
-
-                        <button onclick="toggleKanaLearned()" id="btnMarkLearned" class="w-full py-3 px-4 rounded-xl font-bold text-sm border-2 border-sumi transition flex items-center justify-center gap-2 bg-white hover:bg-sumi hover:text-white">
-                            <span>✓ Marcar como aprendido</span>
+                        <button onclick="toggleKanaLearned()" id="btnMarkLearned" class="w-full py-3 px-4 rounded-xl font-bold text-sm border-2 border-sumi transition flex items-center justify-center gap-2 bg-white text-sumi hover:bg-aka hover:text-white hover:border-sumi">
+                            <span>+ Marcar como aprendido</span>
                         </button>
-                    </div>
-
+                    </aside>
                 </div>
             </div>
         </section>
 
         <!-- ===================================================================== -->
-        <!-- SEÇÃO 3: LIÇÕES DE GRAMÁTICA (PARTÍCULAS は, を E に/へ + QUIZ)        -->
+        <!-- SEÇÃO 3: GRAMÁTICA (LIÇÕES N5 E QUIZ INTERATIVO)                      -->
         <!-- ===================================================================== -->
-        <section id="panel-gramatica" class="tab-panel hidden space-y-6">
-
-            <!-- Seletor de Lições -->
-            <div class="bg-white border-2 border-sumi rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="text-xs font-extrabold uppercase tracking-wider text-sumi px-2">
-                    Selecione a Lição N5:
-                </div>
-                <div class="flex flex-wrap gap-2" id="lessonSelectorButtons">
+        <section id="panel-gramatica" class="tab-panel hidden space-y-8">
+            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
+                <!-- Seletor de Lições -->
+                <div class="flex flex-wrap items-center gap-2 pb-2">
                     <button onclick="selectLesson(0)" id="lesson-btn-0" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-sumi text-white transition">
-                        Lição 01: Partícula は (WA)
+                        Lição 01: Partícula は
                     </button>
                     <button onclick="selectLesson(1)" id="lesson-btn-1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                        Lição 02: Partícula を (O)
+                        Lição 02: Partícula を
                     </button>
                     <button onclick="selectLesson(2)" id="lesson-btn-2" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                        Lição 03: Partículas に / へ (Destino e Tempo)
+                        Lição 03: Partículas に / へ
                     </button>
                 </div>
-            </div>
 
-            <!-- Conteúdo Dinâmico da Lição Selecionada -->
-            <article id="lessonContainer" class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-10 shadow-[6px_6px_0px_#111111] space-y-8">
-                <!-- Renderizado via JavaScript -->
-            </article>
+                <!-- Conteúdo Dinâmico da Lição Selecionada -->
+                <article id="lessonContainer" class="space-y-6">
+                    <!-- Preenchido via JavaScript (selectLesson) -->
+                </article>
+            </div>
         </section>
 
         <!-- ===================================================================== -->
-        <!-- SEÇÃO 4: KANJIS N5 (DICAS DE LEITURA + TABELA COMPLETA 78 KANJIS)     -->
+        <!-- SEÇÃO 4A: COMO ESTUDAR KANJIS (DICAS DE LEITURA + MODELO 大)         -->
         <!-- ===================================================================== -->
-        <section id="panel-kanjis" class="tab-panel space-y-8">
-
-            <!-- ================================================================= -->
-            <!-- SEÇÃO A: DICAS PARA A LEITURA DA TABELA DE KANJI (MODELO 大)       -->
-            <!-- ================================================================= -->
+        <section id="panel-como-estudar" class="tab-panel hidden space-y-8">
             <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-sumi pb-4">
                     <div>
@@ -580,17 +609,34 @@
                         </p>
                     </div>
                 </div>
-            </div>
 
-            <!-- ================================================================= -->
-            <!-- SEÇÃO B: TABELA COMPLETA DE KANJIS JLPT N5 (78 KANJIS)            -->
-            <!-- ================================================================= -->
+                <!-- Botão de Ação para ir direto à Tabela Kanjis N5 -->
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-4 border-t-2 border-sumi-line">
+                    <p class="text-xs sm:text-sm text-sumi-muted font-medium">
+                        Pronto para aplicar essas regras de leitura na prática?
+                    </p>
+                    <button onclick="selectKanjiSubpage('kanjis-n5')" class="bg-aka hover:bg-aka-dark text-white font-bold px-6 py-3.5 rounded-xl text-sm border-2 border-sumi shadow-[3px_3px_0px_#111111] active:translate-y-0.5 transition">
+                        Ir para a tabela Kanjis N5 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 4B: KANJIS N5 (TABELA COMPLETA E PESQUISÁVEL DOS 78 KANJIS)     -->
+        <!-- ===================================================================== -->
+        <section id="panel-kanjis-n5" class="tab-panel space-y-8">
             <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
 
                 <!-- Cabeçalho + Controles da Tabela -->
                 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b-2 border-sumi pb-5">
                     <div>
-                        <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Lista Oficial de Estudo • 78 Caracteres</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-extrabold text-aka uppercase tracking-widest">Lista Oficial de Estudo • 78 Caracteres</span>
+                            <button onclick="selectKanjiSubpage('como-estudar')" class="text-xs font-extrabold text-sumi underline hover:text-aka transition">
+                                📖 Dicas de leitura
+                            </button>
+                        </div>
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1">Tabela Completa de Kanjis JLPT N5</h2>
                         <p class="text-sm text-sumi-muted mt-1">
                             Filtre por categoria, pesquise por leitura ou significado e marque cada Kanji conforme for dominando.
@@ -644,23 +690,26 @@
                         <button onclick="setKanjiCategory('Números')" data-cat="Números" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
                             Números (13)
                         </button>
-                        <button onclick="setKanjiCategory('Tempo e Natureza')" data-cat="Tempo e Natureza" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Tempo e Natureza (11)
+                        <button onclick="setKanjiCategory('Tempo & Natureza')" data-cat="Tempo & Natureza" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            Tempo & Natureza (11)
                         </button>
-                        <button onclick="setKanjiCategory('Posição e Tamanho')" data-cat="Posição e Tamanho" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Posição e Tamanho (10)
+                        <button onclick="setKanjiCategory('Tamanho & Posição')" data-cat="Tamanho & Posição" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            Tamanho & Posição (10)
                         </button>
-                        <button onclick="setKanjiCategory('Direções e Movimento')" data-cat="Direções e Movimento" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Direções e Movimento (10)
+                        <button onclick="setKanjiCategory('Tempo & Direções')" data-cat="Tempo & Direções" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            Tempo & Direções (7)
                         </button>
-                        <button onclick="setKanjiCategory('Pessoas e Família')" data-cat="Pessoas e Família" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Pessoas e Família (10)
+                        <button onclick="setKanjiCategory('Ações & Tempo')" data-cat="Ações & Tempo" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            Ações & Tempo (3)
                         </button>
-                        <button onclick="setKanjiCategory('Ações e Escola')" data-cat="Ações e Escola" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Ações e Escola (10)
+                        <button onclick="setKanjiCategory('Pessoas & Comunicação')" data-cat="Pessoas & Comunicação" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            Pessoas & Comunicação (10)
                         </button>
-                        <button onclick="setKanjiCategory('Transporte e Cotidiano')" data-cat="Transporte e Cotidiano" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
-                            Transporte e Cotidiano (14)
+                        <button onclick="setKanjiCategory('Ações & Escola')" data-cat="Ações & Escola" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            Ações & Escola (10)
+                        </button>
+                        <button onclick="setKanjiCategory('Cotidiano')" data-cat="Cotidiano" class="kanji-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi transition">
+                            Cotidiano (14)
                         </button>
                     </div>
                 </div>
@@ -690,6 +739,133 @@
                     <p class="text-sm text-sumi-muted">Nenhum Kanji encontrado com esse termo de busca.</p>
                     <button onclick="clearKanjiFilters()" class="mt-2 px-4 py-2 rounded-xl bg-aka text-white text-xs font-bold">
                         Mostrar todos os 78 Kanjis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 4C: KANJIS N4 (ESTRUTURA PRONTA + PRÉVIA DE 5 KANJIS)           -->
+        <!-- ===================================================================== -->
+        <section id="panel-kanjis-n4" class="tab-panel hidden space-y-8">
+            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-sumi text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">JLPT N4 • Básico II</span>
+                            <span class="bg-aka-light text-aka border border-aka-border text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">Em expansão</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1.5">Kanjis JLPT N4 — Prévia Estruturada</h2>
+                        <p class="text-sm text-sumi-muted mt-1">
+                            O nível N4 adiciona cerca de 170 novos ideogramas ao vocabulário do N5. Confira abaixo uma prévia dos primeiros 5 kanjis fundamentais já formatados:
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectKanjiSubpage('como-estudar')" class="px-4 py-2 rounded-xl text-xs font-bold border-2 border-sumi bg-white hover:bg-sumi-washi transition">
+                            📖 Dicas de leitura
+                        </button>
+                        <button onclick="selectKanjiSubpage('kanjis-n5')" class="px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-sumi bg-aka text-white hover:bg-aka-dark transition">
+                            ← Voltar para Kanjis N5 (78)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Barra de Progresso N4 -->
+                <div class="bg-sumi-washi border border-sumi-line rounded-2xl p-4 space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span>Meta N4 (Prévia inicial disponível: 5 de ~170 Kanjis)</span>
+                        <span class="text-aka font-extrabold">3% publicado</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-white border border-sumi rounded-full overflow-hidden">
+                        <div class="h-full bg-aka" style="width: 3%"></div>
+                    </div>
+                </div>
+
+                <!-- Tabela Prévia com os 5 Kanjis N4 (会, 同, 事, 自, 社) -->
+                <div class="overflow-x-auto rounded-2xl border-2 border-sumi">
+                    <table class="w-full text-left border-collapse min-w-[680px]">
+                        <thead>
+                            <tr class="bg-sumi text-white text-xs sm:text-sm uppercase tracking-wider border-b-2 border-aka">
+                                <th class="py-3.5 px-4 text-center w-24">漢字</th>
+                                <th class="py-3.5 px-4">おんよみ</th>
+                                <th class="py-3.5 px-4">くんよみ</th>
+                                <th class="py-3.5 px-4">Tradução</th>
+                                <th class="py-3.5 px-4 text-right">Exemplo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kanjiN4TableBody" class="divide-y divide-sumi-line text-sm">
+                            <!-- Renderizado via KANJI_N4_DATA -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Aviso de Expansão -->
+                <div class="bg-sumi-paper border-2 border-dashed border-sumi rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="text-xs font-extrabold uppercase text-aka">Conteúdo em Preparação</div>
+                        <p class="text-xs sm:text-sm text-sumi-muted">
+                            Novos lotes de Kanjis N4 serão adicionados em breve nesta página. Enquanto isso, revise os 78 Kanjis do N5!
+                        </p>
+                    </div>
+                    <button onclick="selectKanjiSubpage('kanjis-n5')" class="whitespace-nowrap px-4 py-2.5 rounded-xl bg-sumi text-white text-xs font-bold hover:bg-aka transition">
+                        Praticar Kanjis N5
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SEÇÃO 4D: KANJIS N3 (ROTEIRO INTERMEDIÁRIO JLPT N3)                   -->
+        <!-- ===================================================================== -->
+        <section id="panel-kanjis-n3" class="tab-panel hidden space-y-8">
+            <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[6px_6px_0px_#111111] space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-sumi pb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-sumi text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">JLPT N3 • Intermediário</span>
+                            <span class="bg-aka-light text-aka border border-aka-border text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">Em breve</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-sumi mt-1.5">Roteiro de Kanjis JLPT N3</h2>
+                        <p class="text-sm text-sumi-muted mt-1">
+                            A ponte entre o japonês básico (N5/N4) e a leitura fluida de notícias, mangás e textos do cotidiano.
+                        </p>
+                    </div>
+                    <div class="hanko-stamp px-2.5 py-1 rounded text-xs self-start">
+                        中級<br>漢字
+                    </div>
+                </div>
+
+                <!-- Metas e Estrutura do Nível N3 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-5 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-2">
+                        <div class="text-xs font-black uppercase text-aka">Meta Acumulada</div>
+                        <div class="text-2xl font-extrabold text-sumi">~650 Kanjis</div>
+                        <p class="text-xs text-sumi-muted leading-relaxed">
+                            Inclui os ~250 kanjis de base (N5 + N4) somados a aproximadamente 370 novos ideogramas de uso cotidiano.
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-2">
+                        <div class="text-xs font-black uppercase text-aka">Foco de Estudo</div>
+                        <div class="text-2xl font-extrabold text-sumi">Palavras Compostas</div>
+                        <p class="text-xs text-sumi-muted leading-relaxed">
+                            No nível N3, dominar as leituras <em>On'yomi</em> torna-se essencial para compreender compostos de dois ou mais kanjis (熟語 - Jukugo).
+                        </p>
+                    </div>
+                    <div class="p-5 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-2">
+                        <div class="text-xs font-black uppercase text-aka">Pré-requisito</div>
+                        <div class="text-2xl font-extrabold text-sumi">Base N5 & N4</div>
+                        <p class="text-xs text-sumi-muted leading-relaxed">
+                            Recomendamos concluir 100% da tabela N5 antes de avançar para os ideogramas intermediários.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t-2 border-sumi-line flex flex-wrap gap-3">
+                    <button onclick="selectKanjiSubpage('kanjis-n5')" class="bg-aka hover:bg-aka-dark text-white font-bold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-sumi shadow-[3px_3px_0px_#111111] transition">
+                        ← Estudar Kanjis N5 (78)
+                    </button>
+                    <button onclick="selectKanjiSubpage('kanjis-n4')" class="bg-white hover:bg-sumi-washi text-sumi font-bold px-5 py-3 rounded-xl text-xs sm:text-sm border-2 border-sumi transition">
+                        Ver Prévia Kanjis N4
                     </button>
                 </div>
             </div>
@@ -743,7 +919,7 @@
                     <div class="p-4 rounded-2xl border-2 border-sumi bg-sumi-paper space-y-1.5">
                         <h4 class="font-extrabold text-sumi text-sm">2. Treine sem Furigana</h4>
                         <p class="text-xs sm:text-sm text-sumi-muted leading-relaxed">
-                            Na aba <strong>Kanjis N5</strong>, use o botão <em>"Ocultar Furigana"</em> no topo da tabela para testar se você já consegue ler as frases de exemplo sozinho.
+                            Na aba <strong>Kanjis → Kanjis N5</strong>, use o botão <em>"Ocultar Furigana"</em> no topo da tabela para testar se você já consegue ler as frases de exemplo sozinho.
                         </p>
                     </div>
                 </div>
@@ -967,81 +1143,92 @@
             { id: 13, kanji: '万', onyomi: 'マン　バン', kunyomi: 'よろず', traducao: 'Dez Mil', exemplo: '200<ruby>万円<rt>まんえん</rt></ruby>の<ruby>車<rt>くるま</rt></ruby>', categoria: 'Números' },
 
             // Tempo e Natureza (14-24)
-            { id: 14, kanji: '日', onyomi: 'ニチ　ジツ', kunyomi: 'ひ　び', traducao: 'Dia, sol (Domingo)', exemplo: '<ruby>日<rt>にち</rt></ruby>ようびはかいもの', categoria: 'Tempo e Natureza' },
-            { id: 15, kanji: '月', onyomi: 'ゲツ　ガツ', kunyomi: 'つき', traducao: 'Mês, lua (Segunda-feira)', exemplo: '<ruby>月<rt>つき</rt></ruby>とすっぽん', categoria: 'Tempo e Natureza' },
-            { id: 16, kanji: '火', onyomi: 'カ', kunyomi: 'ひ　び　ほ', traducao: 'Fogo (Terça-feira)', exemplo: '<ruby>火<rt>か</rt></ruby>じにちゅうい', categoria: 'Tempo e Natureza' },
-            { id: 17, kanji: '水', onyomi: 'スイ', kunyomi: 'みず', traducao: 'Água (Quarta-feira)', exemplo: '<ruby>水<rt>みず</rt></ruby>のながれ', categoria: 'Tempo e Natureza' },
-            { id: 18, kanji: '木', onyomi: 'ボク　モク', kunyomi: 'き', traducao: 'Árvore, madeira (Quinta-feira)', exemplo: '<ruby>木<rt>もく</rt></ruby>とんのじゅつ', categoria: 'Tempo e Natureza' },
-            { id: 19, kanji: '金', onyomi: 'キン　コン　ゴン　-ガ', kunyomi: 'かね　かな', traducao: 'Ouro, dinheiro (Sexta-feira)', exemplo: 'ちょ<ruby>金<rt>きん</rt></ruby>する', categoria: 'Tempo e Natureza' },
-            { id: 20, kanji: '土', onyomi: 'ド　ト', kunyomi: 'つち', traducao: 'Solo, terra, chão (Sábado)', exemplo: '<ruby>土<rt>つち</rt></ruby>のにおい', categoria: 'Tempo e Natureza' },
-            { id: 21, kanji: '天', onyomi: 'テン', kunyomi: 'あめ　あま', traducao: 'Céu, Paraíso', exemplo: '<ruby>天<rt>てん</rt></ruby>ごくにいきたい', categoria: 'Tempo e Natureza' },
-            { id: 22, kanji: '雨', onyomi: 'ウ', kunyomi: 'あめ　あま　さめ', traducao: 'Chuva', exemplo: '<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', categoria: 'Tempo e Natureza' },
-            { id: 23, kanji: '山', onyomi: 'サン　セン', kunyomi: 'やま', traducao: 'Montanha', exemplo: '<ruby>山<rt>やま</rt></ruby>にのぼる', categoria: 'Tempo e Natureza' },
-            { id: 24, kanji: '川', onyomi: 'セン', kunyomi: 'かわ', traducao: 'Rio', exemplo: '<ruby>川<rt>かわ</rt></ruby>でおよぐ', categoria: 'Tempo e Natureza' },
+            { id: 14, kanji: '日', onyomi: 'ニチ　ジツ', kunyomi: 'ひ　び', traducao: 'Dia, sol (Domingo-feira)', exemplo: '<ruby>日<rt>にち</rt></ruby>ようびはかいもの', categoria: 'Tempo & Natureza' },
+            { id: 15, kanji: '月', onyomi: 'ゲツ　ガツ', kunyomi: 'つき', traducao: 'Mês, lua (Segunda-feira)', exemplo: '<ruby>月<rt>つき</rt></ruby>とすっぽん', categoria: 'Tempo & Natureza' },
+            { id: 16, kanji: '火', onyomi: 'カ', kunyomi: 'ひ　び　ほ', traducao: 'Fogo (Terça-feira)', exemplo: '<ruby>火<rt>か</rt></ruby>じにちゅうい', categoria: 'Tempo & Natureza' },
+            { id: 17, kanji: '水', onyomi: 'スイ', kunyomi: 'みず', traducao: 'Água (Quarta-feira)', exemplo: '<ruby>水<rt>みず</rt></ruby>のながれ', categoria: 'Tempo & Natureza' },
+            { id: 18, kanji: '木', onyomi: 'ボク　モク', kunyomi: 'き', traducao: 'Árvore, madeira (Quinta-feira)', exemplo: '<ruby>木<rt>もく</rt></ruby>とんのじゅつ', categoria: 'Tempo & Natureza' },
+            { id: 19, kanji: '金', onyomi: 'キン　コン　ゴン　-ガ', kunyomi: 'かね　かな', traducao: 'Ouro, dinheiro (Sexta-feira)', exemplo: 'ちょ<ruby>金<rt>きん</rt></ruby>する', categoria: 'Tempo & Natureza' },
+            { id: 20, kanji: '土', onyomi: 'ド　ト', kunyomi: 'つち', traducao: 'Solo, terra, chão (Sábado)', exemplo: '<ruby>土<rt>つち</rt></ruby>のにおい', categoria: 'Tempo & Natureza' },
+            { id: 21, kanji: '天', onyomi: 'テン', kunyomi: 'あめ　あま', traducao: 'Céu, Paraíso', exemplo: '<ruby>天<rt>てん</rt></ruby>ごくにいきたい', categoria: 'Tempo & Natureza' },
+            { id: 22, kanji: '雨', onyomi: 'ウ', kunyomi: 'あめ　あま　さめ', traducao: 'Chuva', exemplo: '<ruby>雨<rt>あめ</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', categoria: 'Tempo & Natureza' },
+            { id: 23, kanji: '山', onyomi: 'サン　セン', kunyomi: 'やま', traducao: 'Montanha', exemplo: '<ruby>山<rt>やま</rt></ruby>にのぼる', categoria: 'Tempo & Natureza' },
+            { id: 24, kanji: '川', onyomi: 'セン', kunyomi: 'かわ', traducao: 'Rio', exemplo: '<ruby>川<rt>かわ</rt></ruby>でおよぐ', categoria: 'Tempo & Natureza' },
 
-            // Posição e Tamanho (25-34)
-            { id: 25, kanji: '大', onyomi: 'ダイ　タイ', kunyomi: 'おお-　おお(きい)', traducao: 'Grande', exemplo: '<ruby>大<rt>おお</rt></ruby>きいいぬ', categoria: 'Posição e Tamanho' },
-            { id: 26, kanji: '中', onyomi: 'チュウ', kunyomi: 'なか　うち', traducao: 'Dentro, meio, centro', exemplo: 'はこの<ruby>中<rt>なか</rt></ruby>', categoria: 'Posição e Tamanho' },
-            { id: 27, kanji: '小', onyomi: 'ショウ', kunyomi: 'ちい(さい)　こ', traducao: 'Pequeno', exemplo: '<ruby>小<rt>ちい</rt></ruby>さいねこ', categoria: 'Posição e Tamanho' },
-            { id: 28, kanji: '上', onyomi: 'ジョウ　ショウ', kunyomi: 'うえ　うわ　かみ　あ(げる)　あ(がる)　のぼ(る)　のぼ(り)', traducao: 'Cima, para cima, subir', exemplo: 'つくえの<ruby>上<rt>うえ</rt></ruby>', categoria: 'Posição e Tamanho' },
-            { id: 29, kanji: '下', onyomi: 'カ　ゲ', kunyomi: 'した　しも　もと　さ(げる)　さ(がる)　くだ(る)　くだ(り)　くだ(す)　お(ろす)', traducao: 'Baixo, para baixo, descer', exemplo: 'テーブルの<ruby>下<rt>した</rt></ruby>', categoria: 'Posição e Tamanho' },
-            { id: 30, kanji: '外', onyomi: 'ガイ　ゲ', kunyomi: 'そと　ほか　はず(す)　はず(れる)　と', traducao: 'Fora', exemplo: 'いえの<ruby>外<rt>そと</rt></ruby>', categoria: 'Posição e Tamanho' },
-            { id: 31, kanji: '左', onyomi: 'サ　シャ', kunyomi: 'ひだり', traducao: 'Esquerda', exemplo: '<ruby>左<rt>ひだり</rt></ruby>にまがる', categoria: 'Posição e Tamanho' },
-            { id: 32, kanji: '右', onyomi: 'ウ　ユウ', kunyomi: 'みぎ', traducao: 'Direita', exemplo: '<ruby>右<rt>みぎ</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', categoria: 'Posição e Tamanho' },
-            { id: 33, kanji: '前', onyomi: 'ゼン', kunyomi: 'まえ', traducao: 'Frente, antes', exemplo: '<ruby>前<rt>まえ</rt></ruby>のコンビニ', categoria: 'Posição e Tamanho' },
-            { id: 34, kanji: '後', onyomi: 'ゴ　コウ', kunyomi: 'のち　うし(ろ)　あと', traducao: 'Atrás, depois', exemplo: '<ruby>後<rt>うし</rt></ruby>ろの<ruby>人<rt>ひと</rt></ruby>たち', categoria: 'Posição e Tamanho' },
+            // Tamanho & Posição (25-34)
+            { id: 25, kanji: '大', onyomi: 'ダイ　タイ', kunyomi: 'おお-　おお(きい)', traducao: 'Grande', exemplo: '<ruby>大<rt>おお</rt></ruby>きいいぬ', categoria: 'Tamanho & Posição' },
+            { id: 26, kanji: '中', onyomi: 'チュウ', kunyomi: 'なか　うち', traducao: 'Dentro, meio, centro', exemplo: 'はこの<ruby>中<rt>なか</rt></ruby>', categoria: 'Tamanho & Posição' },
+            { id: 27, kanji: '小', onyomi: 'ショウ', kunyomi: 'ちい(さい)　こ', traducao: 'Pequeno', exemplo: '<ruby>小<rt>ちい</rt></ruby>さいねこ', categoria: 'Tamanho & Posição' },
+            { id: 28, kanji: '上', onyomi: 'ジョウ　ショウ', kunyomi: 'うえ　うわ　かみ　あ(げる)　あ(がる)　のぼ(る)　のぼ(り)', traducao: 'Cima, para cima, subir', exemplo: 'つくえの<ruby>上<rt>うえ</rt></ruby>', categoria: 'Tamanho & Posição' },
+            { id: 29, kanji: '下', onyomi: 'カ　ゲ', kunyomi: 'した　しも　もと　さ(げる)　さ(がる)　くだ(る)　くだ(り)　くだ(す)　お(ろす)', traducao: 'Baixo, para baixo, descer', exemplo: 'テーブルの<ruby>下<rt>した</rt></ruby>', categoria: 'Tamanho & Posição' },
+            { id: 30, kanji: '外', onyomi: 'ガイ　ゲ', kunyomi: 'そと　ほか　はず(す)　はず(れる)　と', traducao: 'Fora', exemplo: 'いえの<ruby>外<rt>そと</rt></ruby>', categoria: 'Tamanho & Posição' },
+            { id: 31, kanji: '左', onyomi: 'サ　シャ', kunyomi: 'ひだり', traducao: 'Esquerda', exemplo: '<ruby>左<rt>ひだり</rt></ruby>にまがる', categoria: 'Tamanho & Posição' },
+            { id: 32, kanji: '右', onyomi: 'ウ　ユウ', kunyomi: 'みぎ', traducao: 'Direita', exemplo: '<ruby>右<rt>みぎ</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', categoria: 'Tamanho & Posição' },
+            { id: 33, kanji: '前', onyomi: 'ゼン', kunyomi: 'まえ', traducao: 'Frente, antes', exemplo: '<ruby>前<rt>まえ</rt></ruby>のコンビニ', categoria: 'Tamanho & Posição' },
+            { id: 34, kanji: '後', onyomi: 'ゴ　コウ', kunyomi: 'のち　うし(ろ)　あと', traducao: 'Atrás, depois', exemplo: '<ruby>後<rt>うし</rt></ruby>ろの<ruby>人<rt>ひと</rt></ruby>たち', categoria: 'Tamanho & Posição' },
 
-            // Direções e Movimento (35-44)
-            { id: 35, kanji: '午', onyomi: 'ゴ', kunyomi: 'うま', traducao: 'Meio-dia', exemplo: '<ruby>午前<rt>ごぜん</rt></ruby>のアルバイト', categoria: 'Direções e Movimento' },
-            { id: 36, kanji: '東', onyomi: 'トウ', kunyomi: 'ひがし', traducao: 'Leste', exemplo: 'かん<ruby>東<rt>とう</rt></ruby>ちほう', categoria: 'Direções e Movimento' },
-            { id: 37, kanji: '西', onyomi: 'セイ　サイ　ザイ', kunyomi: 'にし', traducao: 'Oeste, Espanha', exemplo: '<ruby>西<rt>せい</rt></ruby>ようのりょうり', categoria: 'Direções e Movimento' },
-            { id: 38, kanji: '南', onyomi: 'ナン　ナ', kunyomi: 'みなみ', traducao: 'Sul', exemplo: '<ruby>南<rt>みなみ</rt></ruby>のしま', categoria: 'Direções e Movimento' },
-            { id: 39, kanji: '北', onyomi: 'ホク　ボク', kunyomi: 'きた', traducao: 'Norte', exemplo: '<ruby>北<rt>きた</rt></ruby>のくに', categoria: 'Direções e Movimento' },
-            { id: 40, kanji: '行', onyomi: 'コウ　ギョウ　アン　オコ.ナ', kunyomi: 'い(く)　い(き)　ゆ(く)　-ゆ(き)　おこな(う)', traducao: 'Ir, viagem, realizar', exemplo: 'りょ<ruby>行<rt>こう</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', categoria: 'Direções e Movimento' },
-            { id: 41, kanji: '来', onyomi: 'ライ　タイ', kunyomi: 'く(る)　きた(る)　きた(す)　き(たす)　き(たる)　き', traducao: 'Vir, próximo', exemplo: '<ruby>私<rt>わたし</rt></ruby>が<ruby>来<rt>き</rt></ruby>た！', categoria: 'Direções e Movimento' },
-            { id: 42, kanji: '毎', onyomi: 'マイ　-ゴト', kunyomi: 'ごと', traducao: 'Cada', exemplo: '<ruby>毎日<rt>まいにち</rt></ruby>べんきょうする', categoria: 'Direções e Movimento' },
-            { id: 43, kanji: '分', onyomi: 'フン　ブン', kunyomi: 'わ(かる)　わ(ける)', traducao: 'Entender, Dividir, Minuto', exemplo: '3にん<ruby>分<rt>ぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', categoria: 'Direções e Movimento' },
-            { id: 44, kanji: '時', onyomi: 'ジ', kunyomi: 'とき', traducao: 'Hora, tempo', exemplo: '10<ruby>時<rt>じ</rt></ruby>にあきます', categoria: 'Direções e Movimento' },
+            // Tempo & Direções + Ações & Tempo (35-44)
+            { id: 35, kanji: '午', onyomi: 'ゴ', kunyomi: 'うま', traducao: 'Meio-dia', exemplo: '<ruby>午前<rt>ごぜん</rt></ruby>のアルバイト', categoria: 'Tempo & Direções' },
+            { id: 36, kanji: '東', onyomi: 'トウ', kunyomi: 'ひがし', traducao: 'Leste', exemplo: 'かん<ruby>東<rt>とう</rt></ruby>ちほう', categoria: 'Tempo & Direções' },
+            { id: 37, kanji: '西', onyomi: 'セイ　サイ　ザイ', kunyomi: 'にし', traducao: 'Oeste, Espanha', exemplo: '<ruby>西<rt>せい</rt></ruby>ようのりょうり', categoria: 'Tempo & Direções' },
+            { id: 38, kanji: '南', onyomi: 'ナン　ナ', kunyomi: 'みなみ', traducao: 'Sul', exemplo: '<ruby>南<rt>みなみ</rt></ruby>のしま', categoria: 'Tempo & Direções' },
+            { id: 39, kanji: '北', onyomi: 'ホク　ボク', kunyomi: 'きた', traducao: 'Norte', exemplo: '<ruby>北<rt>きた</rt></ruby>のくに', categoria: 'Tempo & Direções' },
+            { id: 40, kanji: '行', onyomi: 'コウ　ギョウ　アン　オコ.ナ', kunyomi: 'い(く)　い(き)　ゆ(く)　-ゆ(き)　おこな(う)', traducao: 'Ir, viagem, realizar', exemplo: 'りょ<ruby>行<rt>こう</rt></ruby>に<ruby>行<rt>い</rt></ruby>く', categoria: 'Ações & Tempo' },
+            { id: 41, kanji: '来', onyomi: 'ライ　タイ', kunyomi: 'く(る)　きた(る)　きた(す)　き(たす)　き(たる)　き', traducao: 'Vir, próximo', exemplo: '<ruby>私<rt>わたし</rt></ruby>が<ruby>来<rt>き</rt></ruby>た！', categoria: 'Ações & Tempo' },
+            { id: 42, kanji: '毎', onyomi: 'マイ　-ゴト', kunyomi: 'ごと', traducao: 'Cada', exemplo: '<ruby>毎日<rt>まいにち</rt></ruby>べんきょうする', categoria: 'Tempo & Direções' },
+            { id: 43, kanji: '分', onyomi: 'フン　ブン', kunyomi: 'わ(かる)　わ(ける)', traducao: 'Entender, Dividir, Minuto', exemplo: '3にん<ruby>分<rt>ぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', categoria: 'Ações & Tempo' },
+            { id: 44, kanji: '時', onyomi: 'ジ', kunyomi: 'とき', traducao: 'Hora, tempo', exemplo: '10<ruby>時<rt>じ</rt></ruby>にあきます', categoria: 'Tempo & Direções' },
 
-            // Pessoas e Família (45-54)
-            { id: 45, kanji: '先', onyomi: 'セン　マ', kunyomi: 'さき', traducao: 'Frente, futuro, precedente', exemplo: '<ruby>先<rt>せん</rt></ruby>せいのはなし', categoria: 'Pessoas e Família' },
-            { id: 46, kanji: '女', onyomi: 'ジョ　ニョ　ニョウ', kunyomi: 'おんな', traducao: 'Mulher, feminino', exemplo: 'きれいな<ruby>女<rt>おんな</rt></ruby>のこ', categoria: 'Pessoas e Família' },
-            { id: 47, kanji: '男', onyomi: 'ダン　ナン', kunyomi: 'おとこ', traducao: 'Homem, masculino', exemplo: 'かっこいい<ruby>男<rt>おとこ</rt></ruby>のこ', categoria: 'Pessoas e Família' },
-            { id: 48, kanji: '子', onyomi: 'シ　ス　ツ', kunyomi: 'こ　ご', traducao: 'Criança', exemplo: '<ruby>子<rt>こ</rt></ruby>どもはいますか', categoria: 'Pessoas e Família' },
-            { id: 49, kanji: '父', onyomi: 'フ', kunyomi: 'ちち', traducao: 'Pai', exemplo: '<ruby>父<rt>ちち</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', categoria: 'Pessoas e Família' },
-            { id: 50, kanji: '母', onyomi: 'ボ', kunyomi: 'はは　も', traducao: 'Mãe', exemplo: '<ruby>母<rt>はは</rt></ruby>のプレゼント', categoria: 'Pessoas e Família' },
-            { id: 51, kanji: '友', onyomi: 'ユウ', kunyomi: 'とも', traducao: 'Amigo', exemplo: '<ruby>友<rt>とも</rt></ruby>だちの<ruby>本<rt>ほん</rt></ruby>です', categoria: 'Pessoas e Família' },
-            { id: 52, kanji: '見', onyomi: 'ケン', kunyomi: 'み(る)　み(える)　み(せる)', traducao: 'Ver, olhar, ideia', exemplo: 'めが<ruby>見<rt>み</rt></ruby>えない', categoria: 'Pessoas e Família' },
-            { id: 53, kanji: '語', onyomi: 'ゴ', kunyomi: 'かた(る)　かた(らう)', traducao: 'Linguagem, palavra, contar história', exemplo: 'れきしを<ruby>語<rt>かた</rt></ruby>る', categoria: 'Pessoas e Família' },
-            { id: 54, kanji: '聞', onyomi: 'ブン　モン', kunyomi: 'き(く)', traducao: 'Ouvir, perguntar', exemplo: 'おんがくを<ruby>聞<rt>き</rt></ruby>く', categoria: 'Pessoas e Família' },
+            // Pessoas & Comunicação + Ações & Escola (45-64)
+            { id: 45, kanji: '先', onyomi: 'セン　マ', kunyomi: 'さき', traducao: 'Frente, futuro, precedente', exemplo: '<ruby>先<rt>せん</rt></ruby>せいのはなし', categoria: 'Pessoas & Comunicação' },
+            { id: 46, kanji: '女', onyomi: 'ジョ　ニョ　ニョウ', kunyomi: 'おんな', traducao: 'Mulher, feminino', exemplo: 'きれいな<ruby>女<rt>おんな</rt></ruby>のこ', categoria: 'Pessoas & Comunicação' },
+            { id: 47, kanji: '男', onyomi: 'ダン　ナン', kunyomi: 'おとこ', traducao: 'Homem, masculino', exemplo: 'かっこいい<ruby>男<rt>おとこ</rt></ruby>のこ', categoria: 'Pessoas & Comunicação' },
+            { id: 48, kanji: '子', onyomi: 'シ　ス　ツ', kunyomi: 'こ　ご', traducao: 'Criança', exemplo: '<ruby>子<rt>こ</rt></ruby>どもはいますか', categoria: 'Pessoas & Comunicação' },
+            { id: 49, kanji: '父', onyomi: 'フ', kunyomi: 'ちち', traducao: 'Pai', exemplo: '<ruby>父<rt>ちち</rt></ruby>の<ruby>日<rt>ひ</rt></ruby>', categoria: 'Pessoas & Comunicação' },
+            { id: 50, kanji: '母', onyomi: 'ボ', kunyomi: 'はは　も', traducao: 'Mãe', exemplo: '<ruby>母<rt>はは</rt></ruby>のプレゼント', categoria: 'Pessoas & Comunicação' },
+            { id: 51, kanji: '友', onyomi: 'ユウ', kunyomi: 'とも', traducao: 'Amigo', exemplo: '<ruby>友<rt>とも</rt></ruby>だちの<ruby>本<rt>ほん</rt></ruby>です', categoria: 'Pessoas & Comunicação' },
+            { id: 52, kanji: '見', onyomi: 'ケン', kunyomi: 'み(る)　み(える)　み(せる)', traducao: 'Ver, olhar, ideia', exemplo: 'めが<ruby>見<rt>み</rt></ruby>えない', categoria: 'Ações & Escola' },
+            { id: 53, kanji: '語', onyomi: 'ゴ', kunyomi: 'かた(る)　かた(らう)', traducao: 'Linguagem, palavra, contar história', exemplo: 'れきしを<ruby>語<rt>かた</rt></ruby>る', categoria: 'Pessoas & Comunicação' },
+            { id: 54, kanji: '聞', onyomi: 'ブン　モン', kunyomi: 'き(く)', traducao: 'Ouvir, perguntar', exemplo: 'おんがくを<ruby>聞<rt>き</rt></ruby>く', categoria: 'Pessoas & Comunicação' },
+            { id: 55, kanji: '食', onyomi: 'ショク　ジキ　ハ', kunyomi: 'く(う)　く(らう)　た(べる)', traducao: 'Comer, comestível', exemplo: 'すしを<ruby>食<rt>た</rt></ruby>べる', categoria: 'Ações & Escola' },
+            { id: 56, kanji: '読', onyomi: 'ドク　トク　トウ', kunyomi: 'よ(む)', traducao: 'Ler', exemplo: 'しん<ruby>聞<rt>ぶん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>む', categoria: 'Ações & Escola' },
+            { id: 57, kanji: '休', onyomi: 'キュウ', kunyomi: 'やす(む)　やす(める)', traducao: 'Descansar, feriado', exemplo: 'あしたは<ruby>休<rt>やす</rt></ruby>みです', categoria: 'Ações & Escola' },
+            { id: 58, kanji: '話', onyomi: 'ワ', kunyomi: 'はな(す)　はなし', traducao: 'Conversar, falar', exemplo: '<ruby>話<rt>はなし</rt></ruby>をしましょう', categoria: 'Pessoas & Comunicação' },
+            { id: 59, kanji: '書', onyomi: 'ショ', kunyomi: 'か(く)　-が(き)', traducao: 'Escrever, escrita', exemplo: 'てがみを<ruby>書<rt>か</rt></ruby>きます', categoria: 'Ações & Escola' },
+            { id: 60, kanji: '出', onyomi: 'シュツ　スイ', kunyomi: 'で(る)　-で　だ(す)', traducao: 'Sair, livrar', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>を<ruby>出<rt>で</rt></ruby>る', categoria: 'Ações & Escola' },
+            { id: 61, kanji: '入', onyomi: 'ニュウ　ジュ', kunyomi: 'い(れる)　はい(る)', traducao: 'Entrar, inserir', exemplo: '<ruby>入<rt>にゅう</rt></ruby>がくしきに<ruby>行<rt>い</rt></ruby>く', categoria: 'Ações & Escola' },
+            { id: 62, kanji: '学', onyomi: 'ガク', kunyomi: 'まな', traducao: 'Aprender, curso', exemplo: 'えい<ruby>語<rt>ご</rt></ruby>を<ruby>学<rt>まな</rt></ruby>ぶ', categoria: 'Ações & Escola' },
+            { id: 63, kanji: '校', onyomi: 'コウ　キョ', kunyomi: '—', traducao: 'Escola', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>の<ruby>校<rt>こう</rt></ruby>しゃ', categoria: 'Ações & Escola' },
+            { id: 64, kanji: '本', onyomi: 'ホン', kunyomi: 'もと', traducao: 'Livro, base, real, verdadeiro', exemplo: '<ruby>日本語<rt>にほんご</rt></ruby>の<ruby>本<rt>ほん</rt></ruby>', categoria: 'Ações & Escola' },
 
-            // Ações e Escola (55-64)
-            { id: 55, kanji: '食', onyomi: 'ショク　ジキ　ハ', kunyomi: 'く(う)　く(らう)　た(べる)', traducao: 'Comer, comestível', exemplo: 'すしを<ruby>食<rt>た</rt></ruby>べる', categoria: 'Ações e Escola' },
-            { id: 56, kanji: '読', onyomi: 'ドク　トク　トウ', kunyomi: 'よ(む)', traducao: 'Ler', exemplo: 'しん<ruby>聞<rt>ぶん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>む', categoria: 'Ações e Escola' },
-            { id: 57, kanji: '休', onyomi: 'キュウ', kunyomi: 'やす(む)　やす(める)', traducao: 'Descansar, feriado', exemplo: 'あしたは<ruby>休<rt>やす</rt></ruby>みです', categoria: 'Ações e Escola' },
-            { id: 58, kanji: '話', onyomi: 'ワ', kunyomi: 'はな(す)　はなし', traducao: 'Conversar, falar', exemplo: '<ruby>話<rt>はなし</rt></ruby>をしましょう', categoria: 'Ações e Escola' },
-            { id: 59, kanji: '書', onyomi: 'ショ', kunyomi: 'か(く)　-が(き)', traducao: 'Escrever, escrita', exemplo: 'てがみを<ruby>書<rt>か</rt></ruby>きます', categoria: 'Ações e Escola' },
-            { id: 60, kanji: '出', onyomi: 'シュツ　スイ', kunyomi: 'で(る)　-で　だ(す)', traducao: 'Sair, livrar', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>を<ruby>出<rt>で</rt></ruby>る', categoria: 'Ações e Escola' },
-            { id: 61, kanji: '入', onyomi: 'ニュウ　ジュ', kunyomi: 'い(れる)　はい(る)', traducao: 'Entrar, inserir', exemplo: '<ruby>入<rt>にゅう</rt></ruby>がくしきに<ruby>行<rt>い</rt></ruby>く', categoria: 'Ações e Escola' },
-            { id: 62, kanji: '学', onyomi: 'ガク', kunyomi: 'まな', traducao: 'Aprender, curso', exemplo: 'えい<ruby>語<rt>ご</rt></ruby>を<ruby>学<rt>まな</rt></ruby>ぶ', categoria: 'Ações e Escola' },
-            { id: 63, kanji: '校', onyomi: 'コウ　キョ', kunyomi: '—', traducao: 'Escola', exemplo: '<ruby>学校<rt>がっこう</rt></ruby>の<ruby>校<rt>こう</rt></ruby>しゃ', categoria: 'Ações e Escola' },
-            { id: 64, kanji: '本', onyomi: 'ホン', kunyomi: 'もと', traducao: 'Livro, base, real, verdadeiro', exemplo: '<ruby>日本語<rt>にほんご</rt></ruby>の<ruby>本<rt>ほん</rt></ruby>', categoria: 'Ações e Escola' },
+            // Cotidiano (65-78)
+            { id: 65, kanji: '電', onyomi: 'デン', kunyomi: 'いなずま', traducao: 'Eletricidade', exemplo: '<ruby>電<rt>でん</rt></ruby>きじどうしゃ', categoria: 'Cotidiano' },
+            { id: 66, kanji: '車', onyomi: 'シャ', kunyomi: 'くるま', traducao: 'Carro', exemplo: '<ruby>車<rt>くるま</rt></ruby>をうんてんする', categoria: 'Cotidiano' },
+            { id: 67, kanji: '名', onyomi: 'メイ　ミョウ　-', kunyomi: 'な', traducao: 'Nome, reputação', exemplo: 'きみの<ruby>名<rt>な</rt></ruby>は', categoria: 'Cotidiano' },
+            { id: 68, kanji: '人', onyomi: 'ジン　ニン　-', kunyomi: 'ひと　-り', traducao: 'Pessoa', exemplo: 'しょうぎの<ruby>名人<rt>めいじん</rt></ruby>', categoria: 'Pessoas & Comunicação' },
+            { id: 69, kanji: '何', onyomi: 'カ', kunyomi: 'なに　なに-　なん　なん-', traducao: 'O que', exemplo: 'これは<ruby>何<rt>なん</rt></ruby>ですか', categoria: 'Cotidiano' },
+            { id: 70, kanji: '国', onyomi: 'コク', kunyomi: 'くに', traducao: 'País', exemplo: '<ruby>国<rt>くに</rt></ruby>にかえります', categoria: 'Cotidiano' },
+            { id: 71, kanji: '気', onyomi: 'キ　ケ', kunyomi: 'いき', traducao: 'Espírito, mente', exemplo: '<ruby>電気<rt>でんき</rt></ruby>をつける', categoria: 'Cotidiano' },
+            { id: 72, kanji: '白', onyomi: 'ハク　ビャク', kunyomi: 'しろ(い)　しら-', traducao: 'Branco', exemplo: '<ruby>白<rt>しろ</rt></ruby>いバイク', categoria: 'Cotidiano' },
+            { id: 73, kanji: '円', onyomi: 'エン', kunyomi: 'まる(い)　まる　まど　まど(か)', traducao: 'Círculo, Moeda Yen, redor', exemplo: '<ruby>円<rt>えん</rt></ruby>やすドルだか', categoria: 'Cotidiano' },
+            { id: 74, kanji: '半', onyomi: 'ハン', kunyomi: 'なか　(ば)', traducao: 'Metade, meio', exemplo: '<ruby>半分<rt>はんぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', categoria: 'Cotidiano' },
+            { id: 75, kanji: '生', onyomi: 'セイ　ショウ　-', kunyomi: 'い(きる)　い(ける)　う(まれる)　う(まれ)　お(う)　は(える)　は(やす)　き　なま　なま-　な(る)', traducao: 'Viver, nascer, genuíno', exemplo: '<ruby>外国<rt>がいこく</rt></ruby>で<ruby>生<rt>う</rt></ruby>まれた', categoria: 'Cotidiano' },
+            { id: 76, kanji: '間', onyomi: 'カン　ケン', kunyomi: 'あいだ　ま　あい', traducao: 'Intervalo, espaço', exemplo: '<ruby>本<rt>ほん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>にお<ruby>金<rt>かね</rt></ruby>があった', categoria: 'Cotidiano' },
+            { id: 77, kanji: '高', onyomi: 'コウ', kunyomi: 'たか(い)　たか　たか(まる)　-だか', traducao: 'Alto, caro', exemplo: '<ruby>高<rt>たか</rt></ruby>いビル', categoria: 'Cotidiano' },
+            { id: 78, kanji: '長', onyomi: 'チョウ　オ', kunyomi: 'なが(い)', traducao: 'Longo, líder', exemplo: '<ruby>長<rt>なが</rt></ruby>いのぼりざか', categoria: 'Cotidiano' }
+        ];
 
-            // Transporte e Cotidiano (65-78)
-            { id: 65, kanji: '電', onyomi: 'デン', kunyomi: 'いなずま', traducao: 'Eletricidade', exemplo: '<ruby>電<rt>でん</rt></ruby>きじどうしゃ', categoria: 'Transporte e Cotidiano' },
-            { id: 66, kanji: '車', onyomi: 'シャ', kunyomi: 'くるま', traducao: 'Carro', exemplo: '<ruby>車<rt>くるま</rt></ruby>をうんてんする', categoria: 'Transporte e Cotidiano' },
-            { id: 67, kanji: '名', onyomi: 'メイ　ミョウ　-', kunyomi: 'な', traducao: 'Nome, reputação', exemplo: 'きみの<ruby>名<rt>な</rt></ruby>は', categoria: 'Transporte e Cotidiano' },
-            { id: 68, kanji: '人', onyomi: 'ジン　ニン　-', kunyomi: 'ひと　-り', traducao: 'Pessoa', exemplo: 'しょうぎの<ruby>名人<rt>めいじん</rt></ruby>', categoria: 'Transporte e Cotidiano' },
-            { id: 69, kanji: '何', onyomi: 'カ', kunyomi: 'なに　なに-　なん　なん-', traducao: 'O que', exemplo: 'これは<ruby>何<rt>なん</rt></ruby>ですか', categoria: 'Transporte e Cotidiano' },
-            { id: 70, kanji: '国', onyomi: 'コク', kunyomi: 'くに', traducao: 'País', exemplo: '<ruby>国<rt>くに</rt></ruby>にかえります', categoria: 'Transporte e Cotidiano' },
-            { id: 71, kanji: '気', onyomi: 'キ　ケ', kunyomi: 'いき', traducao: 'Espírito, mente', exemplo: '<ruby>電気<rt>でんき</rt></ruby>をつける', categoria: 'Transporte e Cotidiano' },
-            { id: 72, kanji: '白', onyomi: 'ハク　ビャク', kunyomi: 'しろ(い)　しら-', traducao: 'Branco', exemplo: '<ruby>白<rt>しろ</rt></ruby>いバイク', categoria: 'Transporte e Cotidiano' },
-            { id: 73, kanji: '円', onyomi: 'エン', kunyomi: 'まる(い)　まる　まど　まど(か)', traducao: 'Círculo, Moeda Yen, redor', exemplo: '<ruby>円<rt>えん</rt></ruby>やすドルだか', categoria: 'Transporte e Cotidiano' },
-            { id: 74, kanji: '半', onyomi: 'ハン', kunyomi: 'なか　(ば)', traducao: 'Metade, meio', exemplo: '<ruby>半分<rt>はんぶん</rt></ruby>に<ruby>分<rt>わ</rt></ruby>ける', categoria: 'Transporte e Cotidiano' },
-            { id: 75, kanji: '生', onyomi: 'セイ　ショウ　-', kunyomi: 'い(きる)　い(ける)　う(まれる)　う(まれ)　お(う)　は(える)　は(やす)　き　なま　なま-　な(る)', traducao: 'Viver, nascer, genuíno', exemplo: '<ruby>外国<rt>がいこく</rt></ruby>で<ruby>生<rt>う</rt></ruby>まれた', categoria: 'Transporte e Cotidiano' },
-            { id: 76, kanji: '間', onyomi: 'カン　ケン', kunyomi: 'あいだ　ま　あい', traducao: 'Intervalo, espaço', exemplo: '<ruby>本<rt>ほん</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>にお<ruby>金<rt>かね</rt></ruby>があった', categoria: 'Transporte e Cotidiano' },
-            { id: 77, kanji: '高', onyomi: 'コウ', kunyomi: 'たか(い)　たか　たか(まる)　-だか', traducao: 'Alto, caro', exemplo: '<ruby>高<rt>たか</rt></ruby>いビル', categoria: 'Transporte e Cotidiano' },
-            { id: 78, kanji: '長', onyomi: 'チョウ　オ', kunyomi: 'なが(い)', traducao: 'Longo, líder', exemplo: '<ruby>長<rt>なが</rt></ruby>いのぼりざか', categoria: 'Transporte e Cotidiano' }
+        /* -------------------------------------------------------------------
+           3B. PRÉVIA KANJIS JLPT N4 (EXPANSÍVEL NO FUTURO)
+           Para adicionar mais Kanjis N4, basta copiar uma linha { ... } e
+           colar antes do colchete de fechamento ]; separando por vírgula.
+           ------------------------------------------------------------------- */
+        const KANJI_N4_DATA = [
+            { kanji: '会', onyomi: 'カイ　エ', kunyomi: 'あ(う)', traducao: 'Encontrar, reunião, associação', exemplo: '<ruby>会社<rt>かいしゃ</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます' },
+            { kanji: '同', onyomi: 'ドウ', kunyomi: 'おな(じ)', traducao: 'Mesmo, igual', exemplo: '<ruby>同<rt>おな</rt></ruby>じ<ruby>学校<rt>がっこう</rt></ruby>です' },
+            { kanji: '事', onyomi: 'ジ　ズ', kunyomi: 'こと', traducao: 'Coisa, assunto, fato', exemplo: '<ruby>仕事<rt>しごと</rt></ruby>が<ruby>忙<rt>いそが</rt></ruby>しい' },
+            { kanji: '自', onyomi: 'ジ　シ', kunyomi: 'みずか(ら)', traducao: 'Próprio, si mesmo', exemplo: '<ruby>自分<rt>じぶん</rt></ruby>でやります' },
+            { kanji: '社', onyomi: 'シャ', kunyomi: 'やしろ', traducao: 'Empresa, sociedade, santuário', exemplo: '<ruby>神社<rt>じんじゃ</rt></ruby>に<ruby>行<rt>い</rt></ruby>く' }
         ];
 
         /* -------------------------------------------------------------------
@@ -1103,26 +1290,6 @@
             document.getElementById('kanjiTableCounter').textContent = `${countKanji} / ${totalKanji}`;
             document.getElementById('progressKanjiText').textContent = `${countKanji}/${totalKanji} (${pctKanji}%)`;
             document.getElementById('progressKanjiFill').style.width = `${pctKanji}%`;
-        }
-
-        /* -------------------------------------------------------------------
-           NAVEGAÇÃO ENTRE ABAS
-           ------------------------------------------------------------------- */
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-            const activePanel = document.getElementById(`panel-${tabName}`);
-            if (activePanel) activePanel.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-                btn.className = 'nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi';
-            });
-            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
-            if (activeBtn) {
-                activeBtn.className = 'nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]';
-            }
-
-            document.getElementById('globalSearchResults').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /* -------------------------------------------------------------------
@@ -1446,45 +1613,152 @@
         }
 
         /* -------------------------------------------------------------------
-           RENDERIZAÇÃO DO VOCABULÁRIO
+           NAVEGAÇÃO ENTRE ABAS E MENU SUSPENSO (DROPDOWN DE KANJIS)
+           ------------------------------------------------------------------- */
+        function closeKanjiDropdown() {
+            const menu = document.getElementById('kanjiDropdownMenu');
+            const btn = document.getElementById('tab-btn-kanjis-group');
+            const chevron = document.getElementById('kanjiDropdownChevron');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (chevron) chevron.classList.remove('rotate-180');
+        }
+
+        function toggleKanjiDropdown(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('kanjiDropdownMenu');
+            const btn = document.getElementById('tab-btn-kanjis-group');
+            const chevron = document.getElementById('kanjiDropdownChevron');
+            const isHidden = menu.classList.contains('hidden');
+
+            if (isHidden) {
+                menu.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                chevron.classList.add('rotate-180');
+            } else {
+                closeKanjiDropdown();
+            }
+        }
+
+        function selectKanjiSubpage(subpageId) {
+            closeKanjiDropdown();
+            switchTab(subpageId);
+
+            // Atualiza etiqueta e destaque no submenu
+            const badgeMap = {
+                'como-estudar': 'Guia',
+                'kanjis-n5': 'N5',
+                'kanjis-n4': 'N4',
+                'kanjis-n3': 'N3'
+            };
+            const badgeEl = document.getElementById('kanjiActiveSubLabel');
+            if (badgeEl && badgeMap[subpageId]) {
+                badgeEl.textContent = badgeMap[subpageId];
+            }
+
+            document.querySelectorAll('.kanji-sub-btn').forEach(btn => {
+                btn.classList.remove('bg-aka-light/70');
+            });
+            const activeSubBtn = document.getElementById(`sub-btn-${subpageId}`);
+            if (activeSubBtn) {
+                activeSubBtn.classList.add('bg-aka-light/70');
+            }
+        }
+
+        function switchTab(tabName) {
+            closeKanjiDropdown();
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const activePanel = document.getElementById(`panel-${tabName}`);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                btn.className = 'nav-tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-sumi border-2 border-transparent hover:border-sumi';
+            });
+
+            // Se for qualquer subpágina de Kanjis, destaca o botão principal '漢 Kanjis ▾'
+            const isKanjiSection = ['como-estudar', 'kanjis-n5', 'kanjis-n4', 'kanjis-n3'].includes(tabName);
+            const activeBtn = isKanjiSection
+                ? document.getElementById('tab-btn-kanjis-group')
+                : document.getElementById(`tab-btn-${tabName}`);
+
+            if (activeBtn) {
+                activeBtn.className = 'nav-tab-btn active whitespace-nowrap px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-sumi text-white border-2 border-sumi shadow-[2px_2px_0px_#BC002D]';
+            }
+
+            document.getElementById('globalSearchResults').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Fecha o menu suspenso de Kanjis ao clicar fora dele ou pressionar ESC
+        document.addEventListener('click', function(event) {
+            const wrapper = document.getElementById('kanjiDropdownWrapper');
+            if (wrapper && !wrapper.contains(event.target)) {
+                closeKanjiDropdown();
+            }
+        });
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') closeKanjiDropdown();
+        });
+
+        function renderKanjiN4Preview() {
+            const tbody = document.getElementById('kanjiN4TableBody');
+            if (!tbody) return;
+            tbody.innerHTML = KANJI_N4_DATA.map((item, idx) => `
+                <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-sumi-paper'} hover:bg-sumi-washi/80 transition-colors">
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="jp-serif text-2xl sm:text-3xl font-black text-sumi">${item.kanji}</span>
+                    </td>
+                    <td class="py-3.5 px-4 jp-font text-xs sm:text-sm font-semibold text-sumi-muted">${item.onyomi}</td>
+                    <td class="py-3.5 px-4 jp-font text-xs sm:text-sm font-semibold text-sumi">${item.kunyomi}</td>
+                    <td class="py-3.5 px-4 text-xs sm:text-sm font-bold text-sumi">${item.traducao}</td>
+                    <td class="py-3.5 px-4 text-right jp-font text-sm sm:text-base font-bold text-sumi whitespace-nowrap">${item.exemplo}</td>
+                </tr>
+            `).join('');
+        }
+
+        /* -------------------------------------------------------------------
+           SEÇÃO 5: VOCABULÁRIO INTERATIVO (FILTRO E CARTÕES REVELÁVEIS)
            ------------------------------------------------------------------- */
         function filterVocab(category) {
             document.querySelectorAll('.vocab-filter-btn').forEach(btn => {
                 btn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-white text-sumi hover:bg-sumi-washi';
             });
-            const active = document.getElementById(`vocab-cat-${category}`);
-            if (active) {
-                active.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-sumi text-white';
+            const activeBtn = document.getElementById(`vocab-cat-${category}`);
+            if (activeBtn) {
+                activeBtn.className = 'vocab-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-sumi bg-sumi text-white';
             }
 
-            const list = category === 'todos' ? VOCAB_DATA : VOCAB_DATA.filter(v => v.cat === category);
             const grid = document.getElementById('vocabGrid');
-            grid.innerHTML = list.map(item => `
-                <div onclick="this.querySelector('.vocab-answer').classList.toggle('hidden')" class="cursor-pointer bg-white border-2 border-sumi rounded-2xl p-5 hover:shadow-[4px_4px_0px_#BC002D] transition flex flex-col justify-between space-y-4">
-                    <div class="flex items-start justify-between gap-2">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-sumi-washi border border-sumi-line text-sumi-muted">
-                            ${item.cat}
-                        </span>
-                        <span class="text-[11px] font-bold text-aka">Clique para ver/ocultar</span>
+            if (!grid) return;
+
+            const filtered = category === 'todos'
+                ? VOCAB_DATA
+                : VOCAB_DATA.filter(item => item.cat === category);
+
+            grid.innerHTML = filtered.map(item => `
+                <div onclick="this.querySelector('.vocab-meaning').classList.toggle('hidden'); this.querySelector('.vocab-hint').classList.toggle('hidden');" class="cursor-pointer p-5 rounded-2xl border-2 border-sumi bg-sumi-paper hover:bg-aka-light/40 hover:border-aka transition space-y-2 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-aka">${item.cat === 'saudacoes' ? 'Saudação' : 'Cotidiano'}</span>
+                        <div class="jp-serif text-2xl font-black text-sumi mt-1">${item.jp}</div>
+                        <div class="text-xs font-bold text-sumi-muted mt-0.5">${item.romaji}</div>
                     </div>
-                    <div class="py-2">
-                        <div class="jp-serif text-2xl sm:text-3xl font-black text-sumi">${item.jp}</div>
-                        <div class="text-xs font-bold text-sumi-muted mt-1">${item.romaji}</div>
-                    </div>
-                    <div class="vocab-answer pt-3 border-t border-sumi-line space-y-1">
-                        <div class="text-sm font-extrabold text-aka">${item.pt}</div>
-                        <div class="text-xs text-sumi-muted">${item.ex}</div>
+                    <div class="pt-3 border-t border-sumi-line">
+                        <div class="vocab-hint text-xs font-bold text-aka">Clique para ver a tradução ▾</div>
+                        <div class="vocab-meaning hidden space-y-1">
+                            <div class="text-sm font-extrabold text-sumi">${item.pt}</div>
+                            <div class="text-xs text-sumi-muted">${item.ex}</div>
+                        </div>
                     </div>
                 </div>
             `).join('');
         }
 
         /* -------------------------------------------------------------------
-           BUSCA GLOBAL INSTANTÂNEA (KANJIS N5, KANAS E LIÇÕES)
+           BUSCA GLOBAL INSTANTÂNEA NO CABEÇALHO
            ------------------------------------------------------------------- */
-        function handleGlobalSearch(query) {
+        function handleGlobalSearch(rawQuery) {
             const box = document.getElementById('globalSearchResults');
-            const raw = query.trim();
+            const raw = rawQuery.trim();
             const q = raw.toLowerCase();
 
             if (!q) {
@@ -1507,7 +1781,7 @@
                         title: `${item.kanji} — ${item.traducao}`,
                         sub: `On: ${item.onyomi} | Kun: ${item.kunyomi}`,
                         action: () => {
-                            switchTab('kanjis');
+                            selectKanjiSubpage('kanjis-n5');
                             setKanjiCategory('Todos');
                             document.getElementById('kanjiSearchInput').value = item.kanji;
                             renderKanjiTable();
@@ -1605,6 +1879,7 @@
             selectLesson(0);
             filterVocab('todos');
             renderKanjiTable();
+            renderKanjiN4Preview();
         };
     </script>
 </body>
