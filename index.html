@@ -4042,9 +4042,9 @@
                             ${dkNumbers()}
                             <!-- 2) Horas (～じ) com Exceções Destacadas -->
                             <div class="space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-sumi">Horas com 「～じ」 (1h a 12h)</h4>
-                                    <span class="text-[11px] font-bold text-aka">Exceções: よじ (4h), しちじ (7h), くじ (9h)</span>
+                                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-sumi text-white px-4 py-3 rounded-xl shadow-[0_3px_0_#BC002D]">
+                                    <h4 class="text-base font-black">Horas com 「～じ」 <span class="text-xs text-neutral-300">1h a 12h</span></h4>
+                                    <span class="text-xs font-semibold text-rose-200">Exceções • よじ (4h), しちじ (7h), くじ (9h)</span>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                                     ${DAI01_HOURS_TABLE.map(h => `
@@ -4094,9 +4094,9 @@
 
                             <!-- 4) Idade com 「～さい」 (1 a 20 anos) -->
                             <div class="space-y-2.5">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-sumi">Idade com 「～さい」 (1 a 20 anos)</h4>
-                                    <span class="text-[11px] font-bold text-aka">Atenção: 1, 8, 10 contraem; 20 anos é はたち</span>
+                                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-sumi text-white px-4 py-3 rounded-xl shadow-[0_3px_0_#BC002D]">
+                                    <h4 class="text-base font-black">Idade com 「～さい」 <span class="text-xs text-neutral-300">1 a 20 anos</span></h4>
+                                    <span class="text-xs font-semibold text-rose-200">Atenção às contrações em 1, 8 e 10 anos. Aos 20, use はたち.</span>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                                     ${DAI01_AGE_TABLE.map(a => `
@@ -4118,16 +4118,20 @@
                             </div>
 
                             <!-- Telefones + Gaveta Opcional -->
+                            <div class="space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 bg-sumi text-white px-4 py-3 rounded-xl shadow-[0_3px_0_#BC002D]">
+                                    <h4 class="text-base font-black">Telefones 「電話番号」 <span class="text-xs text-neutral-300"></span></h4>
+                                    <span class="text-xs font-semibold text-rose-200">Leia cada dígito e use の entre os grupos.</span>
+</div>
                             <div class="p-4 rounded-2xl bg-neutral-50 border border-sumi-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div class="space-y-1">
-                                    <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka text-white px-2.5 py-0.5 rounded-full">Telefones (電話番号)</span>
                                     <div class="font-jp text-base sm:text-lg font-black text-sumi pt-1">
                                         984-2105 → きゅう・はち・よん <span class="text-aka">の</span> に・いち・ぜろ・ご
                                     </div>
                                     <p class="text-xs text-sumi-muted">O traço ("-") em números de telefone é lido como <strong>の (no)</strong>, e os dígitos são pronunciados um a um.</p>
                                 </div>
                                 ${audioBtn('きゅうはちよんの にいちぜろご', 'Kyuu-hachi-yon no ni-ichi-zero-go')}
-                            </div>
+                            </div></div>
 
                             <div>
                                 <button
