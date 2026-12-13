@@ -238,7 +238,43 @@
 #panel-gramatica .trackIntro .grid>div{border-left:4px solid var(--primary)}
 #panel-gramatica [data-track] .bg-sumi.text-rose-300{color:white}
 </style>
-</head>
+<style>
+.parts{background:white;border:2px solid #111;border-radius:22px;box-shadow:4px 4px #111;padding:clamp(14px,2vw,26px);font-size:14px;color:#111}
+.parts h2{font-weight:900;font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}
+.parts h3{font-weight:900;font-size:22px;letter-spacing:-.025em}
+.parts small{font-weight:800;letter-spacing:.04em;font-size:11px}
+.parts [lang=ja]{font-family:"Noto Sans JP",sans-serif}
+.pFlex,.pRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pRow{justify-content:flex-start;margin:16px 0;gap:7px}
+.pTop,.pExample{padding:18px 22px;background:#111;color:white;border-radius:16px;box-shadow:0 3px #bc002d}
+.pTop small,.pExample small{color:#fda4af}
+.pTop progress{width:100%;height:7px;display:block;accent-color:#ffcb05;margin-top:6px}
+.pRow button,.pLab button,.pMark,.parts select,#pDialog form button{background:white;padding:8px 13px;border:1px solid #ddd;border-radius:10px;font-weight:800;font-size:13px}
+.pRow button[aria-pressed=true],.pMark[aria-pressed=true],.pLab button[aria-pressed=true]{background:#111;color:white;box-shadow:2px 2px #bc002d;border-color:#111}
+.pTabs{padding:7px;border-radius:14px;margin:22px 0;background:#f5f5f5}
+.pCards,.pGrid,.pLab{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.pCards button{padding:10px 14px;border-radius:14px;border:2px solid #ddd;text-align:left;position:relative;font-weight:700;font-size:13px}
+.pCards b{font-size:26px;margin-right:9px}.pCards small{position:absolute;right:10px;top:10px}
+.pCards button[aria-pressed=true]{background:#ffcb05;border-color:#111;box-shadow:3px 3px #111}
+.parts button:hover{border-color:#bc002d}
+.pDetail{border-top:2px solid #ddd;padding-top:18px;margin-top:22px}
+.pGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.pFormula{padding:12px 15px;background:#fff8dd;border-left:4px solid #ffcb05;border-radius:9px;font-weight:800;margin:10px 0}
+.pMark{margin-top:14px}.pExample{margin-top:8px}.pExample [lang=ja]{font-size:23px;font-weight:900;margin:10px 0 4px}
+.pExample em{font-style:normal;background:#ffcb05;color:#111;border-radius:7px;padding:0 5px;margin:0 4px}
+.pExample strong{color:#fda4af;font-size:13px}.pExample p{margin-top:8px}
+.pLab{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.pLab>div{background:#f5f5f5;border-radius:14px;padding:13px}
+.pLab button{display:block;width:100%;margin-top:8px;text-align:left}
+#pDialog{width:min(760px,93vw);max-height:85dvh;margin:auto}
+#pDialog::backdrop{background:#0009}
+#alphaMenu button{display:flex;gap:12px;align-items:center;width:100%;padding:10px 16px;text-align:left;font-size:13px;font-weight:800}
+#alphaMenu button:hover{background:#fff1f3}
+#alphaMenu b{background:#111;color:#fff;border-radius:8px;padding:5px 8px}
+#alphaMenu button:last-child b{background:#ffcb05;color:#111}
+#alphaMenu small{color:#555;display:block;font-size:11px;font-weight:500}
+@media(max-width:740px){.pCards{grid-template-columns:repeat(2,minmax(0,1fr))}.pGrid,.pLab{grid-template-columns:100%}.pTop,.pExample{padding:14px}.pCards button{padding:8px}.pCards b{font-size:21px}.pTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pTabs button{padding:10px 2px;font-size:12px}.pCards small{right:6px;font-size:10px}}
+</style></head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-aka selection:text-white">
 
     <!-- ===================================================================
@@ -304,10 +340,10 @@
                 <button
                     type="button"
                     id="nav-alfabeto"
-                    onclick="switchTab('alfabeto')"
+                    aria-controls="alphaMenu" aria-expanded="false" onclick="alphaMenu(event)"
                     class="nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition bg-white text-sumi border-transparent hover:border-sumi-line"
                 >
-                    <span class="text-aka font-jp mr-1">あ</span> Alfabeto
+                    <span class="text-aka font-jp mr-1">あ</span> Alfabeto ⌄
                 </button>
 
                 <!-- Botão do Menu Suspenso (Dropdown) GRAMÁTICA -->
@@ -354,6 +390,11 @@
                 </button>
             </nav>
 
+            <div id="alphaMenu" class="hidden absolute left-4 right-4 sm:right-auto mt-1.5 sm:w-80 bg-white border-2 border-sumi rounded-2xl shadow-[5px_5px_0px_#111111] py-2 z-50">
+                <button onclick="openAlpha('hiragana')"><b>あ</b><span>Hiragana<small>Escrita e pronúncia</small></span></button>
+                <button onclick="openAlpha('katakana')"><b>ア</b><span>Katakana<small>Escrita e pronúncia</small></span></button>
+                <button onclick="openAlpha('parts')"><b>は</b><span>Partículas<small>Funções, frases e comparações</small></span></button>
+            </div>
             <!-- Submenu Suspenso GRAMÁTICA (Iniciante, Intermediário, Avançado) -->
             <div
                 id="grammarDropdownMenu"
@@ -696,6 +737,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
+                    <button class="bg-sumi text-white rounded-xl text-xs font-bold px-3 py-2" onclick="openAlpha('parts')">は Partículas</button>
                     <!-- Alternador Hiragana / Katakana -->
                     <div class="inline-flex rounded-xl border-2 border-sumi p-1 bg-neutral-100">
                         <button type="button" id="btnScriptHiragana" onclick="setKanaScript('hiragana')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-sumi text-white">
@@ -792,6 +834,7 @@
         <!-- ===============================================================
              ABA 3: GRAMÁTICA (CONTROLADA PELO MENU SUPERIOR 文 GRAMÁTICA ▾)
              =============================================================== -->
+        <section id="panel-particulas" class="tab-panel parts hidden"></section>
         <section id="panel-gramatica" class="tab-panel hidden space-y-5">
 
             <!-- ===========================================================
@@ -1755,36 +1798,6 @@
                     { jp: 'いま 九じ はん です。', romaji: 'Ima ku-ji han desu.', pt: 'Agora são nove e meia.' }
                 ],
                 tip: 'Em japonês não existem artigos ("um/uma/o/a") nem "-s" de plural: 「がくせい です」 pode significar "Sou estudante" ou "Somos estudantes", dependendo da situação.',
-                quizzes: [
-                    {
-                        question: '1. Como se pronuncia a partícula 「は」 na frase 「わたし は がくせい です」?',
-                        options: ['ha (como em "rato")', 'wa (como em "quase")', 'ka (como em "casa")'],
-                        correctIndex: 1,
-                        feedbackOk: 'Isso aí! Como partícula de tópico (e em こんにちは / こんばんは), は é sempre pronunciada "wa".',
-                        feedbackErr: 'Atenção: embora seja escrita com o hiragana は (ha), na função de partícula ela sempre soa como "wa".'
-                    },
-                    {
-                        question: '2. Qual frase transforma 「りゅうがくせい です」 ("É intercambista") em pergunta com か?',
-                        options: ['りゅうがくせい です か。', 'りゅうがくせい です？', 'か りゅうがくせい です。'],
-                        correctIndex: 0,
-                        feedbackOk: 'Perfeito! Basta colocar か no final da frase e encerrar com o ponto final japonês (。), sem usar "?".',
-                        feedbackErr: 'Para praticar a forma polida desta lição, coloque か depois de です e finalize com 。'
-                    },
-                    {
-                        question: '3. Como dizemos "estudante de japonês" usando Substantivo₁ の Substantivo₂?',
-                        options: ['がくせい の にほんご', 'にほんご の がくせい', 'にほんご は がくせい'],
-                        correctIndex: 1,
-                        feedbackOk: 'Correto! A ideia principal (がくせい = estudante) vem por último, especificada por にほんご の.',
-                        feedbackErr: 'Lembre-se da ponte do の: [Especificação (にほんご)] + の + [Ideia Principal (がくせい)].'
-                    },
-                    {
-                        question: '4. Para perguntar "Que horas são?" (antes do contador じ), qual forma usamos?',
-                        options: ['なに じ です か。', 'なん じ です か。', 'だれ じ です か。'],
-                        correctIndex: 1,
-                        feedbackOk: 'Exato! Nos exemplos com です, じ, さい, ばん e ねんせい desta lição, usamos なん (nan).',
-                        feedbackErr: 'Lembre-se da regra visual: antes de contadores como じ (horas) ou さい (idade), "o quê/qual" vira なん.'
-                    }
-                ]
             },
             {
                 id: 'dai-02',
@@ -1809,13 +1822,6 @@
                     { jp: 'わたし は にほんじん じゃない です。', romaji: 'Watashi wa nihonjin janai desu.', pt: 'Eu não sou japonês.' }
                 ],
                 tip: 'Regra de ouro: これ/それ/あれ ficam SOZINHOS antes de は; この/その/あの precisam SEMPRE de um substantivo logo depois!',
-                quiz: {
-                    question: 'Qual opção completa corretamente: 「___ ほん は いくら です か」 ("Quanto custa este livro?")?',
-                    options: ['これ', 'この', 'ここ'],
-                    correctIndex: 1,
-                    feedbackOk: 'Correto! Como vem seguido imediatamente do substantivo ほん (livro), usamos この.',
-                    feedbackErr: 'Antes de um substantivo (ほん), usamos この (e não これ, que funciona sozinho).'
-                }
             },
             {
                 id: 'dai-03',
@@ -1840,13 +1846,6 @@
                     { jp: 'いっしょ に コーヒー を のみませんか。', romaji: 'Issho ni koohii wo nomimasen ka.', pt: 'Vamos tomar um café juntos?' }
                 ],
                 tip: 'Advérbios como ときどき (às vezes) e よく (frequentemente) vêm antes do verbo; ぜんぜん exige o verbo na negativa (～ません).',
-                quiz: {
-                    question: 'Qual partícula marca o local onde uma ação acontece: 「レストラン ___ ひるごはん を たべます」?',
-                    options: ['を', 'で', 'へ'],
-                    correctIndex: 1,
-                    feedbackOk: 'Exato! A partícula で indica o local onde a ação de comer ocorre.',
-                    feedbackErr: 'Para indicar o local onde uma ação é realizada (comer no restaurante), usamos で.'
-                }
             },
             {
                 id: 'dai-04',
@@ -1872,13 +1871,6 @@
                     { jp: 'きのう にほんご を べんきょうしました。', romaji: 'Kinou nihongo wo benkyoushimashita.', pt: 'Ontem eu estudei japonês.' }
                 ],
                 tip: 'Seres vivos (pessoas e animais) usam います; objetos, plantas e compromissos usam あります.',
-                quiz: {
-                    question: 'Qual verbo usamos para dizer "Há um gato no jardim" (「にわ に ねこ が ___」)?',
-                    options: ['あります', 'います', 'です'],
-                    correctIndex: 1,
-                    feedbackOk: 'Perfeito! Como gato (ねこ) é um ser animado, usamos います.',
-                    feedbackErr: 'Para pessoas e animais (seres vivos), o verbo de existência correto é います.'
-                }
             },
             {
                 id: 'dai-05',
@@ -1904,13 +1896,6 @@
                     { jp: 'わたし は にほん の おんがく が すき です。', romaji: 'Watashi wa nihon no ongaku ga suki desu.', pt: 'Eu gosto de música japonesa.' }
                 ],
                 tip: 'Cuidado com いい (bom): no passado vira よかったです e na negativa vira よくないです!',
-                quiz: {
-                    question: 'Como dizer "Não estava frio" (passado negativo de さむい)?',
-                    options: ['さむくないです', 'さむくなかったです', 'さむいじゃなかったです'],
-                    correctIndex: 1,
-                    feedbackOk: 'Excelente! Troca-se o い final por くなかったです.',
-                    feedbackErr: 'Nos adjetivos-い, o passado negativo é formado trocando い por くなかったです.'
-                }
             },
             {
                 id: 'dai-06',
@@ -1936,13 +1921,6 @@
                     { jp: 'きょうしつ で たべて は いけません。', romaji: 'Kyoushitsu de tabete wa ikemasen.', pt: 'Não é permitido comer na sala de aula.' }
                 ],
                 tip: 'A exceção mais famosa da Forma-Te é 行く (iku = ir), que vira いって (itte) e não いいて.',
-                quiz: {
-                    question: 'Qual estrutura significa "Posso sentar aqui?" (すわる → すわって)?',
-                    options: ['すわって ください', 'すわっても いい です か', 'すわって は いけません'],
-                    correctIndex: 1,
-                    feedbackOk: 'Isso mesmo! ～てもいいですか é usado para pedir permissão.',
-                    feedbackErr: 'Para pedir permissão ("Posso...?"), usamos Forma-Te + もいいですか.'
-                }
             },
             {
                 id: 'dai-07',
@@ -1968,13 +1946,6 @@
                     { jp: 'デパート へ くつ を かいに いきます。', romaji: 'Depaato e kutsu wo kai ni ikimasu.', pt: 'Vou à loja de departamento para comprar sapatos.' }
                 ],
                 tip: 'Para "não sei / não conheço", usa-se しりません (e não しっていません).',
-                quiz: {
-                    question: 'Como dizer "Vou ao Japão para estudar"?',
-                    options: ['にほん へ べんきょうしに いきます', 'にほん へ べんきょうして いきます', 'にほん へ べんきょうする いきます'],
-                    correctIndex: 0,
-                    feedbackOk: 'Correto! Usamos a raiz do verbo (べんきょうし) + に + いきます.',
-                    feedbackErr: 'Para expressar propósito de deslocamento, juntamos a raiz antes do ます + に + 行く/来る.'
-                }
             },
             {
                 id: 'dai-08',
@@ -2000,13 +1971,6 @@
                     { jp: 'わたし は りょうり を つくる のが すき です。', romaji: 'Watashi wa ryouri wo tsukuru no ga suki desu.', pt: 'Eu gosto de cozinhar.' }
                 ],
                 tip: 'Antes de と おもいます ("acho que"), adjetivos-な e substantivos ganham だ (ex.: げんき だと おもいます).',
-                quiz: {
-                    question: 'Qual estrutura significa "Por favor, não coma isso"?',
-                    options: ['たべて ください', 'たべないで ください', 'たべても いい です'],
-                    correctIndex: 1,
-                    feedbackOk: 'Perfeito! Forma-ない + でください expressa um pedido negativo educado.',
-                    feedbackErr: 'Para pedir para alguém NÃO fazer algo, usamos a Forma-ない + でください.'
-                }
             },
             {
                 id: 'dai-09',
@@ -2032,13 +1996,6 @@
                     { jp: 'じかん が ありません から、タクシー で いきます。', romaji: 'Jikan ga arimasen kara, takushii de ikimasu.', pt: 'Como não tenho tempo, vou de táxi.' }
                 ],
                 tip: 'Em japonês, quem qualifica vem sempre ANTES do substantivo qualificado — nunca depois como em português.',
-                quiz: {
-                    question: 'Como responder "Ainda não li" à pergunta 「もう その ほん を よみました か」?',
-                    options: ['まだ よみました', 'まだ よんでいません', 'もう よみません'],
-                    correctIndex: 1,
-                    feedbackOk: 'Exato! "Ainda não" exige まだ acompanhado do verbo em ～ていません.',
-                    feedbackErr: 'Atenção: まだ ("ainda") pede o verbo na forma ～ていません para indicar que a ação ainda não ocorreu.'
-                }
             },
             {
                 id: 'dai-10',
@@ -2063,13 +2020,6 @@
                     { jp: 'らいねん にほん へ いく つもり です。', romaji: 'Rainen nihon e iku tsumori desu.', pt: 'Pretendo ir ao Japão no ano que vem.' }
                 ],
                 tip: 'Lembre-se: より vem depois do item comparado ("do que X"), enquanto のほうが vem depois do item vencedor.',
-                quiz: {
-                    question: 'Qual frase significa "Ficou frio" (passado de さむい + なる)?',
-                    options: ['さむい なりました', 'さむく なりました', 'さむに なりました'],
-                    correctIndex: 1,
-                    feedbackOk: 'Correto! Adjetivos-い trocam い por く antes de なる (さむくなりました).',
-                    feedbackErr: 'Nos adjetivos-い, usamos a forma ～く antes de なる (さむくなりました).'
-                }
             },
             {
                 id: 'dai-11',
@@ -2092,13 +2042,6 @@
                     { jp: 'すし を たべた こと が あります。', romaji: 'Sushi wo tabeta koto ga arimasu.', pt: 'Eu já comi sushi (tenho essa experiência).' }
                 ],
                 tip: 'Cuidado para não confundir: Verbo Dicionário + ことがある significa "às vezes faço"; Verbo Passado (～た) + ことがある significa "já fiz alguma vez".',
-                quiz: {
-                    question: 'Qual frase expressa "Já fui ao Japão" (experiência de vida)?',
-                    options: ['にほん に いく こと が あります', 'にほん に いった こと が あります', 'にほん に いきたい です'],
-                    correctIndex: 1,
-                    feedbackOk: 'Perfeito! A Forma-た (いった) + ことがあります indica experiência passada.',
-                    feedbackErr: 'Para dizer que já viveu uma experiência, usamos o verbo no passado curto (いった) + ことがあります.'
-                }
             },
             {
                 id: 'dai-12',
@@ -2123,13 +2066,6 @@
                     { jp: 'まいにち かんじ を れんしゅう しなければ いけません。', romaji: 'Mainichi kanji wo renshuu shinakereba ikemasen.', pt: 'Preciso praticar kanji todos os dias.' }
                 ],
                 tip: 'Na conversa informal entre amigos, ～なければいけません costuma ser encurtado para ～なきゃ!',
-                quiz: {
-                    question: 'Qual expressão significa "É melhor descansar" (やすむ → やすんだ)?',
-                    options: ['やすんだ ほう が いい です', 'やすみ すぎます', 'やすまなければ いけません'],
-                    correctIndex: 0,
-                    feedbackOk: 'Parabéns! Você concluiu o teste da 第12課 e toda a trilha Iniciante!',
-                    feedbackErr: 'Para dar conselho ("É melhor fazer..."), usamos a Forma-た + ほうがいいです.'
-                }
             }
         ];
 
@@ -3519,29 +3455,6 @@
           {label:'Quem',qWord:'だれ',reading:'dare',rule:'Pergunte pela identidade de alguém',questionJp:'あの ひと は だれ です か。',questionRomaji:'Ano hito wa dare desu ka.',questionPt:'Quem é aquela pessoa?',answerJp:'たなかさん です。',answerRomaji:'Tanaka-san desu.',answerPt:'É o Sr. Tanaka.'},
           {label:'Quem • polido',qWord:'どなた',reading:'donata',rule:'Forma mais respeitosa de perguntar quem é',questionJp:'あの かた は どなた です か。',questionRomaji:'Ano kata wa donata desu ka.',questionPt:'Quem é aquele senhor?',answerJp:'やまだせんせい です。',answerRomaji:'Yamada-sensei desu.',answerPt:'É o professor Yamada.'},
           {label:'Onde',qWord:'どこ',reading:'doko',rule:'Pergunte pelo lugar',questionJp:'がっこう は どこ です か。',questionRomaji:'Gakkou wa doko desu ka.',questionPt:'Onde fica a escola?',answerJp:'ここ です。',answerRomaji:'Koko desu.',answerPt:'Fica aqui.'});
-        const dkQuiz=[
-          ['Tanaka também é estudante. Complete たなかさん ___ がくせいです。',['の','か','も'],2,'も inclui Tanaka na mesma situação.'],
-          ['Confirme que você é estudante ao ouvir がくせいですか。',['はい、そうです。','いいえ、ちがいます。','なんさいですか。'],0,'はい confirma. そうです significa “é isso mesmo”.'],
-          ['Qual é a forma mais respeitosa de perguntar “quem”?',['どこ','どなた','なんじ'],1,'どなた é mais polido que だれ.'],
-          ['Como se diz 20 anos?',['にじゅうじ','にじゅう','はたち'],2,'A idade de 20 anos tem uma leitura especial.'],
-          ['Qual opção representa 21h?',['ごご くじ','ごぜん くじ','ごご しちじ'],0,'ごご indica o período após o meio-dia e くじ corresponde a nove horas.'],
-          ['Qual frase significa “Eu não era estudante”?',['がくせいです。','がくせいじゃなかったです。','がくせいでした。'],1,'じゃなかったです combina passado e negação.'],
-          ['Que idade você ouviu?',['18 anos','28 anos','20 anos'],1,'にじゅう é 20 e はっさい indica 8 anos.','にじゅうはっさいです。'],
-          ['Que horário você ouviu?',['7h30','16h30','19h30'],2,'ごご indica PM, しちじ indica sete e はん acrescenta meia hora.','ごごしちじはんです。'],
-          ['Qual é a profissão da pessoa?',['Professor de inglês','Médico','Estudante'],0,'えいご significa inglês e きょうし significa professor.','えいごのきょうしです。']
-        ];
-        dkQuiz.forEach(([question,options,correctIndex,why,sound],i)=>BEGINNER_LESSONS[0].quizzes.push({
-          question:(i+5)+'. '+question,options,correctIndex,feedbackOk:why,feedbackErr:why,sound
-        }));
-        function dkListen(i,button){
-          const q=BEGINNER_LESSONS[0].quizzes[i];
-          speakJapanese(q.sound,'Escuta • Questão '+(i+1),button);
-          document.getElementById('nowPlayingJp').textContent='Ouça e escolha uma alternativa';
-        }
-        function dkGrade(){
-          const box=document.getElementById('dkScore');
-          if(box) box.textContent=Object.values(dk.scores).filter(Boolean).length+' acertos em '+Object.keys(dk.scores).length+' respostas • 13 questões';
-        }
         function dkOpts(arr,selected){return arr.map((x,i)=>`<option value="${i}" ${selected==i?'selected':''}>${x[2]}</option>`).join('')}
         function dkLines(){
           const a=dkNumber(+dk.age,true), n=dk.nations[dk.nation], r=dk.jobs[dk.role];
@@ -4216,85 +4129,16 @@
                 },
                 {
                     stepLabel: '5. Conversação', html: dkConvo()
-                }, {
-                    stepLabel: '6. Prática & Quiz',
-                    html: `
-                        <div class="step-fade space-y-5">
-                            <!-- TÍTULO GRANDE CENTRALIZADO -->
-                            <div class="py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-2 shadow-[3px_3px_0px_#111111]">
-                                <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
-                                    Conceito 06 • Revisão e escuta
-                                </span>
-                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
-                                    Quiz da <span class="font-jp text-aka">第1課</span>
-                                </h3>
-                                <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
-                                    Resolva 10 questões de leitura e 3 de escuta. Use a transcrição se o áudio estiver indisponível.
-                                </p>
-                            </div>
-                            <div class="dkNote flex items-center justify-between gap-2 flex-wrap"><span id="dkScore" aria-live="polite"></span><button class="dkLight" onclick="dk.scores={};renderDai01MultiQuiz(0)">Recomeçar quiz</button></div>
-                            <div id="dai01MultiQuizArea" class="space-y-4"></div>
-                        </div>
-                    `
                 }
             ];
-        }
-
-        function renderDai01MultiQuiz(lessonIndex) {
-            const lesson = LESSONS_DATA[lessonIndex];
-            const area = document.getElementById('dai01MultiQuizArea');
-            if (!area || !lesson || !Array.isArray(lesson.quizzes)) return;
-
-            dkGrade();
-            area.innerHTML = lesson.quizzes.map((q, qIdx) => `
-                <div class="p-4 sm:p-5 rounded-2xl border-2 border-sumi-line bg-white space-y-3">
-                    <p class="text-xs sm:text-sm font-extrabold text-sumi">${q.question}</p>
-                    ${q.sound?`<button class="dkRed" onclick="dkListen(${qIdx},this)">▶ Ouvir pergunta ${qIdx+1}</button><details class="text-sm"><summary class="cursor-pointer">Ver transcrição</summary>${q.sound}</details>`:''}
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        ${q.options.map((opt, oIdx) => `
-                            <button
-                                type="button"
-                                onclick="checkDai01QuizAnswer(${lessonIndex}, ${qIdx}, ${oIdx})"
-                                class="p-3 rounded-xl border-2 border-sumi-line hover:border-sumi font-jp text-xs sm:text-sm font-bold text-sumi bg-neutral-50 hover:bg-white transition text-center"
-                            >
-                                ${opt}
-                            </button>
-                        `).join('')}
-                    </div>
-                    <div id="dai01QuizFeedback-${qIdx}" class="hidden text-xs sm:text-sm font-bold p-3 rounded-xl"></div>
-                </div>
-            `).join('');
-            for(const i of Object.keys(dk.scores)){
-                const fb=document.getElementById('dai01QuizFeedback-'+i);
-                const q=lesson.quizzes[i];
-                fb.className='dkNote';
-                fb.textContent=dk.scores[i]?'✓ '+q.feedbackOk:'✕ '+q.feedbackErr;
-            }
-        }
-
-        function checkDai01QuizAnswer(lessonIndex, qIdx, chosenIdx) {
-            const lesson = LESSONS_DATA[lessonIndex];
-            const q = lesson && Array.isArray(lesson.quizzes) ? lesson.quizzes[qIdx] : null;
-            const fb = document.getElementById(`dai01QuizFeedback-${qIdx}`);
-            if (!q || !fb) return;
-            dk.scores[qIdx]=chosenIdx===q.correctIndex;
-            dkGrade();
-
-            fb.classList.remove('hidden');
-            if (chosenIdx === q.correctIndex) {
-                fb.className = 'text-xs sm:text-sm font-bold p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300';
-                fb.textContent = '✓ ' + q.feedbackOk;
-                showToast('✓ Resposta correta!');
-            } else {
-                fb.className = 'text-xs sm:text-sm font-bold p-3 rounded-xl bg-rose-50 text-aka border border-aka-border';
-                fb.textContent = '✕ ' + q.feedbackErr;
-            }
         }
 
         /* -------------------------------------------------------------------
 7. NAVEGAÇÃO ENTRE ABAS, MENUS SUSPENSOS E BUSCA GLOBAL
            ------------------------------------------------------------------- */
         function closeAllDropdowns() {
+            elP('alphaMenu').classList.add('hidden');
+            elP('nav-alfabeto').setAttribute('aria-expanded','false');
             const gMenu = document.getElementById('grammarDropdownMenu');
             const kMenu = document.getElementById('kanjiDropdownMenu');
             const gChev = document.getElementById('grammarChevron');
@@ -4307,6 +4151,8 @@
         }
 
         function toggleGrammarDropdown(event) {
+            elP('alphaMenu').classList.add('hidden');
+            elP('nav-alfabeto').setAttribute('aria-expanded','false');
             if (event) event.stopPropagation();
             const gMenu = document.getElementById('grammarDropdownMenu');
             const kMenu = document.getElementById('kanjiDropdownMenu');
@@ -4323,6 +4169,8 @@
         }
 
         function toggleKanjiDropdown(event) {
+            elP('alphaMenu').classList.add('hidden');
+            elP('nav-alfabeto').setAttribute('aria-expanded','false');
             if (event) event.stopPropagation();
             const kMenu = document.getElementById('kanjiDropdownMenu');
             const gMenu = document.getElementById('grammarDropdownMenu');
@@ -4369,6 +4217,7 @@
             });
 
             let activeNavId = `nav-${tabName}`;
+            if(tabName==='particulas')activeNavId='nav-alfabeto';
             if (tabName.startsWith('kanji-')) {
                 activeNavId = 'nav-kanjis';
                 const kBadge = document.getElementById('kanjiActiveBadge');
@@ -4877,29 +4726,6 @@
                 `
             });
 
-            if (lesson.quiz) {
-                steps.push({
-                    stepLabel: `${steps.length + 1}. Mini-Quiz`,
-                    html: `
-                        <div class="step-fade p-4 sm:p-5 rounded-2xl border-2 border-sumi bg-neutral-50 space-y-3">
-                            <div class="text-xs font-extrabold uppercase tracking-wider text-aka">Verificação Rápida</div>
-                            <p class="text-xs sm:text-sm font-extrabold text-sumi">${lesson.quiz.question}</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                ${lesson.quiz.options.map((opt, oIdx) => `
-                                    <button
-                                        type="button"
-                                        onclick="checkQuizAnswer(${idx}, ${oIdx})"
-                                        class="p-3 rounded-xl border-2 border-sumi-line hover:border-sumi font-jp text-xs sm:text-sm font-bold text-sumi bg-white transition text-center"
-                                    >
-                                        ${opt}
-                                    </button>
-                                `).join('')}
-                            </div>
-                            <div id="quizFeedback" class="hidden text-xs sm:text-sm font-bold p-3 rounded-xl"></div>
-                        </div>
-                    `
-                });
-            }
 
             return steps;
         }
@@ -4971,6 +4797,10 @@
                         </div>
                     ` : ''}
 
+                    <details class="bg-neutral-50 border border-sumi-line rounded-xl px-4 py-3">
+                        <summary class="font-bold text-sm cursor-pointer">助詞 · Consultar partículas</summary>
+                        <div class="pRow">${parts.map(([g,r],i)=>`<button onclick="quickPart(${i})">${g} · ${r}</button>`).join('')}</div>
+                    </details>
                     <!-- Navegação em Etapas (Evita Rolagem Excessiva) -->
                     <div class="flex flex-wrap items-center justify-between gap-2 bg-neutral-100/80 p-2 rounded-2xl border border-sumi-line">
                         <div class="flex flex-wrap gap-1.5">
@@ -5025,25 +4855,6 @@
             `;
 
             if (lesson.id === 'dai-01') renderLaboratorio();
-            if (lesson.id === 'dai-01' && (lessonViewAllMode || currentLessonStep === 5)) {
-                renderDai01MultiQuiz(idx);
-            }
-        }
-
-        function checkQuizAnswer(lessonIdx, chosenIdx) {
-            const lesson = LESSONS_DATA[lessonIdx];
-            const fb = document.getElementById('quizFeedback');
-            if (!lesson || !lesson.quiz || !fb) return;
-
-            fb.classList.remove('hidden');
-            if (chosenIdx === lesson.quiz.correctIndex) {
-                fb.className = 'text-xs sm:text-sm font-bold p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300';
-                fb.textContent = '✓ ' + lesson.quiz.feedbackOk;
-                showToast('✓ Resposta correta!');
-            } else {
-                fb.className = 'text-xs sm:text-sm font-bold p-3 rounded-xl bg-rose-50 text-aka border border-aka-border';
-                fb.textContent = '✕ ' + lesson.quiz.feedbackErr;
-            }
         }
 
         function toggleLessonCompleted(lessonId) {
@@ -5283,6 +5094,11 @@
             }
 
             const matches = [];
+            parts.forEach(([g,r,t,functions],i)=>{
+                if(g===q||r===q||'partículas particulas'.includes(q)||t.toLowerCase().includes(q)||functions.some(([name])=>name.toLowerCase().includes(q))){
+                    matches.push({badge:'Partícula',title:g+' · '+r,sub:t,action:()=>{openAlpha('parts');pickPart(i)}});
+                }
+            });
 
             [...KANA_LIST, ...DAKUTEN_KANA_LIST].forEach(k => {
                 if (k.empty) return;
@@ -5411,5 +5227,120 @@
             renderVocabGrid();
         })();
     </script>
-</body>
+<dialog id="pDialog" class="parts" aria-label="Consultar partículas" onclose="stopJapaneseAudio()"><form method="dialog" class="text-right"><button>Fechar ×</button></form><div id="pQuick"></div></dialog>
+<script>
+const parts = [
+['は','wa','Tópico',[
+['Tópico','Assunto + は + comentário','Apresenta o assunto da frase. Como partícula, は se lê wa.','わたし|がくせいです。','Watashi wa gakusei desu.','Sou estudante.'],
+['Contraste','Elemento + は + comentário','Destaca uma opção em contraste com outras. Imagine que alguém ofereceu café e chá.','おちゃ|のみます。','Ocha wa nomimasu.','Chá, eu tomo.']]],
+['が','ga','Sujeito',[
+['Identificação','Quem + が + ação','Em resposta a “quem veio?”, が marca o sujeito que você identifica.','ゆきさん|きました。','Yuki-san ga kimashita.','Foi a Yuki que veio.'],
+['Existência','Ser vivo + が + います','Indica quem ou o que está presente. Para objetos, use あります.','ねこ|います。','Neko ga imasu.','Há um gato.'],
+['Preferência','Coisa + が + すきです','Marca aquilo de que a pessoa gosta na construção com すき.','おんがく|すきです。','Ongaku ga suki desu.','Gosto de música.']]],
+['を','o','Objeto direto',[
+['Objeto direto','Objeto + を + verbo','Indica o alvo direto de uma ação. Aqui, lê-se o.','ほん|よみます。','Hon o yomimasu.','Leio um livro.'],
+['Percurso','Espaço + を + movimento','Marca o espaço por onde alguém passa.','こうえん|あるきます。','Kouen o arukimasu.','Caminho pelo parque.']]],
+['に','ni','Destino e tempo',[
+['Localização','Lugar + に + います','Indica onde uma pessoa ou animal está. Para objetos, use あります.','がっこう|います。','Gakkou ni imasu.','Estou na escola.'],
+['Destino','Destino + に + movimento','Marca o destino de um deslocamento.','がっこう|いきます。','Gakkou ni ikimasu.','Vou à escola.'],
+['Horário','Hora + に + ação','Indica quando algo acontece. Palavras como きょう (hoje) geralmente dispensam に.','ろくじ|おきます。','Rokuji ni okimasu.','Acordo às seis.'],
+['Destinatário','Pessoa + に + objeto + を + verbo','Mostra quem recebe algo.','ともだち|ほんを あげます。','Tomodachi ni hon o agemasu.','Dou um livro a um amigo.']]],
+['で','de','Lugar e meio',[
+['Local da ação','Lugar + で + ação','Mostra onde uma ação acontece. Pergunte “onde estudo?” para encontrar o lugar que vem antes de で.','がっこう|べんきょうします。','Gakkou de benkyou shimasu.','Estudo na escola.'],
+['Transporte','Transporte + で + movimento','Indica o meio de transporte utilizado.','バス|がっこうに いきます。','Basu de gakkou ni ikimasu.','Vou de ônibus à escola.'],
+['Instrumento','Instrumento + で + ação','Indica a ferramenta usada na ação.','はし|たべます。','Hashi de tabemasu.','Como com hashis.'],
+['Idioma','Idioma + で + ação','Indica o idioma usado para se comunicar.','にほんご|はなします。','Nihongo de hanashimasu.','Falo em japonês.']]],
+['へ','e','Direção',[
+['Direção','Lugar + へ + movimento','Enfatiza a direção. Como partícula, へ se lê e. Com いきます, に também pode indicar o destino.','がっこう|いきます。','Gakkou e ikimasu.','Vou para a escola.'],
+['Dedicatória','Destinatário + へ','Em bilhetes e cartas, indica a quem a mensagem se dirige.','おかあさん|','Okaasan e','Para a mamãe']]],
+['の','no','Posse e relação',[
+['Posse','Dono + の + objeto','O dono vem antes do objeto. Pense em “livro de Yuki” na ordem inversa.','ゆきさん|ほんです。','Yuki-san no hon desu.','É o livro da Yuki.'],
+['Especificação','Área + の + substantivo','O primeiro termo especifica o segundo.','にほんご|せんせいです。','Nihongo no sensei desu.','É professor de japonês.'],
+['Omissão','Dono + の + です','Quando já sabemos qual é o objeto, ele pode ficar implícito.','わたし|です。','Watashi no desu.','É meu.']]],
+['も','mo','Inclusão',[
+['Também','Outro elemento + も + comentário','Se Yuki já disse que é estudante, use も no lugar de は para se incluir.','わたし|がくせいです。','Watashi mo gakusei desu.','Também sou estudante.'],
+['Também não','Elemento + も + negativa','Estende uma afirmação negativa a outra pessoa.','わたし|いきません。','Watashi mo ikimasen.','Também não vou.']]],
+['と','to','Companhia',[
+['Companhia','Pessoa + と + ação','Indica com quem você faz algo.','ともだち|いきます。','Tomodachi to ikimasu.','Vou com um amigo.'],
+['Enumeração','A + と + B','Une substantivos de uma lista definida.','パン|みずを かいます。','Pan to mizu o kaimasu.','Compro pão e água.'],
+['Citação','Fala + と + verbo de fala','Marca o conteúdo do que foi dito.','「はい」|いいました。','“Hai” to iimashita.','Disse “sim”.']]],
+['か','ka','Pergunta',[
+['Pergunta','Frase polida + か','No final de uma frase polida, か pode transformá-la em pergunta.','がくせいです|。','Gakusei desu ka.','Você é estudante?'],
+['Alternativa','A + か + B','Entre opções, pode significar “ou”.','おちゃ|みずを のみます。','Ocha ka mizu o nomimasu.','Bebo chá ou água.']]]
+];
+const uses=parts.flatMap(([glyph,reading,,list],i)=>list.map(([title,pattern,why,split,rom,pt],j)=>({glyph,reading,i,j,key:glyph+'-'+j,title,pattern,why,split,rom,pt})));
+const ps={i:4,j:0,tab:0,combo:[0,0,0],pair:[3,4],done:new Set(safeGetStorage('nihongo-particles-v1',[]))};
+const useAt=(i,j=0)=>uses.find(x=>x.i===i&&x.j===j);
+const elP=id=>document.getElementById(id);
+const pTabs=['Biblioteca','Laboratório','Comparador','Meu progresso'];
+function pExample(x){
+ const [left,right]=x.split.split('|');
+ return `<div class="pExample"><div class="pFlex"><small>例文　EXEMPLO</small>${audioBtn(left+x.glyph+right,x.rom,'Ouvir',true)}</div><div lang="ja">${left}<em>${x.glyph}</em>${right}</div><strong>${x.rom}</strong><p>${x.pt}</p></div>`;
+}
+function pDetail(i,j,quick=false){
+ const x=useAt(i,j),saved=ps.done.has(x.key);
+ return `<div class="pFlex"><h3><span lang="ja">${x.glyph}</span> ${x.reading} · ${x.title}</h3><small>${j+1} / ${parts[i][3].length} funções</small></div>
+ <div class="pRow">${parts[i][3].map(([label],k)=>`<button aria-pressed="${j===k}" onclick="${quick?'quickPart':'pickPart'}(${i},${k})">${label}</button>`).join('')}</div>
+ <div class="pGrid"><div><div class="pFormula">${x.pattern}</div><p>${x.why}</p>
+ <button class="pMark" aria-pressed="${saved}" onclick="savePart(${i},${j},${quick})">${saved?'✓ Estudada · desfazer':'Marcar função como estudada'}</button></div>${pExample(x)}</div>`;
+}
+function savePart(i,j,quick){
+ const key=useAt(i,j).key;
+ if(ps.done.has(key))ps.done.delete(key);else ps.done.add(key);
+ safeSetStorage('nihongo-particles-v1',[...ps.done]);
+ if(quick)quickPart(i,j);else drawParts();
+}
+function pickPart(i,j=0){stopJapaneseAudio();Object.assign(ps,{i,j,tab:0});drawParts()}
+function quickPart(i,j=0){
+ stopJapaneseAudio();
+ elP('pQuick').innerHTML=pDetail(i,j,true);
+ if(!elP('pDialog').open)elP('pDialog').showModal();
+}
+function alphaMenu(e){
+ e.stopPropagation();const m=elP('alphaMenu'),show=m.classList.contains('hidden');
+ closeAllDropdowns();m.classList.toggle('hidden',!show);elP('nav-alfabeto').setAttribute('aria-expanded',show);
+}
+function openAlpha(k){
+ if(k==='parts'){switchTab('particulas');drawParts()}
+ else{switchTab('alfabeto');setKanaScript(k)}
+}
+function pLibrary(){
+ return `<div class="pCards">${parts.map(([g,r,t,list],i)=>`<button onclick="pickPart(${i})" aria-pressed="${i===ps.i}"><b lang="ja">${g}</b><span>${r}</span><div>${t}</div><small>${list.filter((_,j)=>ps.done.has(useAt(i,j).key)).length} / ${list.length}</small></button>`).join('')}</div>
+ <div class="pDetail">${pDetail(ps.i,ps.j)}</div>`;
+}
+const places=[['がっこう','Gakkou','a escola'],['としょかん','Toshokan','a biblioteca'],['こうえん','Kouen','o parque'],['うち','Uchi','a casa']];
+const acts=[['います。','imasu.','Estou', [3]],['べんきょうします。','benkyou shimasu.','Estudo',[4]],['ほんを よみます。','hon o yomimasu.','Leio um livro',[4]],['いきます。','ikimasu.','Vou',[3,5]]];
+function setCombo(col,k){
+ const c=ps.combo;c[col]=k;
+ if(col===1&&!acts[c[2]][3].includes(k))c[2]=k===3?0:k===4?1:3;
+ if(col===2&&!acts[k][3].includes(c[1]))c[1]=acts[k][3][0];
+ stopJapaneseAudio();drawParts()
+}
+function pLab(){
+ const [l,i,a]=ps.combo,[place,r,n]=places[l],[verb,v,pt]=acts[a],x=useAt(i,i===3&&a===3?1:0);
+ const data=[['Lugar',places.map(([g,,name],k)=>[g,name.slice(2),k])],['Partícula',[[3,'Local ou destino'],[4,'Ação'],[5,'Direção']].map(([k,t])=>[parts[k][0],t,k])],['Ação',acts.map(([g,,t],k)=>[g,t,k])]];
+ return `<h3>Onde estou, o que faço e para onde vou?</h3><p>Combine um lugar, uma partícula e uma ação. Ao trocar a ação ou a partícula, o outro campo se ajusta para formar uma frase válida.</p>
+ <div class="pLab">${data.map(([label,values],c)=>`<div><small>${c+1} · ${label}</small>${values.map(([g,t,k])=>`<button aria-pressed="${ps.combo[c]===k}" onclick="setCombo(${c},${k})"><b lang="ja">${g}</b> ${t}</button>`).join('')}</div>`).join('')}</div>
+ ${pExample({...x,split:place+'|'+verb,rom:r+' '+x.reading+' '+v,pt:pt+' '+(a===3?(l===3?'para casa':'para '+n):l===3?'em casa':'n'+n)+'.'})}<div class="pFormula">${x.glyph} · ${x.why}</div>`;
+}
+function pCompare(){
+ const [a,b]=ps.pair;
+ const pairs=[[3,4,'Localização ou ação'],[0,1,'Tópico ou sujeito'],[3,5,'Destino ou direção'],[0,7,'Tópico ou inclusão'],[8,9,'Enumeração ou alternativa']];
+ return `<h3>Compare duas partículas</h3><div class="pRow">${pairs.map(([i,k,name])=>`<button aria-pressed="${a===i&&b===k}" onclick="ps.pair=[${i},${k}];drawParts()">${parts[i][0]} × ${parts[k][0]} · ${name}</button>`).join('')}</div>
+ <div class="pGrid">${[a,b].map((i,c)=>{
+ const x=useAt(i,i===3&&ps.pair.includes(5)||i===8&&ps.pair.includes(9)||i===9&&ps.pair.includes(8)?1:0);
+ return `<div><select aria-label="Partícula ${c+1}" onchange="ps.pair[${c}]=+this.value;drawParts()">${parts.map(([g,r],k)=>`<option value="${k}" ${i===k?'selected':''} ${k===ps.pair[1-c]?'disabled':''}>${g} · ${r}</option>`).join('')}</select>${pExample(x)}<div class="pFormula">${x.pattern}</div><p>${x.why}</p></div>`}).join('')}</div>`;
+}
+function pProgress(){
+ return `<h3>Funções estudadas</h3><p>Marque cada função quando terminar de estudá-la. Seu registro fica neste navegador.</p>`+parts.map(([g,r,,list],i)=>`<div class="pRow"><b>${g} · ${r}</b>${list.map(([t],j)=>`<button onclick="pickPart(${i},${j})" aria-pressed="${ps.done.has(useAt(i,j).key)}">${ps.done.has(useAt(i,j).key)?'✓ ':'○ '}${t}</button>`).join('')}</div>`).join('');
+}
+function drawParts(){
+ const done=uses.filter(x=>ps.done.has(x.key)).length;
+ elP('panel-particulas').innerHTML=`<div class="pFlex pTop"><div><small>ALFABETO　/　助詞</small><h2>Partículas japonesas</h2></div><div><b>${done} de ${uses.length} funções estudadas</b><progress value="${done}" max="${uses.length}"></progress></div></div>
+ <div class="pRow pTabs">${pTabs.map((t,i)=>`<button aria-pressed="${i===ps.tab}" onclick="stopJapaneseAudio();ps.tab=${i};drawParts()">${t}</button>`).join('')}</div>
+ ${[pLibrary,pLab,pCompare,pProgress][ps.tab]()}`;
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeAllDropdowns()});
+</script></body>
 </html>
