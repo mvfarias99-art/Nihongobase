@@ -2340,11 +2340,6 @@
         let selectedNoScenarioIndex = 0;
         let dai01PoliteMode = 'polite';
         let dai01ContrastScenarioIdx = 0;
-        let dai01BuilderTopicIdx = 0;
-        let dai01BuilderPredIdx = 0;
-        let dai01BuilderForm = 'aff';
-        let dai01BuilderTopicCat = 'pronouns'; // 'pronouns' | 'names' | 'omit'
-        let dai01BuilderPredCat = 'roles';     // 'roles' | 'nations' | 'states'
 
         /* -------------------------------------------------------------------
 6. ESTÚDIO VISUAL INTERATIVO DA LIÇÃO 01 (第1課 — INTEGRADO)
@@ -2388,48 +2383,216 @@
             }
         ];
 
-        const DAI01_BUILDER_TOPICS = [
-            // Pronomes Pessoais
-            { cat: 'pronouns', jp: 'わたし', romaji: 'Watashi', pt: 'Eu', person: '1s', isTime: false },
-            { cat: 'pronouns', jp: 'ぼく', romaji: 'Boku', pt: 'Eu (masc.)', person: '1s', isTime: false },
-            { cat: 'pronouns', jp: 'あなた', romaji: 'Anata', pt: 'Você', person: '2s', isTime: false },
-            { cat: 'pronouns', jp: 'かれ', romaji: 'Kare', pt: 'Ele', person: '3s', isTime: false },
-            { cat: 'pronouns', jp: 'かのじょ', romaji: 'Kanojo', pt: 'Ela', person: '3s', isTime: false },
-            { cat: 'pronouns', jp: 'わたしたち', romaji: 'Watashitachi', pt: 'Nós', person: '1p', isTime: false },
-            // Nomes Japoneses & Tempo
-            { cat: 'names', jp: 'たなかさん', romaji: 'Tanaka-san', pt: 'Sr./Sra. Tanaka', person: '3s', isTime: false },
-            { cat: 'names', jp: 'さくらさん', romaji: 'Sakura-san', pt: 'Sakura', person: '3s', isTime: false },
-            { cat: 'names', jp: 'けんじさん', romaji: 'Kenji-san', pt: 'Kenji', person: '3s', isTime: false },
-            { cat: 'names', jp: 'せんせい', romaji: 'Sensei', pt: 'O(A) professor(a)', person: '3s', isTime: false },
-            { cat: 'names', jp: 'きょう', romaji: 'Kyou', pt: 'Hoje', person: 'time', isTime: true },
-            { cat: 'names', jp: 'きのう', romaji: 'Kinou', pt: 'Ontem', person: 'time', isTime: true },
-            // Omissão Natural
-            { cat: 'omit', jp: '（∅）', romaji: '', pt: '(Omitido pelo contexto)', person: '1s', isTime: false, omitted: true }
+        function escapeHtmlAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        let builderTopicIdx = 0;
+        let builderPredIdx = 0;
+        let builderForm = 'aff';
+        let builderTopicCat = 'people';
+        let builderPredCat = 'roles';
+        let builderPredSearch = '';
+        let builderOnlyMarked = false;
+        let markedBuilderPreds = new Set(safeGetStorage('nihongo.lab1.stars.v1', []));
+        let builderShowCustomForm = false;
+        let customBuilderWords = safeGetStorage('nihongo.lab1.words.v1', []);
+        let builderAutoAdjustedTopic = false;
+
+        /* -------------------------------------------------------------------
+           3. BANCO DE TÓPICOS EXPANDIDO (BLOCO 1: ～は — 42 TÓPICOS)
+           ------------------------------------------------------------------- */
+        const BUILDER_TOPICS = [
+            // Pessoas (12)
+            { cat: 'people', jp: 'わたし', romaji: 'Watashi', pt: 'Eu', person: '1s' },
+            { cat: 'people', jp: 'ぼく', romaji: 'Boku', pt: 'Eu (masc.)', person: '1s' },
+            { cat: 'people', jp: 'あなた', romaji: 'Anata', pt: 'Você', person: '2s' },
+            { cat: 'people', jp: 'かれ', romaji: 'Kare', pt: 'Ele', person: '3s' },
+            { cat: 'people', jp: 'かのじょ', romaji: 'Kanojo', pt: 'Ela', person: '3s' },
+            { cat: 'people', jp: 'たなかさん', romaji: 'Tanaka-san', pt: 'Sr./Sra. Tanaka', person: '3s' },
+            { cat: 'people', jp: 'さくらさん', romaji: 'Sakura-san', pt: 'Sakura', person: '3s' },
+            { cat: 'people', jp: 'けんじさん', romaji: 'Kenji-san', pt: 'Kenji', person: '3s' },
+            { cat: 'people', jp: 'せんせい', romaji: 'Sensei', pt: 'O(A) professor(a)', person: '3s' },
+            { cat: 'people', jp: 'ともだち', romaji: 'Tomodachi', pt: 'Meu/Minha amigo(a)', person: '3s' },
+            { cat: 'people', jp: 'わたしたち', romaji: 'Watashitachi', pt: 'Nós', person: '1p' },
+            { cat: 'people', jp: 'みなさん', romaji: 'Minasan', pt: 'Vocês / Pessoal', person: '2p' },
+
+            // Família (8)
+            { cat: 'family', jp: 'ちち', romaji: 'Chichi', pt: 'Meu pai', person: '3s' },
+            { cat: 'family', jp: 'はは', romaji: 'Haha', pt: 'Minha mãe', person: '3s' },
+            { cat: 'family', jp: 'あに', romaji: 'Ani', pt: 'Meu irmão mais velho', person: '3s' },
+            { cat: 'family', jp: 'あね', romaji: 'Ane', pt: 'Minha irmã mais velha', person: '3s' },
+            { cat: 'family', jp: 'おとうと', romaji: 'Otouto', pt: 'Meu irmão mais novo', person: '3s' },
+            { cat: 'family', jp: 'いもうと', romaji: 'Imouto', pt: 'Minha irmã mais nova', person: '3s' },
+            { cat: 'family', jp: 'かぞく', romaji: 'Kazoku', pt: 'Minha família', person: '3s' },
+            { cat: 'family', jp: 'おとうさん', romaji: 'Otousan', pt: 'O pai (de alguém)', person: '3s' },
+
+            // Coisas e lugares (14)
+            { cat: 'things', jp: 'これ', romaji: 'Kore', pt: 'Isto (perto de mim)', person: '3s' },
+            { cat: 'things', jp: 'それ', romaji: 'Sore', pt: 'Isso (perto de você)', person: '3s' },
+            { cat: 'things', jp: 'あれ', romaji: 'Are', pt: 'Aquilo (longe)', person: '3s' },
+            { cat: 'things', jp: 'ここ', romaji: 'Koko', pt: 'Aqui', person: '3s' },
+            { cat: 'things', jp: 'そこ', romaji: 'Soko', pt: 'Aí', person: '3s' },
+            { cat: 'things', jp: 'あそこ', romaji: 'Asoko', pt: 'Ali', person: '3s' },
+            { cat: 'things', jp: 'とうきょう', romaji: 'Tookyoo', pt: 'Tóquio', person: '3s' },
+            { cat: 'things', jp: 'にほん', romaji: 'Nihon', pt: 'O Japão', person: '3s' },
+            { cat: 'things', jp: 'ブラジル', romaji: 'Burajiru', pt: 'O Brasil', person: '3s' },
+            { cat: 'things', jp: 'この ほん', romaji: 'Kono hon', pt: 'Este livro', person: '3s' },
+            { cat: 'things', jp: 'その かばん', romaji: 'Sono kaban', pt: 'Essa bolsa', person: '3s' },
+            { cat: 'things', jp: 'あの たてもの', romaji: 'Ano tatemono', pt: 'Aquele prédio', person: '3s' },
+            { cat: 'things', jp: 'にほんご', romaji: 'Nihongo', pt: 'A língua japonesa', person: '3s' },
+            { cat: 'things', jp: 'きょうの てんき', romaji: 'Kyou no tenki', pt: 'O clima de hoje', person: '3s' },
+
+            // Tempo e omissão (8)
+            { cat: 'time', jp: 'きょう', romaji: 'Kyou', pt: 'Hoje', person: '3s' },
+            { cat: 'time', jp: 'きのう', romaji: 'Kinou', pt: 'Ontem', person: '3s' },
+            { cat: 'time', jp: 'あした', romaji: 'Ashita', pt: 'Amanhã', person: '3s' },
+            { cat: 'time', jp: 'いま', romaji: 'Ima', pt: 'Agora', person: '3s' },
+            { cat: 'time', jp: 'こんしゅう', romaji: 'Konshuu', pt: 'Esta semana', person: '3s' },
+            { cat: 'time', jp: 'らいしゅう', romaji: 'Raishuu', pt: 'Semana que vem', person: '3s' },
+            { cat: 'time', jp: 'しゅうまつ', romaji: 'Shuumatsu', pt: 'O fim de semana', person: '3s' },
+            { cat: 'time', jp: '（∅）', romaji: '', pt: '(Omitido pelo contexto)', person: '1s', omitted: true }
         ];
 
-        const DAI01_BUILDER_PREDICATES = [
-            // Profissões & Pessoas
-            { cat: 'roles', jp: 'がくせい', romaji: 'gakusei', pt: 'estudante', ptPlural: 'estudantes', verbType: 'ser' },
-            { cat: 'roles', jp: 'せんせい', romaji: 'sensei', pt: 'professor(a)', ptPlural: 'professores', verbType: 'ser' },
-            { cat: 'roles', jp: 'かいしゃいん', romaji: 'kaishain', pt: 'funcionário(a) de empresa', ptPlural: 'funcionários de empresa', verbType: 'ser' },
-            { cat: 'roles', jp: 'いしゃ', romaji: 'isha', pt: 'médico(a)', ptPlural: 'médicos', verbType: 'ser' },
-            { cat: 'roles', jp: 'ともだち', romaji: 'tomodachi', pt: 'amigo(a)', ptPlural: 'amigos', verbType: 'ser' },
-            { cat: 'roles', jp: 'りゅうがくせい', romaji: 'ryuugakusei', pt: 'intercambista', ptPlural: 'intercambistas', verbType: 'ser' },
-            // Nacionalidades
-            { cat: 'nations', jp: 'にほんじん', romaji: 'nihonjin', pt: 'japonês(a)', ptPlural: 'japoneses', verbType: 'ser' },
-            { cat: 'nations', jp: 'ブラジルじん', romaji: 'Burajiru-jin', pt: 'brasileiro(a)', ptPlural: 'brasileiros', verbType: 'ser' },
-            { cat: 'nations', jp: 'アメリカじん', romaji: 'Amerika-jin', pt: 'americano(a)', ptPlural: 'americanos', verbType: 'ser' },
-            { cat: 'nations', jp: 'かんこくじん', romaji: 'Kankoku-jin', pt: 'coreano(a)', ptPlural: 'coreanos', verbType: 'ser' },
-            // Estados & Adjetivos-な
-            { cat: 'states', jp: 'げんき', romaji: 'genki', pt: 'bem / saudável', ptPlural: 'bem / saudáveis', verbType: 'estar' },
-            { cat: 'states', jp: 'しずか', romaji: 'shizuka', pt: 'calmo / silencioso', ptPlural: 'calmos / silenciosos', verbType: 'estar' },
-            { cat: 'states', jp: 'ひま', romaji: 'hima', pt: 'livre / desocupado(a)', ptPlural: 'livres / desocupados', verbType: 'estar' },
-            { cat: 'states', jp: 'ゆうめい', romaji: 'yuumei', pt: 'famoso(a)', ptPlural: 'famosos', verbType: 'ser' }
+        /* -------------------------------------------------------------------
+           4. BANCO DE PREDICADOS EXPANDIDO (BLOCO 2 — 105 PALAVRAS)
+           ------------------------------------------------------------------- */
+        const BASE_BUILDER_PREDICATES = [
+            // Profissões & Papéis (20)
+            { cat: 'roles', jp: 'がくせい', romaji: 'gakusei', pt: 'estudante', ptPlural: 'estudantes', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'せんせい', romaji: 'sensei', pt: 'professor(a)', ptPlural: 'professores', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'かいしゃいん', romaji: 'kaishain', pt: 'funcionário(a) de empresa', ptPlural: 'funcionários de empresa', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'いしゃ', romaji: 'isha', pt: 'médico(a)', ptPlural: 'médicos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'エンジニア', romaji: 'enjinia', pt: 'engenheiro(a)', ptPlural: 'engenheiros', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'かんごし', romaji: 'kangoshi', pt: 'enfermeiro(a)', ptPlural: 'enfermeiros', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'りゅうがくせい', romaji: 'ryuugakusei', pt: 'intercambista', ptPlural: 'intercambistas', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'だいがくせい', romaji: 'daigakusei', pt: 'universitário(a)', ptPlural: 'universitários', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'こうこうせい', romaji: 'koukousei', pt: 'estudante do ensino médio', ptPlural: 'estudantes do ensino médio', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'コック', romaji: 'kokku', pt: 'cozinheiro(a)', ptPlural: 'cozinheiros', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'デザイナー', romaji: 'dezainaa', pt: 'designer', ptPlural: 'designers', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'プログラマー', romaji: 'puroguramaa', pt: 'programador(a)', ptPlural: 'programadores', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'べんごし', romaji: 'bengoshi', pt: 'advogado(a)', ptPlural: 'advogados', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'けいさつかん', romaji: 'keisatsukan', pt: 'policial', ptPlural: 'policiais', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'うんてんしゅ', romaji: 'untenshu', pt: 'motorista', ptPlural: 'motoristas', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'てんいん', romaji: 'tenin', pt: 'atendente de loja', ptPlural: 'atendentes de loja', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'ぎんこういん', romaji: 'ginkouin', pt: 'bancário(a)', ptPlural: 'bancários', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'ミュージシャン', romaji: 'myuujishan', pt: 'músico(a)', ptPlural: 'músicos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'さっか', romaji: 'sakka', pt: 'escritor(a)', ptPlural: 'escritores', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'roles', jp: 'スポーツせんしゅ', romaji: 'supootsu senshu', pt: 'atleta', ptPlural: 'atletas', verbType: 'ser', compat: ['people', 'family'] },
+
+            // Nacionalidades & Nacionalidades (16)
+            { cat: 'nations', jp: 'にほんじん', romaji: 'nihonjin', pt: 'japonês(a)', ptPlural: 'japoneses', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'ブラジルじん', romaji: 'Burajiru-jin', pt: 'brasileiro(a)', ptPlural: 'brasileiros', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'アメリカじん', romaji: 'Amerika-jin', pt: 'americano(a)', ptPlural: 'americanos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'かんこくじん', romaji: 'Kankoku-jin', pt: 'coreano(a)', ptPlural: 'coreanos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'ちゅうごくじん', romaji: 'Chuugoku-jin', pt: 'chinês(a)', ptPlural: 'chineses', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'フランスじん', romaji: 'Furansu-jin', pt: 'francês(a)', ptPlural: 'franceses', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'イギリスじん', romaji: 'Igirisu-jin', pt: 'britânico(a)', ptPlural: 'britânicos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'ドイツじん', romaji: 'Doitsu-jin', pt: 'alemão(ã)', ptPlural: 'alemães', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'イタリアじん', romaji: 'Itaria-jin', pt: 'italiano(a)', ptPlural: 'italianos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'スペインじん', romaji: 'Supein-jin', pt: 'espanhol(a)', ptPlural: 'espanhóis', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'カナダじん', romaji: 'Kanada-jin', pt: 'canadense', ptPlural: 'canadenses', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'オーストラリアじん', romaji: 'Oosutoraria-jin', pt: 'australiano(a)', ptPlural: 'australianos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'インドじん', romaji: 'Indo-jin', pt: 'indiano(a)', ptPlural: 'indianos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'メキシコじん', romaji: 'Mekishiko-jin', pt: 'mexicano(a)', ptPlural: 'mexicanos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'アルゼンチンじん', romaji: 'Aruzenchin-jin', pt: 'argentino(a)', ptPlural: 'argentinos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'nations', jp: 'ポルトガルじん', romaji: 'Porutogaru-jin', pt: 'português(a)', ptPlural: 'portugueses', verbType: 'ser', compat: ['people', 'family'] },
+
+            // Estados & Qualidades (Adjetivos-な — 20)
+            { cat: 'states', jp: 'げんき', romaji: 'genki', pt: 'bem / saudável', ptPlural: 'bem / saudáveis', verbType: 'estar', compat: ['people', 'family'] },
+            { cat: 'states', jp: 'ひま', romaji: 'hima', pt: 'livre / desocupado(a)', ptPlural: 'livres / desocupados', verbType: 'estar', compat: ['people', 'family', 'time'] },
+            { cat: 'states', jp: 'しずか', romaji: 'shizuka', pt: 'calmo(a) / silencioso(a)', ptPlural: 'calmos / silenciosos', verbType: 'estar', compat: ['people', 'family', 'things'] },
+            { cat: 'states', jp: 'ゆうめい', romaji: 'yuumei', pt: 'famoso(a)', ptPlural: 'famosos', verbType: 'ser', compat: ['people', 'family', 'things'] },
+            { cat: 'states', jp: 'きれい', romaji: 'kirei', pt: 'bonito(a) / limpo(a)', ptPlural: 'bonitos / limpos', verbType: 'ser', compat: ['people', 'family', 'things'] },
+            { cat: 'states', jp: 'べんり', romaji: 'benri', pt: 'prático(a) / conveniente', ptPlural: 'práticos / convenientes', verbType: 'ser', compat: ['things'] },
+            { cat: 'states', jp: 'にぎやか', romaji: 'nigiyaka', pt: 'animado(a) / movimentado(a)', ptPlural: 'animados / movimentados', verbType: 'estar', compat: ['things'] },
+            { cat: 'states', jp: 'だいじょうぶ', romaji: 'daijoubu', pt: 'tudo bem / seguro(a)', ptPlural: 'tudo bem / seguros', verbType: 'estar', compat: ['people', 'family', 'things', 'time'] },
+            { cat: 'states', jp: 'しんせつ', romaji: 'shinsetsu', pt: 'gentil / atencioso(a)', ptPlural: 'gentis / atenciosos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'states', jp: 'かんたん', romaji: 'kantan', pt: 'fácil / simples', ptPlural: 'fáceis / simples', verbType: 'ser', compat: ['things'] },
+            { cat: 'states', jp: 'たいへん', romaji: 'taihen', pt: 'difícil / trabalhoso(a)', ptPlural: 'difíceis / trabalhosos', verbType: 'ser', compat: ['things', 'time'] },
+            { cat: 'states', jp: 'すき', romaji: 'suki', pt: 'querido(a) / favorito(a)', ptPlural: 'queridos / favoritos', verbType: 'ser', compat: ['things', 'people', 'family'] },
+            { cat: 'states', jp: 'じょうず', romaji: 'jouzu', pt: 'habilidoso(a) / bom nisso', ptPlural: 'habilidosos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'states', jp: 'へた', romaji: 'heta', pt: 'inexperiente / sem jeito', ptPlural: 'inexperientes', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'states', jp: 'あんぜん', romaji: 'anzen', pt: 'seguro(a)', ptPlural: 'seguros', verbType: 'ser', compat: ['things'] },
+            { cat: 'states', jp: 'きけん', romaji: 'kiken', pt: 'perigoso(a)', ptPlural: 'perigosos', verbType: 'ser', compat: ['things'] },
+            { cat: 'states', jp: 'とくべつ', romaji: 'tokubetsu', pt: 'especial', ptPlural: 'especiais', verbType: 'ser', compat: ['people', 'family', 'things', 'time'] },
+            { cat: 'states', jp: 'まじめ', romaji: 'majime', pt: 'sério(a) / dedicado(a)', ptPlural: 'sérios / dedicados', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'states', jp: 'ていねい', romaji: 'teinei', pt: 'educado(a) / cuidadoso(a)', ptPlural: 'educados / cuidadosos', verbType: 'ser', compat: ['people', 'family'] },
+            { cat: 'states', jp: 'じゆう', romaji: 'jiyuu', pt: 'livre', ptPlural: 'livres', verbType: 'estar', compat: ['people', 'family', 'time'] },
+
+            // Objetos & Pertences (18)
+            { cat: 'objects', jp: 'ほん', romaji: 'hon', pt: 'um livro', ptPlural: 'livros', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'じしょ', romaji: 'jisho', pt: 'um dicionário', ptPlural: 'dicionários', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'ペン', romaji: 'pen', pt: 'uma caneta', ptPlural: 'canetas', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'ノート', romaji: 'nooto', pt: 'um caderno', ptPlural: 'cadernos', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'かばん', romaji: 'kaban', pt: 'uma bolsa', ptPlural: 'bolsas', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'スマホ', romaji: 'sumaho', pt: 'um smartphone', ptPlural: 'smartphones', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'パソコン', romaji: 'pasokon', pt: 'um computador', ptPlural: 'computadores', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'とけい', romaji: 'tokei', pt: 'um relógio', ptPlural: 'relógios', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'かさ', romaji: 'kasa', pt: 'um guarda-chuva', ptPlural: 'guarda-chuvas', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'くるま', romaji: 'kuruma', pt: 'um carro', ptPlural: 'carros', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'じてんしゃ', romaji: 'jitensha', pt: 'uma bicicleta', ptPlural: 'bicicletas', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'おみやげ', romaji: 'omiyage', pt: 'uma lembrancinha', ptPlural: 'lembrancinhas', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'きっぷ', romaji: 'kippu', pt: 'uma passagem / bilhete', ptPlural: 'passagens / bilhetes', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'さいふ', romaji: 'saifu', pt: 'uma carteira', ptPlural: 'carteiras', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'かぎ', romaji: 'kagi', pt: 'uma chave', ptPlural: 'chaves', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'みず', romaji: 'mizu', pt: 'água', ptPlural: 'água', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'コーヒー', romaji: 'koohii', pt: 'café', ptPlural: 'cafés', verbType: 'ser', compat: ['things'] },
+            { cat: 'objects', jp: 'わたし の きっぷ', romaji: 'watashi no kippu', pt: 'a minha passagem / bilhete', ptPlural: 'as minhas passagens', verbType: 'ser', compat: ['things'] },
+
+            // Lugares & Espaços (15)
+            { cat: 'places', jp: 'がっこう', romaji: 'gakkou', pt: 'uma escola', ptPlural: 'escolas', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'だいがく', romaji: 'daigaku', pt: 'uma universidade', ptPlural: 'universidades', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'えき', romaji: 'eki', pt: 'uma estação de trem', ptPlural: 'estações de trem', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'くうこう', romaji: 'kuukou', pt: 'um aeroporto', ptPlural: 'aeroportos', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'びょういん', romaji: 'byouin', pt: 'um hospital', ptPlural: 'hospitais', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'としょかん', romaji: 'toshokan', pt: 'uma biblioteca', ptPlural: 'bibliotecas', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'ぎんこう', romaji: 'ginkou', pt: 'um banco', ptPlural: 'bancos', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'ゆうびんきょく', romaji: 'yuubinkyoku', pt: 'um correio', ptPlural: 'correios', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'レストラン', romaji: 'resutoran', pt: 'um restaurante', ptPlural: 'restaurantes', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'カフェ', romaji: 'kafe', pt: 'uma cafeteria', ptPlural: 'cafeterias', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'ホテル', romaji: 'hoteru', pt: 'um hotel', ptPlural: 'hotéis', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'デパート', romaji: 'depaato', pt: 'uma loja de departamento', ptPlural: 'lojas de departamento', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'スーパー', romaji: 'suupaa', pt: 'um supermercado', ptPlural: 'supermercados', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'こうえん', romaji: 'kouen', pt: 'um parque', ptPlural: 'parques', verbType: 'ser', compat: ['things'] },
+            { cat: 'places', jp: 'にほん の まち', romaji: 'nihon no machi', pt: 'uma cidade do Japão', ptPlural: 'cidades do Japão', verbType: 'ser', compat: ['things'] },
+
+            // Estações do Ano, Clima & Calendário (16)
+            { cat: 'timeInfo', jp: 'はる', romaji: 'haru', pt: 'primavera', ptPlural: 'primaveras', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'なつ', romaji: 'natsu', pt: 'verão', ptPlural: 'verões', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'あき', romaji: 'aki', pt: 'outono', ptPlural: 'outonos', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'ふゆ', romaji: 'fuyu', pt: 'inverno', ptPlural: 'invernos', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'はれ', romaji: 'hare', pt: 'ensolarado / tempo bom', ptPlural: 'ensolarados', verbType: 'estar', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'あめ', romaji: 'ame', pt: 'chuvoso / dia de chuva', ptPlural: 'chuvosos', verbType: 'estar', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'くもり', romaji: 'kumori', pt: 'nublado', ptPlural: 'nublados', verbType: 'estar', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'ゆき', romaji: 'yuki', pt: 'nevando / dia de neve', ptPlural: 'dias de neve', verbType: 'estar', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'かぜ', romaji: 'kaze', pt: 'ventando / dia ventoso', ptPlural: 'dias ventosos', verbType: 'estar', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'たいふう', romaji: 'taifuu', pt: 'tufão', ptPlural: 'tufões', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'やすみ', romaji: 'yasumi', pt: 'folga / feriado', ptPlural: 'folgas / feriados', verbType: 'ser', compat: ['time', 'people', 'family'] },
+            { cat: 'timeInfo', jp: 'たんじょうび', romaji: 'tanjoubi', pt: 'aniversário', ptPlural: 'aniversários', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'げつようび', romaji: 'getsuyoubi', pt: 'segunda-feira', ptPlural: 'segundas-feiras', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'きんようび', romaji: 'kinyoubi', pt: 'sexta-feira', ptPlural: 'sextas-feiras', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'にちようび', romaji: 'nichiyoubi', pt: 'domingo', ptPlural: 'domingos', verbType: 'ser', compat: ['time'] },
+            { cat: 'timeInfo', jp: 'しゅうまつ', romaji: 'shuumatsu', pt: 'fim de semana', ptPlural: 'fins de semana', verbType: 'ser', compat: ['time'] }
         ];
 
-        function formatDai01NaturalPortuguese(topic, pred, form) {
+        function getAllBuilderPredicates() {
+            return BASE_BUILDER_PREDICATES.concat(customBuilderWords);
+        }
+
+        /* -------------------------------------------------------------------
+           5. CONJUGAÇÃO NATURAL DA TRADUÇÃO EM PORTUGUÊS
+           ------------------------------------------------------------------- */
+        function formatBuilderNaturalPortuguese(topic, pred, form) {
             const isEstar = pred.verbType === 'estar';
-            const noun = topic.person === '1p' ? pred.ptPlural : pred.pt;
+            const isPlural = topic.person === '1p' || topic.person === '2p';
+            const noun = isPlural ? (pred.ptPlural || pred.pt) : pred.pt;
+            const cleanTopicPt = String(topic.pt || '').replace(/\s*\(masc\.\)\s*/i, '');
 
             const verbs = {
                 '1s': {
@@ -2464,28 +2627,495 @@
                     ques: isEstar ? 'estamos' : 'somos',
                     pastQues: isEstar ? 'estávamos' : 'éramos'
                 },
-                'time': {
-                    aff: 'está',
-                    neg: 'não está',
-                    past: 'estava',
-                    pastNeg: 'não estava',
-                    ques: 'está',
-                    pastQues: 'estava'
+                '2p': {
+                    aff: isEstar ? 'estão' : 'são',
+                    neg: isEstar ? 'não estão' : 'não são',
+                    past: isEstar ? 'estavam' : 'eram',
+                    pastNeg: isEstar ? 'não estavam' : 'não eram',
+                    ques: isEstar ? 'estão' : 'são',
+                    pastQues: isEstar ? 'estavam' : 'eram'
                 }
             };
 
-            const v = (verbs[topic.person] || verbs['3s'])[form] || 'é';
+            const isHumanPred = Array.isArray(pred.compat) && (pred.compat.includes('people') || pred.compat.includes('family'));
+            const effectivePerson = (topic.omitted && !isHumanPred) ? '3s' : topic.person;
+            const personSet = verbs[effectivePerson] || verbs['3s'];
+            const v = personSet[form] || (isEstar ? 'está' : 'é');
             const isQuestion = form === 'ques' || form === 'pastQues';
-            const endPunct = isQuestion ? '?' : '.';
+            const punct = isQuestion ? '?' : '.';
 
             if (topic.omitted) {
                 const capV = v.charAt(0).toUpperCase() + v.slice(1);
-                return `${capV} ${noun}${endPunct} (sujeito omitido pelo contexto)`;
+                return capV + ' ' + noun + punct + ' (tópico omitido pelo contexto)';
             }
-            if (topic.isTime) {
-                return `${topic.pt} ${v} ${noun}${endPunct}`;
+            return cleanTopicPt + ' ' + v + ' ' + noun + punct;
+        }
+
+        /* -------------------------------------------------------------------
+           6. AÇÕES E CONTROLES INTERATIVOS DO LABORATÓRIO
+           ------------------------------------------------------------------- */
+        function ensureTopicCompatibleWithPred(pred) {
+            if (!pred || !Array.isArray(pred.compat)) return false;
+            const currentTopic = BUILDER_TOPICS[builderTopicIdx];
+            if (currentTopic && (currentTopic.omitted || pred.compat.includes(currentTopic.cat))) {
+                return false;
             }
-            return `${topic.pt} ${v} ${noun}${endPunct}`;
+            const matchIdx = BUILDER_TOPICS.findIndex(t => !t.omitted && pred.compat.includes(t.cat));
+            if (matchIdx >= 0) {
+                builderTopicIdx = matchIdx;
+                builderTopicCat = BUILDER_TOPICS[matchIdx].cat;
+                return true;
+            }
+            return false;
+        }
+
+        function setBuilderTopicCat(cat) {
+            builderTopicCat = cat;
+            const firstIdx = BUILDER_TOPICS.findIndex(t => t.cat === cat);
+            if (firstIdx >= 0) {
+                setBuilderTopic(firstIdx);
+                return;
+            }
+            renderLaboratorio();
+        }
+
+        function setBuilderTopic(idx) {
+            builderTopicIdx = idx;
+            builderAutoAdjustedTopic = false;
+            const topic = BUILDER_TOPICS[idx];
+            const allPreds = getAllBuilderPredicates();
+            const curPred = allPreds[builderPredIdx];
+
+            if (topic && !topic.omitted && curPred && Array.isArray(curPred.compat) && !curPred.compat.includes(topic.cat)) {
+                const matchIdx = allPreds.findIndex(p => Array.isArray(p.compat) && p.compat.includes(topic.cat));
+                if (matchIdx >= 0) {
+                    builderPredIdx = matchIdx;
+                    builderPredCat = allPreds[matchIdx].cat;
+                    builderPredSearch = '';
+                    builderOnlyMarked = false;
+                }
+            }
+            renderLaboratorio();
+        }
+
+        function setBuilderPredCat(cat) {
+            builderPredCat = cat;
+            builderPredSearch = '';
+            builderOnlyMarked = false;
+            const allPreds = getAllBuilderPredicates();
+            const firstIdx = allPreds.findIndex(p => p.cat === cat);
+            if (firstIdx >= 0) {
+                builderPredIdx = firstIdx;
+                builderAutoAdjustedTopic = ensureTopicCompatibleWithPred(allPreds[firstIdx]);
+            } else {
+                builderAutoAdjustedTopic = false;
+            }
+            renderLaboratorio();
+        }
+
+        function setBuilderPred(idx) {
+            builderPredIdx = idx;
+            builderPredCat = getAllBuilderPredicates()[idx].cat;
+            const allPreds = getAllBuilderPredicates();
+            builderAutoAdjustedTopic = ensureTopicCompatibleWithPred(allPreds[idx]);
+            renderLaboratorio();
+        }
+
+        function setBuilderForm(form) {
+            builderForm = form;
+            renderLaboratorio();
+        }
+
+        function toggleBuilderMarked(idx, evt) {
+            if (evt && evt.stopPropagation) evt.stopPropagation();
+            if (markedBuilderPreds.has(idx)) {
+                markedBuilderPreds.delete(idx);
+            } else {
+                markedBuilderPreds.add(idx);
+            }
+            safeSetStorage('nihongo.lab1.stars.v1', [...markedBuilderPreds]);
+            renderLaboratorio();
+        }
+
+        function toggleBuilderOnlyMarked() {
+            builderOnlyMarked = !builderOnlyMarked;
+            renderLaboratorio();
+        }
+
+
+        function filterBuilderPreds(val) {
+            builderPredSearch = val;
+            renderLaboratorio(true);
+        }
+
+        function toggleBuilderCustomForm() {
+            builderShowCustomForm = !builderShowCustomForm;
+            renderLaboratorio();
+        }
+
+        function addCustomBuilderWord() {
+            const jpEl = document.getElementById('customBuilderJp');
+            const romEl = document.getElementById('customBuilderRomaji');
+            const ptEl = document.getElementById('customBuilderPt');
+            const catEl = document.getElementById('customBuilderCat');
+
+            const jp = (jpEl && jpEl.value ? jpEl.value : '').trim();
+            const romaji = (romEl && romEl.value ? romEl.value : '').trim() || jp;
+            const pt = (ptEl && ptEl.value ? ptEl.value : '').trim();
+            const cat = catEl && catEl.value ? catEl.value : 'roles';
+
+            if (!jp || !pt) {
+                (jp ? ptEl : jpEl).focus();
+                showToast('Preencha o japonês e o português.');
+                return;
+            }
+
+            const compatMap = {
+                roles: ['people', 'family'],
+                nations: ['people', 'family'],
+                states: ['people', 'family', 'things', 'time'],
+                objects: ['things'],
+                places: ['things'],
+                timeInfo: ['time']
+            };
+
+            customBuilderWords.push({
+                cat: cat,
+                jp: jp,
+                romaji: romaji,
+                pt: pt,
+                ptPlural: pt,
+                verbType: cat === 'states' ? 'estar' : 'ser',
+                compat: compatMap[cat] || ['people', 'family', 'things', 'time']
+            });
+
+            const allPreds = getAllBuilderPredicates();
+            safeSetStorage('nihongo.lab1.words.v1', customBuilderWords);
+            builderPredCat = cat;
+            builderPredIdx = allPreds.length - 1;
+            builderAutoAdjustedTopic = ensureTopicCompatibleWithPred(allPreds[builderPredIdx]);
+            builderPredSearch = '';
+            builderOnlyMarked = false;
+            builderShowCustomForm = false;
+            renderLaboratorio();
+        }
+
+        function randomizeBuilder() {
+            builderAutoAdjustedTopic = false;
+            const allPreds = getAllBuilderPredicates();
+            const forms = ['aff', 'neg', 'past', 'pastNeg', 'ques', 'pastQues'];
+            const tIdx = Math.floor(Math.random() * BUILDER_TOPICS.length);
+            const topic = BUILDER_TOPICS[tIdx];
+
+            const compatible = allPreds
+                .map((p, idx) => ({ p, idx }))
+                .filter(x => topic.omitted || !Array.isArray(x.p.compat) || x.p.compat.includes(topic.cat));
+            const pool = compatible.length > 0 ? compatible : allPreds.map((p, idx) => ({ p, idx }));
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+            builderTopicIdx = tIdx;
+            builderTopicCat = topic.cat;
+            builderPredIdx = chosen.idx;
+            builderPredCat = chosen.p.cat;
+            builderPredSearch = '';
+            builderOnlyMarked = false;
+            builderForm = forms[Math.floor(Math.random() * forms.length)];
+
+            renderLaboratorio();
+        }
+
+        /* -------------------------------------------------------------------
+           7. RENDERIZAÇÃO DA INTERFACE DO LABORATÓRIO INTERATIVO DE FRASES
+           ------------------------------------------------------------------- */
+
+        function renderLaboratorio(filterOnly = false) {
+            const container = document.getElementById('laboratorioContainer');
+            if (!container) return;
+            const draft = [...container.querySelectorAll('[id^="customBuilder"]')].map(el => [el.id, el.value]);
+            const prevList = container.querySelector('#builderPredGrid');
+            const lastScroll = prevList?.scrollTop;
+            const active = document.activeElement;
+            const key = container.contains(active) ? active.getAttribute('onclick') : null;
+            const allPreds = getAllBuilderPredicates();
+            const topic = BUILDER_TOPICS[builderTopicIdx] || BUILDER_TOPICS[0];
+            const pred = allPreds[builderPredIdx] || allPreds[0];
+
+            const endings = {
+                aff: { jp: 'です。', romaji: 'desu.', label: 'Presente • Afirmativa' },
+                neg: { jp: 'じゃない です。', romaji: 'janai desu.', label: 'Presente • Negativa' },
+                past: { jp: 'でした。', romaji: 'deshita.', label: 'Passado • Afirmativa' },
+                pastNeg: { jp: 'じゃなかった です。', romaji: 'janakatta desu.', label: 'Passado • Negativa' },
+                ques: { jp: 'です か。', romaji: 'desu ka.', label: 'Presente • Pergunta' },
+                pastQues: { jp: 'でした か。', romaji: 'deshita ka.', label: 'Passado • Pergunta' }
+            };
+
+            const endObj = endings[builderForm] || endings.aff;
+            const builtJp = topic.omitted
+                ? `${pred.jp} ${endObj.jp}`
+                : `${topic.jp} は ${pred.jp} ${endObj.jp}`;
+            const builtJpHighlighted = topic.omitted
+                ? `${escapeHtmlAttr(pred.jp)} ${endObj.jp}`
+                : `${escapeHtmlAttr(topic.jp)} <span class="text-rose-300">は</span> ${escapeHtmlAttr(pred.jp)} ${endObj.jp}`;
+            const builtRomaji = topic.omitted
+                ? `${pred.romaji.charAt(0).toUpperCase() + pred.romaji.slice(1)} ${endObj.romaji}`
+                : `${topic.romaji} wa ${pred.romaji} ${endObj.romaji}`;
+            const builtPt = formatBuilderNaturalPortuguese(topic, pred, builderForm);
+
+            const filteredTopics = BUILDER_TOPICS
+                .map((item, idx) => ({ item, idx }))
+                .filter(x => x.item.cat === builderTopicCat);
+
+            const qSearch = builderPredSearch.trim().toLowerCase();
+            const filteredPreds = allPreds
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item, idx }) => {
+                    if (builderOnlyMarked && !markedBuilderPreds.has(idx)) return false;
+                    if (qSearch) {
+                        return (
+                            item.jp.toLowerCase().includes(qSearch) ||
+                            item.romaji.toLowerCase().includes(qSearch) ||
+                            item.pt.toLowerCase().includes(qSearch)
+                        );
+                    }
+                    return builderOnlyMarked || item.cat === builderPredCat;
+                });
+
+
+            const totalCombinations = (6 * BUILDER_TOPICS.reduce((sum,t) =>
+                sum + allPreds.filter(p => t.omitted || p.compat.includes(t.cat)).length,0)).toLocaleString('pt-BR');
+            const content = `<article class="space-y-4">
+                    <!-- Barra Superior de Arsenal, Sorteio e Adição -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-neutral-100 border border-sumi-line rounded-2xl px-4 py-2.5">
+                        <div class="text-xs font-extrabold text-sumi">
+                            <span class="text-aka">${BUILDER_TOPICS.length} tópicos</span> · <span class="text-aka">${allPreds.length} palavras</span> · <span class="text-aka">6 formas</span> · <span>${totalCombinations} combinações compatíveis</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                type="button"
+                                onclick="randomizeBuilder()"
+                                class="px-3 py-1.5 rounded-xl bg-sumi hover:bg-aka text-white text-xs font-extrabold transition"
+                            >
+                                Sortear frase
+                            </button>
+                            <button
+                                type="button"
+                                onclick="toggleBuilderCustomForm()"
+                                class="px-3 py-1.5 rounded-xl border-2 border-sumi bg-white hover:bg-aka-light text-sumi text-xs font-extrabold transition"
+                            >
+                                ${builderShowCustomForm ? '✕ Fechar' : '+ Nova palavra'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Formulário Opcional para Adicionar Palavra ao Arsenal -->
+                    ${builderShowCustomForm ? `
+                        <div class="p-4 rounded-2xl border-2 border-aka bg-aka-light/40 space-y-3">
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-aka">Adicionar palavra personalizada</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <input id="customBuilderJp" type="text" placeholder="Japonês (ex: けんちくか)" class="px-3 py-2 rounded-xl border-2 border-sumi bg-white font-jp text-xs font-bold" />
+                                <input id="customBuilderRomaji" type="text" placeholder="Romaji (ex: kenchikuka)" class="px-3 py-2 rounded-xl border-2 border-sumi bg-white text-xs font-bold" />
+                                <input id="customBuilderPt" type="text" placeholder="Português (ex: arquiteto)" class="px-3 py-2 rounded-xl border-2 border-sumi bg-white text-xs font-bold" />
+                                <select id="customBuilderCat" class="px-3 py-2 rounded-xl border-2 border-sumi bg-white text-xs font-extrabold text-sumi">
+                                    <option value="roles">Categoria: Profissões</option>
+                                    <option value="nations">Categoria: Nacionalidades</option>
+                                    <option value="states">Categoria: Estados (な)</option>
+                                    <option value="objects">Categoria: Objetos</option>
+                                    <option value="places">Categoria: Lugares</option>
+                                    <option value="timeInfo">Categoria: Tempo e clima</option>
+                                </select>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="button" onclick="addCustomBuilderWord()" class="px-4 py-2 rounded-xl bg-aka hover:bg-aka-dark text-white text-xs font-extrabold shadow-[2px_2px_0px_#111111] transition">
+                                    Salvar palavra
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Grade de 3 Colunas (Tópico | Vocabulário | Terminação) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <!-- COLUNA 1: TÓPICO -->
+                        <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
+                            <span class="block text-xs font-extrabold uppercase text-sumi">1. Tópico (<span class="font-jp text-aka">～は</span>)</span>
+                            <div class="flex flex-wrap gap-1">
+                                ${[
+                                    { id: 'people', label: 'Pessoas' },
+                                    { id: 'family', label: 'Família' },
+                                    { id: 'things', label: 'Coisas e lugares' },
+                                    { id: 'time', label: 'Tempo e omissão' }
+                                ].map(tab => `
+                                    <button type="button" onclick="setBuilderTopicCat('${tab.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${builderTopicCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}">
+                                        ${tab.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 max-h-64 overflow-y-auto pr-0.5">
+                                ${filteredTopics.map(({ item, idx }) => `
+                                    <button type="button" onclick="setBuilderTopic(${idx})" class="p-2.5 rounded-xl border-2 text-left transition ${idx === builderTopicIdx ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
+                                        <div class="font-jp text-xs font-black [overflow-wrap:anywhere]">${escapeHtmlAttr(item.jp)}</div>
+                                        <div class="text-[10px] opacity-80 leading-tight mt-0.5 [overflow-wrap:anywhere]">${escapeHtmlAttr(item.pt)}</div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- COLUNA 2: INFORMAÇÃO / VOCABULÁRIO -->
+                        <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase text-sumi">2. Informação / Vocabulário</span>
+                                <button
+                                    type="button"
+                                    onclick="toggleBuilderOnlyMarked()"
+                                    class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold border transition ${builderOnlyMarked ? 'bg-aka text-white border-aka' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
+                                >
+                                    ★ Favoritas (${markedBuilderPreds.size})
+                                </button>
+                            </div>
+                            <input
+                                type="text"
+                                value="${escapeHtmlAttr(builderPredSearch)}"
+                                oninput="filterBuilderPreds(this.value)"
+                                placeholder="Buscar em japonês, romaji ou português"
+                                class="w-full px-3 py-1.5 rounded-xl border border-sumi-line focus:border-aka focus:outline-none bg-white text-xs font-medium"
+                            />
+                            <div class="flex flex-wrap gap-1">
+                                ${[
+                                    { id: 'roles', label: 'Profissões' },
+                                    { id: 'nations', label: 'Nacionalidades' },
+                                    { id: 'states', label: 'Estados (な)' },
+                                    { id: 'objects', label: 'Objetos' },
+                                    { id: 'places', label: 'Lugares' },
+                                    { id: 'timeInfo', label: 'Tempo e clima' }
+                                ].map(tab => `
+                                    <button type="button" onclick="setBuilderPredCat('${tab.id}')" class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${!qSearch && !builderOnlyMarked && builderPredCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}">
+                                        ${tab.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div id="builderPredGrid" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-0.5">
+                                ${filteredPreds.length === 0 ? `
+                                    <div class="col-span-2 p-3 text-center text-xs text-sumi-muted bg-white rounded-xl border border-dashed border-sumi-line">
+                                        ${builderOnlyMarked && !markedBuilderPreds.size ? 'Nenhuma palavra favoritada ainda. Clique na estrela ☆ de qualquer item.' : 'Nenhuma palavra encontrada.'}
+                                    </div>
+                                ` : filteredPreds.map(({ item, idx }) => {
+                                    const isSel = idx === builderPredIdx;
+                                    const isStar = markedBuilderPreds.has(idx);
+                                    return `
+                                        <div
+                                            role="button"
+                                            tabindex="0" onkeydown="if(event.target===this && (event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}"
+                                            onclick="setBuilderPred(${idx})"
+                                            class="p-2 rounded-xl border-2 text-left transition cursor-pointer flex items-start justify-between gap-1 ${isSel ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
+                                        >
+                                            <div class="min-w-0">
+                                                <div class="font-jp text-xs font-black [overflow-wrap:anywhere]">${escapeHtmlAttr(item.jp)}</div>
+                                                <div class="text-[10px] opacity-80 leading-tight mt-0.5 [overflow-wrap:anywhere]">${escapeHtmlAttr(item.pt)}</div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onclick="toggleBuilderMarked(${idx}, event)"
+                                                aria-pressed="${isStar}" aria-label="Favoritar ${escapeHtmlAttr(item.pt)}" title="Favoritar palavra"
+                                                class="text-base shrink-0 px-1 rounded ${isStar ? 'text-aka font-black' : 'opacity-80'}"
+                                            >
+                                                ${isStar ? '★' : '☆'}
+                                            </button>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                                    <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
+                                        <div class="text-xs font-extrabold uppercase text-sumi">3. Tempo & Polaridade (<span class="font-jp text-aka">です</span>)</div>
+
+                                        <div class="space-y-1.5">
+                                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sumi-muted">Presente (Agora)</div>
+                                            <div class="grid grid-cols-1 gap-1.5">
+                                                ${[
+                                                    { id: 'aff', jp: 'です', label: 'Afirmativa (é / sou)' },
+                                                    { id: 'neg', jp: 'じゃない です', label: 'Negativa (não é / não sou)' },
+                                                    { id: 'ques', jp: 'です か', label: 'Pergunta (é...?)' }
+                                                ].map(f => `
+                                                    <button type="button" onclick="setBuilderForm('${f.id}')" class="px-3 py-2 rounded-xl border-2 text-left flex items-center justify-between gap-2 transition ${builderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
+                                                        <span class="font-jp text-xs font-black [word-break:keep-all] shrink-0">${f.jp}</span>
+                                                        <span class="text-[11px] font-bold opacity-90">${f.label}</span>
+                                                    </button>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-1.5 pt-1 border-t border-sumi-line">
+                                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sumi-muted">Passado (Era / Foi / Estava)</div>
+                                            <div class="grid grid-cols-1 gap-1.5">
+                                                ${[
+                                                    { id: 'past', jp: 'でした', label: 'Passado Afirm. (era / estava)' },
+                                                    { id: 'pastNeg', jp: 'じゃなかった です', label: 'Passado Neg. (não era / não estava)' },
+                                                    { id: 'pastQues', jp: 'でした か', label: 'Passado Perg. (era...?)' }
+                                                ].map(f => `
+                                                    <button type="button" onclick="setBuilderForm('${f.id}')" class="px-3 py-2 rounded-xl border-2 text-left flex items-center justify-between gap-2 transition ${builderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
+                                                        <span class="font-jp text-xs font-black [word-break:keep-all] shrink-0">${f.jp}</span>
+                                                        <span class="text-[11px] font-bold opacity-90">${f.label}</span>
+                                                    </button>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                    <!-- Aviso de Ajuste Automático de Tópico -->
+                    ${builderAutoAdjustedTopic ? `
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
+                            💡 <strong>Tópico ajustado automaticamente:</strong> Como você escolheu <strong>${escapeHtmlAttr(pred.jp)}</strong> (${escapeHtmlAttr(pred.pt)}), ajustamos o tópico para <strong>${escapeHtmlAttr(topic.jp)}</strong> (${escapeHtmlAttr(topic.pt)}) para a frase fazer sentido natural!
+                        </div>
+                    ` : ''}
+
+                    <!-- Cartão Escuro com a Frase Gerada e Botão de Áudio -->
+                    <div aria-live="polite" class="[overflow-wrap:anywhere] p-5 rounded-2xl bg-sumi text-white border-2 border-sumi shadow-[4px_4px_0px_#BC002D] space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka px-2.5 py-0.5 rounded-full">
+                                Frase Gerada • ${endObj.label}
+                            </span>
+
+                            <button type="button" id="labSpeak" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition bg-neutral-800 hover:bg-aka text-white border-neutral-600">
+                                <span class="audio-bars"><span></span><span></span><span></span></span>
+                                <span>Ouvir frase</span>
+                            </button>
+                        </div>
+                        <div class="font-jp text-2xl sm:text-3xl font-black text-white pt-1 [word-break:keep-all]">${builtJpHighlighted}</div>
+                        <div class="text-xs sm:text-sm font-bold text-rose-300">${escapeHtmlAttr(builtRomaji)}</div>
+                        <div class="text-xs sm:text-sm font-semibold text-neutral-100 pt-1.5 border-t border-neutral-800">${escapeHtmlAttr(builtPt)}</div>
+                    </div>
+                </article>
+            `;
+
+            if (filterOnly) {
+                const template = document.createElement('template');
+                template.innerHTML = content;
+                const tabs = '[onclick^="setBuilderPredCat"]';
+                container.querySelector(tabs).parentElement.replaceWith(template.content.querySelector(tabs).parentElement);
+                document.getElementById('builderPredGrid').replaceWith(template.content.querySelector('#builderPredGrid'));
+                return;
+            }
+            container.innerHTML = content;
+            document.getElementById('labSpeak').onclick = function () {
+                speakJapanese(builtJp, builtRomaji, this);
+            };
+            for (const [id,value] of draft) {
+                const el = document.getElementById(id);
+                if (el) el.value = value;
+            }
+            if (key) {
+                const next = [...container.querySelectorAll('[onclick]')].find(el => el.getAttribute('onclick') === key);
+                next?.focus({preventScroll:true});
+            }
+            for (const list of container.querySelectorAll('.overflow-y-auto')) {
+                if (list.id === 'builderPredGrid' && key?.startsWith('toggleBuilderMarked')) {
+                    list.scrollTop = lastScroll || 0;
+                    continue;
+                }
+                const selected = list.querySelector('.bg-sumi');
+                if (selected) list.scrollTop = selected.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight-selected.offsetHeight)/2;
+            }
         }
 
         function setDai01Register(mode) {
@@ -2497,25 +3127,6 @@
 
         function selectDai01ContrastScenario(idx) {
             dai01ContrastScenarioIdx = idx;
-            if (currentLessonIndex !== null) {
-                renderActiveLessonStage(currentLessonIndex);
-            }
-        }
-
-        function setDai01BuilderOption(type, val) {
-            if (type === 'topic') dai01BuilderTopicIdx = val;
-            if (type === 'pred') dai01BuilderPredIdx = val;
-            if (type === 'form') dai01BuilderForm = val;
-            if (type === 'topicCat') {
-                dai01BuilderTopicCat = val;
-                const firstInCat = DAI01_BUILDER_TOPICS.findIndex(t => t.cat === val);
-                if (firstInCat >= 0) dai01BuilderTopicIdx = firstInCat;
-            }
-            if (type === 'predCat') {
-                dai01BuilderPredCat = val;
-                const firstInCat = DAI01_BUILDER_PREDICATES.findIndex(p => p.cat === val);
-                if (firstInCat >= 0) dai01BuilderPredIdx = firstInCat;
-            }
             if (currentLessonIndex !== null) {
                 renderActiveLessonStage(currentLessonIndex);
             }
@@ -2822,46 +3433,6 @@
                 }
             ];
 
-            const bTopic = DAI01_BUILDER_TOPICS[dai01BuilderTopicIdx] || DAI01_BUILDER_TOPICS[0];
-            const bPred = DAI01_BUILDER_PREDICATES[dai01BuilderPredIdx] || DAI01_BUILDER_PREDICATES[0];
-            let bEndJp = 'です。';
-            let bEndRomaji = 'desu.';
-            let bFormLabel = 'Presente • Afirmativa';
-
-            if (dai01BuilderForm === 'neg') {
-                bEndJp = 'じゃない です。';
-                bEndRomaji = 'janai desu.';
-                bFormLabel = 'Presente • Negativa';
-            } else if (dai01BuilderForm === 'past') {
-                bEndJp = 'でした。';
-                bEndRomaji = 'deshita.';
-                bFormLabel = 'Passado • Afirmativa';
-            } else if (dai01BuilderForm === 'pastNeg') {
-                bEndJp = 'じゃなかった です。';
-                bEndRomaji = 'janakatta desu.';
-                bFormLabel = 'Passado • Negativa';
-            } else if (dai01BuilderForm === 'ques') {
-                bEndJp = 'です か。';
-                bEndRomaji = 'desu ka.';
-                bFormLabel = 'Presente • Pergunta';
-            } else if (dai01BuilderForm === 'pastQues') {
-                bEndJp = 'でした か。';
-                bEndRomaji = 'deshita ka.';
-                bFormLabel = 'Passado • Pergunta';
-            }
-
-            const builtJp = bTopic.omitted
-                ? `${bPred.jp} ${bEndJp}`
-                : `${bTopic.jp} は ${bPred.jp} ${bEndJp}`;
-            const builtRomaji = bTopic.omitted
-                ? `${bPred.romaji} ${bEndRomaji}`
-                : `${bTopic.romaji} wa ${bPred.romaji} ${bEndRomaji}`;
-            const builtPt = formatDai01NaturalPortuguese(bTopic, bPred, dai01BuilderForm);
-
-            const showTimeWarning = bTopic.isTime && bPred.cat !== 'states';
-            const filteredTopics = DAI01_BUILDER_TOPICS.map((item, idx) => ({ item, idx })).filter(x => x.item.cat === dai01BuilderTopicCat);
-            const filteredPreds = DAI01_BUILDER_PREDICATES.map((item, idx) => ({ item, idx })).filter(x => x.item.cat === dai01BuilderPredCat);
-
             return [
                 {
                     stepLabel: '1. は (WA) e です (DESU)',
@@ -3064,121 +3635,14 @@
                                 </div>
                             </div>
 
+                            <div id="labParte04">
                             <!-- TÍTULO GRANDE CENTRALIZADO DO BLOCO 4 -->
                             ${renderModuleSectionDivider(
                                 'Parte 04 • Prática Guiada',
                                 'Laboratório de Construção de Frases',
-                                'Escolha o tópico (pronomes, nomes ou omissão), o vocabulário e o tempo verbal (afirmativa, negativa ou pergunta).'
+                                'Escolha um tópico, uma palavra e uma forma de です. A frase muda a cada escolha.'
                             )}
-
-                            <div class="space-y-4">
-                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                                    <!-- COLUNA 1: TÓPICO (PRONOMES / NOMES / OMISSÃO) -->
-                                    <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-extrabold uppercase text-sumi">1. Tópico (<span class="font-jp text-aka">～は</span>)</span>
-                                        </div>
-                                        <div class="flex flex-wrap gap-1">
-                                            ${[
-                                                { id: 'pronouns', label: 'Pronomes' },
-                                                { id: 'names', label: 'Nomes & Tempo' },
-                                                { id: 'omit', label: 'Omitir (∅)' }
-                                            ].map(tab => `
-                                                <button type="button" onclick="setDai01BuilderOption('topicCat', '${tab.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${dai01BuilderTopicCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}">
-                                                    ${tab.label}
-                                                </button>
-                                            `).join('')}
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-1.5">
-                                            ${filteredTopics.map(({ item, idx }) => `
-                                                <button type="button" onclick="setDai01BuilderOption('topic', ${idx})" class="p-2.5 rounded-xl border-2 text-left transition ${idx === dai01BuilderTopicIdx ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
-                                                    <div class="font-jp text-xs font-black">${item.jp}</div>
-                                                    <div class="text-[10px] opacity-80 leading-tight mt-0.5">${item.pt}</div>
-                                                </button>
-                                            `).join('')}
-                                        </div>
-                                    </div>
-
-                                    <!-- COLUNA 2: VOCABULÁRIO EXPANDIDO -->
-                                    <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-extrabold uppercase text-sumi">2. Informação / Vocabulário</span>
-                                        </div>
-                                        <div class="flex flex-wrap gap-1">
-                                            ${[
-                                                { id: 'roles', label: 'Profissões' },
-                                                { id: 'nations', label: 'Países' },
-                                                { id: 'states', label: 'Estados (な)' }
-                                            ].map(tab => `
-                                                <button type="button" onclick="setDai01BuilderOption('predCat', '${tab.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${dai01BuilderPredCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}">
-                                                    ${tab.label}
-                                                </button>
-                                            `).join('')}
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-1.5">
-                                            ${filteredPreds.map(({ item, idx }) => `
-                                                <button type="button" onclick="setDai01BuilderOption('pred', ${idx})" class="p-2.5 rounded-xl border-2 text-left transition ${idx === dai01BuilderPredIdx ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
-                                                    <div class="font-jp text-xs font-black">${item.jp}</div>
-                                                    <div class="text-[10px] opacity-80 leading-tight mt-0.5">${item.pt}</div>
-                                                </button>
-                                            `).join('')}
-                                        </div>
-                                    </div>
-
-                                    <!-- COLUNA 3: TEMPOS VERBAIS (PRESENTE & PASSADO: AFIRM / NEG / PERG) -->
-                                    <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
-                                        <div class="text-xs font-extrabold uppercase text-sumi">3. Tempo & Polaridade (<span class="font-jp text-aka">です</span>)</div>
-
-                                        <div class="space-y-1.5">
-                                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sumi-muted">Presente (Agora)</div>
-                                            <div class="grid grid-cols-1 gap-1.5">
-                                                ${[
-                                                    { id: 'aff', jp: 'です', label: 'Afirmativa (é / sou)' },
-                                                    { id: 'neg', jp: 'じゃない です', label: 'Negativa (não é / não sou)' },
-                                                    { id: 'ques', jp: 'です か', label: 'Pergunta (é...?)' }
-                                                ].map(f => `
-                                                    <button type="button" onclick="setDai01BuilderOption('form', '${f.id}')" class="px-3 py-2 rounded-xl border-2 text-left flex items-center justify-between gap-2 transition ${dai01BuilderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
-                                                        <span class="font-jp text-xs font-black">${f.jp}</span>
-                                                        <span class="text-[11px] font-bold opacity-90">${f.label}</span>
-                                                    </button>
-                                                `).join('')}
-                                            </div>
-                                        </div>
-
-                                        <div class="space-y-1.5 pt-1 border-t border-sumi-line">
-                                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sumi-muted">Passado (Era / Foi / Estava)</div>
-                                            <div class="grid grid-cols-1 gap-1.5">
-                                                ${[
-                                                    { id: 'past', jp: 'でした', label: 'Passado Afirm. (era / estava)' },
-                                                    { id: 'pastNeg', jp: 'じゃなかった です', label: 'Passado Neg. (não era / não estava)' },
-                                                    { id: 'pastQues', jp: 'でした か', label: 'Passado Perg. (era...?)' }
-                                                ].map(f => `
-                                                    <button type="button" onclick="setDai01BuilderOption('form', '${f.id}')" class="px-3 py-2 rounded-xl border-2 text-left flex items-center justify-between gap-2 transition ${dai01BuilderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
-                                                        <span class="font-jp text-xs font-black">${f.jp}</span>
-                                                        <span class="text-[11px] font-bold opacity-90">${f.label}</span>
-                                                    </button>
-                                                `).join('')}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                ${showTimeWarning ? `
-                                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
-                                        💡 <strong>Dica de sentido:</strong> Você combinou um tópico de tempo (<strong>${bTopic.jp}</strong>) com uma profissão/nacionalidade. Experimente escolher um <strong>Pronome</strong> ou <strong>Nome</strong> na Coluna 1, ou um <strong>Estado (な)</strong> como <span class="font-jp">げんき</span> / <span class="font-jp">しずか</span> na Coluna 2!
-                                    </div>
-                                ` : ''}
-
-                                <!-- Resultado Gerado -->
-                                <div class="p-5 rounded-2xl bg-sumi text-white border-2 border-sumi shadow-[4px_4px_0px_#BC002D] space-y-2">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka px-2.5 py-0.5 rounded-full">Frase Gerada • ${bFormLabel}</span>
-                                        ${audioBtn(builtJp, builtRomaji, 'Ouvir frase', true)}
-                                    </div>
-                                    <div class="font-jp text-2xl sm:text-3xl font-black text-white pt-1">${builtJp}</div>
-                                    <div class="text-xs sm:text-sm font-bold text-rose-300">${builtRomaji}</div>
-                                    <div class="text-xs sm:text-sm font-semibold text-neutral-100 pt-1.5 border-t border-neutral-800">${builtPt}</div>
-                                </div>
+                            <div id="laboratorioContainer"></div>
                             </div>
                         </div>
                     `
@@ -4303,6 +4767,7 @@
                 </div>
             `;
 
+            if (lesson.id === 'dai-01') renderLaboratorio();
             if (lesson.id === 'dai-01' && (lessonViewAllMode || currentLessonStep === 4)) {
                 renderDai01MultiQuiz(idx);
             }
