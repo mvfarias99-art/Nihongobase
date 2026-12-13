@@ -167,6 +167,30 @@
             100% { height: 12px; }
         }
     </style>
+<style>
+#lessonContainer .dkTitle,.dkPanel,.dkBlack{padding:clamp(15px,2vw,24px);border-radius:20px;border:2px solid #111;min-width:0}
+.dkTitle{text-align:center;background:#f7f7f7;box-shadow:3px 3px #111}
+.dkTitle h3{font-size:clamp(23px,3vw,36px);font-weight:900;letter-spacing:-.04em}
+.dkTitle p,.dkNote{font-size:14px;font-weight:600}
+.dkTag,.dkRed,.dkLight{display:inline-block;font-size:12px;font-weight:800;border-radius:11px;padding:8px 13px;line-height:1.4}
+.dkTag,.dkRed{background:#bc002d;color:white}
+.dkTag{text-transform:uppercase;font-size:10px;letter-spacing:.06em;border-radius:20px;padding:4px 10px}
+.dkLight{border:1px solid #aaa;background:white;color:#111}
+.dkLight:hover,.dkRed:hover{box-shadow:2px 2px #bc002d;border-color:#111}
+.dkPanel h4{font-weight:900;font-size:18px;letter-spacing:-.025em}
+.dkSplit,.dkForm{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.dkForm{margin-top:15px;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));font-size:12px;font-weight:800}
+.dkForm input,.dkForm select{margin-top:4px;background:#fafafa;border:1px solid #ccc;border-radius:10px;width:100%;font-size:14px;padding:9px 7px;font-weight:600}
+.dkBlack{background:#111;color:#fff;box-shadow:4px 4px #bc002d;overflow-wrap:anywhere}
+.dkLine{max-width:100%;text-align:left}
+.dkLine:hover,.dkLine:focus{color:#fda4af}
+.dkBubble,.dkNote{border-radius:15px;padding:14px;background:#fff1f3;border:1px solid #fecdd3}
+.dkBubble{width:78%;background:#fafafa;border-color:#ddd;margin-top:10px}
+.dkB{margin-left:auto;background:#fff1f3;border-color:#fecdd3}
+.dkHide .dkHelp{display:none}
+@media(max-width:900px){.dkSplit{grid-template-columns:100%}.dkBubble{width:94%}}
+@media(max-width:540px){.dkForm{grid-template-columns:100%}.dkForm input,.dkForm select{font-size:16px}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-aka selection:text-white">
 
@@ -1692,11 +1716,11 @@
                         feedbackErr: 'Atenção: embora seja escrita com o hiragana は (ha), na função de partícula ela sempre soa como "wa".'
                     },
                     {
-                        question: '2. Qual frase transforma 「りゅうがくせい です」 ("É intercambista") em pergunta correta?',
+                        question: '2. Qual frase transforma 「りゅうがくせい です」 ("É intercambista") em pergunta com か?',
                         options: ['りゅうがくせい です か。', 'りゅうがくせい です？', 'か りゅうがくせい です。'],
                         correctIndex: 0,
                         feedbackOk: 'Perfeito! Basta colocar か no final da frase e encerrar com o ponto final japonês (。), sem usar "?".',
-                        feedbackErr: 'Em japonês não invertemos palavras nem usamos "?": apenas adicionamos か no final antes do ponto (。).'
+                        feedbackErr: 'Para praticar a forma polida desta lição, coloque か depois de です e finalize com 。'
                     },
                     {
                         question: '3. Como dizemos "estudante de japonês" usando Substantivo₁ の Substantivo₂?',
@@ -1709,7 +1733,7 @@
                         question: '4. Para perguntar "Que horas são?" (antes do contador じ), qual forma usamos?',
                         options: ['なに じ です か。', 'なん じ です か。', 'だれ じ です か。'],
                         correctIndex: 1,
-                        feedbackOk: 'Exato! Antes de です ou de contadores (じ, さい, ばん, ねんせい), usamos sempre なん (nan).',
+                        feedbackOk: 'Exato! Nos exemplos com です, じ, さい, ばん e ねんせい desta lição, usamos なん (nan).',
                         feedbackErr: 'Lembre-se da regra visual: antes de contadores como じ (horas) ou さい (idade), "o quê/qual" vira なん.'
                     }
                 ]
@@ -3388,6 +3412,10 @@
             if (aJp) aJp.innerHTML = sc.answerJp;
             if (aRom) aRom.textContent = sc.answerRomaji;
             if (aPt) aPt.textContent = sc.answerPt;
+            for (const [el,rom] of [[qJp,sc.questionRomaji],[aJp,sc.answerRomaji]]) {
+                const btn=el?.parentElement.querySelector('button');
+                if(btn) btn.onclick=()=>speakJapanese(el.textContent,rom,btn);
+            }
         }
 
         function toggleTheoryDrawer(drawerId, btnEl) {
@@ -3398,6 +3426,134 @@
             if (btnEl) {
                 btnEl.textContent = isHidden ? '▲ Ocultar leitura detalhada' : '📖 Prefere ler a explicação completa?';
             }
+        }
+
+        // Lição 01 • Conversação e prática guiada
+        const dk = {
+          name:'ペドロ', rom:'Pedro', age:24, nation:0, role:0, num:24, answer:0, prompt:0, mo:1, scores:{},
+          nations:[['ブラジルじん','Burajirujin','Brasil','Sou do Brasil.'],['にほんじん','Nihonjin','Japão','Sou do Japão.'],['ポルトガルじん','Porutogarujin','Portugal','Sou de Portugal.'],['メキシコじん','Mekishikojin','México','Sou do México.'],['アメリカじん','Amerikajin','Estados Unidos','Sou dos Estados Unidos.']],
+          jobs:[['えいごのきょうし','Eigo no kyoushi','Professor(a) de inglês'],['がくせい','Gakusei','Estudante'],['いしゃ','Isha','Médico(a)'],['エンジニア','Enjinia','Engenheiro(a)'],['かいしゃいん','Kaishain','Funcionário(a) de empresa'],['だいがくせい','Daigakusei','Universitário(a)']],
+          prompts:[['がくせい','Gakusei','estudante'],['ブラジルじん','Burajirujin','brasileiro(a)'],['いしゃ','Isha','médico(a)']]
+        };
+        function dkNumber(n, age=false) {
+          if(age && n===20) return ['はたち','hatachi'];
+          if(n===100) return ['ひゃく','hyaku'];
+          const j=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];
+          const r=['','ichi','ni','san','yon','go','roku','nana','hachi','kyuu'];
+          const d=Math.floor(n/10), u=n%10;
+          const stem = a=> d>1?a[d]:'';
+          if(!age) return [stem(j)+(d?'じゅう':'')+j[u],stem(r)+(d?'juu':'')+r[u]];
+          return [stem(j)+(d&&u?'じゅう':'')+({0:'じゅっさい',1:'いっさい',8:'はっさい'}[u]||j[u]+'さい'),
+                  stem(r)+(d&&u?'juu':'')+({0:'jussai',1:'issai',8:'hassai'}[u]||r[u]+'sai')];
+        }
+        DAI01_AGE_TABLE.splice(10,0,...Array.from({length:8},(_,i)=>{
+          const n=i+11,[hira,romaji]=dkNumber(n,true);
+          return {age:n+' anos',kanji:'十'+'一二三四五六七八'[i]+'歳',hira,romaji,exception:n===11||n===18,note:'10 + '+(n-10)+' + さい'};
+        }));
+        DAI01_QWORD_SCENARIOS.push(
+          {label:'Quem',qWord:'だれ',reading:'dare',rule:'Pergunte pela identidade de alguém',questionJp:'あの ひと は だれ です か。',questionRomaji:'Ano hito wa dare desu ka.',questionPt:'Quem é aquela pessoa?',answerJp:'たなかさん です。',answerRomaji:'Tanaka-san desu.',answerPt:'É o Sr. Tanaka.'},
+          {label:'Quem • polido',qWord:'どなた',reading:'donata',rule:'Forma mais respeitosa de perguntar quem é',questionJp:'あの かた は どなた です か。',questionRomaji:'Ano kata wa donata desu ka.',questionPt:'Quem é aquele senhor?',answerJp:'やまだせんせい です。',answerRomaji:'Yamada-sensei desu.',answerPt:'É o professor Yamada.'},
+          {label:'Onde',qWord:'どこ',reading:'doko',rule:'Pergunte pelo lugar',questionJp:'がっこう は どこ です か。',questionRomaji:'Gakkou wa doko desu ka.',questionPt:'Onde fica a escola?',answerJp:'ここ です。',answerRomaji:'Koko desu.',answerPt:'Fica aqui.'});
+        const dkQuiz=[
+          ['Tanaka também é estudante. Complete たなかさん ___ がくせいです。',['の','か','も'],2,'も inclui Tanaka na mesma situação.'],
+          ['Confirme que você é estudante ao ouvir がくせいですか。',['はい、そうです。','いいえ、ちがいます。','なんさいですか。'],0,'はい confirma. そうです significa “é isso mesmo”.'],
+          ['Qual é a forma mais respeitosa de perguntar “quem”?',['どこ','どなた','なんじ'],1,'どなた é mais polido que だれ.'],
+          ['Como se diz 20 anos?',['にじゅうじ','にじゅう','はたち'],2,'A idade de 20 anos tem uma leitura especial.'],
+          ['Qual opção representa 21h?',['ごご くじ','ごぜん くじ','ごご しちじ'],0,'ごご indica o período após o meio-dia e くじ corresponde a nove horas.'],
+          ['Qual frase significa “Eu não era estudante”?',['がくせいです。','がくせいじゃなかったです。','がくせいでした。'],1,'じゃなかったです combina passado e negação.'],
+          ['Que idade você ouviu?',['18 anos','28 anos','20 anos'],1,'にじゅう é 20 e はっさい indica 8 anos.','にじゅうはっさいです。'],
+          ['Que horário você ouviu?',['7h30','16h30','19h30'],2,'ごご indica PM, しちじ indica sete e はん acrescenta meia hora.','ごごしちじはんです。'],
+          ['Qual é a profissão da pessoa?',['Professor de inglês','Médico','Estudante'],0,'えいご significa inglês e きょうし significa professor.','えいごのきょうしです。']
+        ];
+        dkQuiz.forEach(([question,options,correctIndex,why,sound],i)=>LESSONS_DATA[0].quizzes.push({
+          question:(i+5)+'. '+question,options,correctIndex,feedbackOk:why,feedbackErr:why,sound
+        }));
+        function dkListen(i,button){
+          const q=LESSONS_DATA[0].quizzes[i];
+          speakJapanese(q.sound,'Escuta • Questão '+(i+1),button);
+          document.getElementById('nowPlayingJp').textContent='Ouça e escolha uma alternativa';
+        }
+        function dkGrade(){
+          const box=document.getElementById('dkScore');
+          if(box) box.textContent=Object.values(dk.scores).filter(Boolean).length+' acertos em '+Object.keys(dk.scores).length+' respostas • 13 questões';
+        }
+        function dkOpts(arr,selected){return arr.map((x,i)=>`<option value="${i}" ${selected==i?'selected':''}>${x[2]}</option>`).join('')}
+        function dkLines(){
+          const a=dkNumber(+dk.age,true), n=dk.nations[dk.nation], r=dk.jobs[dk.role];
+          return [['はじめまして。','Hajimemashite.','Prazer em conhecer você.'],
+            [(dk.name.trim()||'〇〇')+'です。',(dk.rom.trim()||dk.name.trim()||'…')+' desu.','Meu nome é '+(dk.rom.trim()||dk.name.trim()||'…')+'.'],
+            [n[0]+'です。',n[1]+' desu.',n[3]],
+            [a[0]+'です。',a[1]+' desu.','Tenho '+dk.age+' anos.'],
+            [r[0]+'です。',r[1]+' desu.','Sou '+r[2].toLowerCase()+'.'],
+            ['どうぞよろしくおねがいします。','Douzo yoroshiku onegaishimasu.','Espero que nos demos bem.']];
+        }
+        function dkPlay(btn,i){
+          const rows=i<0?dkLines():[dkLines()[i]];
+          speakJapanese(rows.map(x=>x[0]).join(' '),rows.map(x=>x[1]).join(' '),btn);
+        }
+        function dkUpdate(k,v){
+          dk[k]=v;
+          document.getElementById('dkOutput').innerHTML=dkOutput();
+        }
+        function dkOutput(){
+          const rows=dkLines();
+          return `<div class="flex flex-wrap justify-between gap-2 items-center"><span class="dkTag">自己紹介 • Minha apresentação</span><button class="dkLight" onclick="dkPlay(this,-1)">▶ Ouvir tudo</button></div>
+            <div class="font-jp text-xl sm:text-2xl font-black leading-relaxed my-4">${rows.map((x,i)=>`<button class="dkLine" title="Ouvir esta frase" onclick="dkPlay(this,${i})">${escapeHtmlAttr(x[0])}</button>`).join(' ')}</div>
+            <div class="text-rose-300 font-bold text-sm leading-relaxed">${escapeHtmlAttr(rows.map(x=>x[1]).join(' '))}</div>
+            <div class="border-t border-neutral-700 pt-3 mt-3 text-sm">${escapeHtmlAttr(rows.map(x=>x[2]).join(' '))}</div>`;
+        }
+        function dkConvo(){
+          const dialogue=[
+            ['A','はじめまして。さくらです。おなまえは？','Hajimemashite. Sakura desu. Onamae wa?','Prazer, sou Sakura. Qual é o seu nome?'],
+            ['B','ペドロです。よろしくおねがいします。','Pedoro desu. Yoroshiku onegaishimasu.','Sou Pedro. Muito prazer.'],
+            ['A','ペドロさんは がくせいですか。','Pedoro-san wa gakusei desu ka.','Pedro, você é estudante?'],
+            ['B','いいえ、えいごのきょうしです。','Iie, eigo no kyoushi desu.','Não, sou professor de inglês.'],
+            ['A','わたしも きょうしです。','Watashi mo kyoushi desu.','Também sou professora.']];
+          return `<div class="step-fade space-y-5" id="dkConversation">
+            <div class="dkTitle"><span class="dkTag">Conceito 05 • Conversação</span><h3>Apresente-se em <span class="text-aka">japonês</span></h3><p>Monte sua apresentação, ouça cada frase e tente falar sem ler.</p></div>
+            <div class="dkSplit"><div class="dkPanel"><h4>1. Seu perfil</h4>
+            <div class="dkForm">
+            <label>Nome em japonês<input lang="ja" maxlength="32" placeholder="ペドロ" value="${escapeHtmlAttr(dk.name)}" oninput="dkUpdate('name',this.value)"></label>
+            <label>Nome em letras latinas<input maxlength="32" value="${escapeHtmlAttr(dk.rom)}" oninput="dkUpdate('rom',this.value)"></label>
+            <label>País<select onchange="dkUpdate('nation',this.value)">${dkOpts(dk.nations,dk.nation)}</select></label>
+            <label>Idade<select onchange="dkUpdate('age',this.value)">${Array.from({length:94},(_,i)=>`<option value="${i+6}" ${dk.age==i+6?'selected':''}>${i+6} anos</option>`).join('')}</select></label>
+            <label style="grid-column:1/-1">Ocupação<select onchange="dkUpdate('role',this.value)">${dkOpts(dk.jobs,dk.role)}</select></label></div>
+            <p class="text-xs mt-4">Preencha as duas grafias do nome. Na sua apresentação, use o próprio nome sem さん.</p></div>
+            <div class="dkBlack" id="dkOutput" aria-live="polite">${dkOutput()}</div></div>
+            <div class="dkPanel"><div class="flex flex-wrap justify-between items-center gap-2"><h4>2. Primeiro encontro na escola</h4><button class="dkLight" onclick="this.closest('.dkPanel').classList.toggle('dkHide');this.textContent=this.closest('.dkPanel').classList.contains('dkHide')?'Mostrar apoio':'Ocultar apoio'">Ocultar apoio</button></div>
+            <p class="text-sm my-3">Ouça Sakura e responda no lugar de Pedro. Depois, troquem os papéis.</p>
+            ${dialogue.map(([who,j,r,p])=>`<div class="dkBubble ${who==='B'?'dkB':''}"><div class="flex items-center gap-2 justify-between"><b class="text-aka text-xs">${who==='A'?'SAKURA':'PEDRO'}</b>${audioBtn(j,r)}</div><b class="font-jp">${j}</b><div class="dkHelp text-xs mt-1">${r} · ${p}</div></div>`).join('')}
+            </div>
+            <div class="dkNote"><b>Sua vez</b> · Em 30 segundos, diga seu nome, nacionalidade, idade e ocupação. Pergunte ao colega se ele é estudante. Se tiverem algo em comum, use も.</div></div>`;
+        }
+        function dkMo(){
+          return `<div class="dkPanel" id="dkMo"><h4>Também • も (mo)</h4><p class="text-sm my-3">Sakura é estudante. Compare as duas maneiras de falar sobre Pedro. Nesta estrutura, も substitui は para incluir Pedro na mesma situação.</p>
+          <p class="font-jp font-bold mb-3">さくらさんは がくせいです。 ${audioBtn('さくらさんはがくせいです。','Sakura-san wa gakusei desu.')}</p>
+          ${['は','も'].map((x,i)=>`<button class="${dk.mo===i?'dkRed':'dkLight'}" onclick="dk.mo=${i};document.getElementById('dkMo').outerHTML=dkMo()">${x} · ${i?'Também':'Tópico'}</button>`).join(' ')}
+          <div class="dkNote mt-3"><b class="font-jp text-lg">ペドロさん<span class="text-aka">${dk.mo?'も':'は'}</span> がくせいです。</b> ${audioBtn('ペドロさん'+(dk.mo?'も':'は')+'がくせいです。','Pedoro-san '+(dk.mo?'mo':'wa')+' gakusei desu.')}<p>Pedro ${dk.mo?'também ':''}é estudante.</p></div></div>`;
+        }
+        function dkReply(){
+          const [j,r,p]=dk.prompts[dk.prompt];
+          const opts=[['はい、そうです。','Hai, sou desu.','Sim, isso mesmo.'],['いいえ、ちがいます。','Iie, chigaimasu.','Não, não é isso.'],['はい、'+j+'です。','Hai, '+r.toLowerCase()+' desu.','Sim, sou '+p+'.'],['いいえ、'+j+'じゃないです。','Iie, '+r.toLowerCase()+' janai desu.','Não, não sou '+p+'.']];
+          const [jp,rom,pt]=opts[dk.answer];
+          return `<div class="dkPanel" id="dkReply"><h4>Responda com はい ou いいえ</h4><p class="text-sm my-3">Escolha uma pergunta. Depois, confirme ou negue com uma resposta curta ou completa.</p>
+          <div class="flex flex-wrap gap-2 mb-4">${dk.prompts.map((x,i)=>`<button class="${dk.prompt===i?'dkRed':'dkLight'}" onclick="dk.prompt=${i};document.getElementById('dkReply').outerHTML=dkReply()">${x[2]}</button>`).join('')}</div>
+          <div class="dkSplit"><div><div class="dkNote"><b class="font-jp text-lg">${j}ですか。</b> ${audioBtn(j+'ですか。',r+' desu ka.')}<p>Você é ${p}?</p></div>
+          <div class="grid grid-cols-2 gap-2 mt-3">${['Sim • curta','Não • curta','Sim • completa','Não • completa'].map((x,i)=>`<button class="${dk.answer===i?'dkRed':'dkLight'}" onclick="dk.answer=${i};document.getElementById('dkReply').outerHTML=dkReply()">${x}</button>`).join('')}</div></div>
+          <div class="dkBlack" aria-live="polite"><div class="flex flex-wrap justify-between items-center gap-2"><span class="dkTag">Sua resposta</span>${audioBtn(jp,rom,'Ouvir',true)}</div><p class="font-jp text-xl font-bold my-3">${jp}</p><b class="text-rose-300 text-sm">${rom}</b><p class="text-sm mt-2">${pt}</p></div></div></div>`;
+        }
+        function dkCount(n){
+          dk.num=+n;
+          const [j,r]=dkNumber(+n);
+          return `<b class="text-xl">${n}　${j}</b> ${audioBtn(j,r)}<p>${r} · ${n==100?'uma centena':Math.floor(n/10)+' × 10 + '+n%10}</p>`;
+        }
+        function dkNumbers(){
+          return `<div class="dkPanel" id="dkNumbers"><h4>De 11 a 100</h4>
+          <p class="text-sm my-3">Em 11, diga dez e depois um. Em 24, diga dois, dez e quatro. Mova o controle e toque em Ouvir.</p>
+          <input type="range" min="11" max="100" aria-label="Escolha um número de 11 a 100" style="width:100%;accent-color:#bc002d" value="${dk.num}" oninput="document.getElementById('dkCount').innerHTML=dkCount(this.value)">
+          <div class="dkNote my-3" id="dkCount">${dkCount(dk.num)}</div>
+          <h4>Manhã ou noite?</h4><p class="text-sm my-3">Antes da hora, use ごぜん (gozen) para AM e ごご (gogo) para PM.</p>
+          <div class="grid sm:grid-cols-2 gap-3">${[['09:00','ごぜん','Gozen'],['21:00','ごご','Gogo']].map(([h,j,r])=>`<div class="dkNote"><b>${h}　${j} くじ</b> ${audioBtn(j+'くじです。',r+' kuji desu.')}<p>${r} kuji</p></div>`).join('')}</div></div>`;
         }
 
         function getDai01Steps() {
@@ -3523,7 +3679,7 @@
                                 <div class="p-4 rounded-2xl border border-aka-border bg-aka-light/40 space-y-2">
                                     <h4 class="font-extrabold text-sm text-aka">Por que escrevemos は (ha) e lemos WA?</h4>
                                     <p class="text-xs text-sumi-muted leading-relaxed">
-                                        No japonês antigo, toda a linha <em>ha-hi-fu-he-ho</em> suavizava para <em>wa</em> no meio e no fim das palavras. Na reforma ortográfica de 1946, o caráter tradicional <strong class="font-jp text-sumi">は</strong> foi mantido exclusivamente para a partícula para facilitar a leitura visual das frases.
+                                        Na escrita japonesa, a partícula de tópico conserva a grafia は e se lê “wa”. Compare はな (hana, flor) com はなは (hana wa, quanto à flor).
                                     </p>
                                 </div>
 
@@ -3551,8 +3707,8 @@
                             <!-- TÍTULO GRANDE CENTRALIZADO DO BLOCO 2 -->
                             ${renderModuleSectionDivider(
                                 'Parte 02 • Cópula & Tempos',
-                                'A Cópula <span class="font-jp text-aka">です (DESU)</span> e os 4 Tempos',
-                                'Compare o registro polido (です) com o casual (だ) nos 4 tempos verbais.'
+                                'A Cópula <span class="font-jp text-aka">です (DESU)</span> e as 4 formas básicas',
+                                'Compare o registro polido (です) com o casual (だ) no presente e no passado, na afirmativa e na negativa.'
                             )}
 
                             <div class="space-y-4">
@@ -3635,6 +3791,7 @@
                                 </div>
                             </div>
 
+                            ${dkMo()}
                             <div id="labParte04">
                             <!-- TÍTULO GRANDE CENTRALIZADO DO BLOCO 4 -->
                             ${renderModuleSectionDivider(
@@ -3660,7 +3817,7 @@
                                     Transformando em Perguntas (<span class="font-jp text-aka">～か</span>)
                                 </h3>
                                 <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
-                                    Regra de ouro: basta adicionar か no final da frase com です, sem usar ponto de interrogação "?".
+                                    Na escrita polida desta lição, use か depois de です e finalize com 。 Você também pode encontrar “?” em conversas informais.
                                 </p>
                             </div>
 
@@ -3685,10 +3842,11 @@
                                 </div>
                             </div>
 
+                            ${dkReply()}
                             <!-- Seletor Interativo de Palavras Interrogativas (なん / なんじ / なんさい...) -->
                             <div class="p-4 sm:p-5 rounded-2xl border-2 border-sumi bg-white space-y-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-sumi">Perguntas com 「なん」 (O quê / Qual / Quantos)</span>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-sumi">Palavras interrogativas</span>
                                     <span id="qwordRuleBadge" class="text-[11px] font-extrabold bg-aka-light text-aka border border-aka-border px-2.5 py-0.5 rounded-full">
                                         ${sc.qWord} (${sc.reading}) • ${sc.rule}
                                     </span>
@@ -3739,7 +3897,7 @@
                                     📖 Prefere ler a explicação completa?
                                 </button>
                                 <div id="drawerQWords" class="hidden mt-2.5 p-4 rounded-2xl bg-neutral-50 border border-sumi-line text-xs text-sumi-muted space-y-2 leading-relaxed">
-                                    <p><strong class="text-sumi">Pontuação japonesa:</strong> O ponto final japonês é o círculo pequeno <strong>。</strong> (<em>maru</em>). Não usamos "?" em textos formais em japonês porque a partícula <strong>か</strong> já marca a pergunta.</p>
+                                    <p><strong class="text-sumi">Pontuação japonesa:</strong> O ponto final japonês é o círculo pequeno <strong>。</strong> (<em>maru</em>). Neste modelo, dispensamos "?" porque a partícula <strong>か</strong> já marca a pergunta.</p>
                                     <p><strong class="text-sumi">Quando usar なん vs. なに:</strong> Usamos <strong>なん</strong> (<em>nan</em>) antes de <strong>です</strong> e de contadores como <strong>じ</strong> (horas), <strong>さい</strong> (idade), <strong>ねんせい</strong> (ano escolar) e <strong>ばん</strong>. Já <strong>なに</strong> (<em>nani</em>) aparece em outras posições (ex.: <em>Nani wo tabemasu ka?</em> = O que você vai comer?).</p>
                                 </div>
                             </div>
@@ -3881,6 +4039,7 @@
                                 </div>
                             </div>
 
+                            ${dkNumbers()}
                             <!-- 2) Horas (～じ) com Exceções Destacadas -->
                             <div class="space-y-2.5">
                                 <div class="flex items-center justify-between">
@@ -3987,21 +4146,24 @@
                     `
                 },
                 {
-                    stepLabel: '5. Prática & Quiz',
+                    stepLabel: '5. Conversação', html: dkConvo()
+                }, {
+                    stepLabel: '6. Prática & Quiz',
                     html: `
                         <div class="step-fade space-y-5">
                             <!-- TÍTULO GRANDE CENTRALIZADO -->
                             <div class="py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-2 shadow-[3px_3px_0px_#111111]">
                                 <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
-                                    Conceito 05 • Verificação Rápida
+                                    Conceito 06 • Revisão e escuta
                                 </span>
                                 <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
-                                    Mini-Quiz da <span class="font-jp text-aka">第1課</span>
+                                    Quiz da <span class="font-jp text-aka">第1課</span>
                                 </h3>
                                 <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
-                                    Teste sua compreensão sobre は (wa), perguntas com か, conexão com の e interrogativos com なん.
+                                    Resolva 10 questões de leitura e 3 de escuta. Use a transcrição se o áudio estiver indisponível.
                                 </p>
                             </div>
+                            <div class="dkNote flex items-center justify-between gap-2 flex-wrap"><span id="dkScore" aria-live="polite"></span><button class="dkLight" onclick="dk.scores={};renderDai01MultiQuiz(0)">Recomeçar quiz</button></div>
                             <div id="dai01MultiQuizArea" class="space-y-4"></div>
                         </div>
                     `
@@ -4014,9 +4176,11 @@
             const area = document.getElementById('dai01MultiQuizArea');
             if (!area || !lesson || !Array.isArray(lesson.quizzes)) return;
 
+            dkGrade();
             area.innerHTML = lesson.quizzes.map((q, qIdx) => `
                 <div class="p-4 sm:p-5 rounded-2xl border-2 border-sumi-line bg-white space-y-3">
                     <p class="text-xs sm:text-sm font-extrabold text-sumi">${q.question}</p>
+                    ${q.sound?`<button class="dkRed" onclick="dkListen(${qIdx},this)">▶ Ouvir pergunta ${qIdx+1}</button><details class="text-sm"><summary class="cursor-pointer">Ver transcrição</summary>${q.sound}</details>`:''}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         ${q.options.map((opt, oIdx) => `
                             <button
@@ -4031,6 +4195,12 @@
                     <div id="dai01QuizFeedback-${qIdx}" class="hidden text-xs sm:text-sm font-bold p-3 rounded-xl"></div>
                 </div>
             `).join('');
+            for(const i of Object.keys(dk.scores)){
+                const fb=document.getElementById('dai01QuizFeedback-'+i);
+                const q=lesson.quizzes[i];
+                fb.className='dkNote';
+                fb.textContent=dk.scores[i]?'✓ '+q.feedbackOk:'✕ '+q.feedbackErr;
+            }
         }
 
         function checkDai01QuizAnswer(lessonIndex, qIdx, chosenIdx) {
@@ -4038,6 +4208,8 @@
             const q = lesson && Array.isArray(lesson.quizzes) ? lesson.quizzes[qIdx] : null;
             const fb = document.getElementById(`dai01QuizFeedback-${qIdx}`);
             if (!q || !fb) return;
+            dk.scores[qIdx]=chosenIdx===q.correctIndex;
+            dkGrade();
 
             fb.classList.remove('hidden');
             if (chosenIdx === q.correctIndex) {
@@ -4768,7 +4940,7 @@
             `;
 
             if (lesson.id === 'dai-01') renderLaboratorio();
-            if (lesson.id === 'dai-01' && (lessonViewAllMode || currentLessonStep === 4)) {
+            if (lesson.id === 'dai-01' && (lessonViewAllMode || currentLessonStep === 5)) {
                 renderDai01MultiQuiz(idx);
             }
         }
