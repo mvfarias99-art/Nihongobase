@@ -4,10 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nihongo Base | Portal de Estudos de Japonês</title>
+
     <!-- SEO & Apresentação na Busca / Compartilhamento -->
     <meta name="description" content="Nihongo Base: portal gratuito de estudos de japonês com Hiragana e Katakana interativos, 78 Kanjis N5 com furigana, 12 lições de gramática iniciante e vocabulário cultural." />
     <meta name="robots" content="index, follow" />
     <meta name="author" content="Nihongo Base" />
+    <link rel="canonical" href="https://mvfarias99-art.github.io/Nihongobase/" />
 
     <!-- Open Graph (WhatsApp, Telegram, Facebook, LinkedIn) -->
     <meta property="og:type" content="website" />
@@ -127,6 +129,42 @@
                 opacity: 1;
                 transform: translateY(0);
             }
+        }
+
+        /* Barras animadas nos botões de áudio em japonês */
+        .audio-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 12px;
+            width: 12px;
+        }
+        .audio-bars span {
+            display: block;
+            width: 2.5px;
+            height: 5px;
+            background-color: currentColor;
+            border-radius: 9999px;
+            transition: height 0.15s ease;
+        }
+        .audio-bars span:nth-child(2) {
+            height: 10px;
+        }
+        .audio-bars span:nth-child(3) {
+            height: 7px;
+        }
+        .is-speaking .audio-bars span {
+            animation: soundWave 0.55s ease-in-out infinite alternate;
+        }
+        .is-speaking .audio-bars span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+        .is-speaking .audio-bars span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+        @keyframes soundWave {
+            0% { height: 3px; }
+            100% { height: 12px; }
         }
     </style>
 </head>
@@ -1330,12 +1368,160 @@
     <!-- Notificação Flutuante (Toast) -->
     <div id="toastNotification" class="hidden fixed bottom-5 right-5 z-50 bg-sumi text-white border-2 border-aka px-4 py-3 rounded-2xl shadow-[4px_4px_0px_#BC002D] text-xs sm:text-sm font-extrabold"></div>
 
+    <!-- Barra Flutuante de Reprodução de Áudio em Japonês -->
+    <div id="audioNowPlayingBar" class="hidden fixed bottom-5 left-4 right-4 sm:left-6 sm:right-auto sm:w-96 z-50 bg-sumi text-white border-2 border-aka rounded-2xl p-3.5 shadow-[4px_4px_0px_#BC002D] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-aka animate-ping"></span>
+                Pronúncia em Japonês
+            </div>
+            <div id="nowPlayingJp" class="font-jp text-sm font-black text-white truncate mt-0.5">わたし は がくせい です。</div>
+            <div id="nowPlayingRomaji" class="text-[11px] font-semibold text-neutral-300 truncate">Watashi wa gakusei desu.</div>
+        </div>
+        <button
+            type="button"
+            onclick="stopJapaneseAudio()"
+            class="shrink-0 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-aka text-white text-xs font-extrabold border border-neutral-600 transition"
+        >
+            Parar ■
+        </button>
+    </div>
+
     <!-- ===================================================================
          DADOS E LÓGICA INTERATIVA DO PORTAL
          =================================================================== -->
     <script>
         /* -------------------------------------------------------------------
-           0. PROVÉRBIOS JAPONESES DE INCENTIVO (CAPA)
+           0. SÍNTESE DE VOZ EM JAPONÊS (ja-JP) & BOTÃO DE ÁUDIO
+           ------------------------------------------------------------------- */
+        let speechRate = 1.0;
+        let jaVoiceCache = null;
+        let activeAudioButton = null;
+        let activeSpeechTimer = null;
+
+        function loadJapaneseVoice() {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                const voices = window.speechSynthesis.getVoices() || [];
+                jaVoiceCache =
+                    voices.find(v => v.lang && v.lang.toLowerCase().includes('ja') && v.name.toLowerCase().includes('google')) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().includes('ja')) ||
+                    null;
+            } catch (err) {
+                jaVoiceCache = null;
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadJapaneseVoice();
+            window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
+        }
+
+        function toggleSpeechRate() {
+            speechRate = speechRate === 1.0 ? 0.72 : 1.0;
+            showToast(speechRate === 1.0 ? '🔊 Velocidade da voz: Normal (1.0x)' : '🐢 Velocidade da voz: Lenta (0.72x)');
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function stopJapaneseAudio() {
+            try {
+                clearTimeout(activeSpeechTimer);
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                if (activeAudioButton) {
+                    activeAudioButton.classList.remove('is-speaking');
+                    activeAudioButton = null;
+                }
+                const bar = document.getElementById('audioNowPlayingBar');
+                if (bar) bar.classList.add('hidden');
+            } catch (err) {
+                // Fallback seguro
+            }
+        }
+
+        function speakJapanese(jpText, romajiText, btnEl) {
+            try {
+                romajiText = romajiText || '';
+                btnEl = btnEl || null;
+                stopJapaneseAudio();
+
+                const bar = document.getElementById('audioNowPlayingBar');
+                const jpEl = document.getElementById('nowPlayingJp');
+                const romEl = document.getElementById('nowPlayingRomaji');
+                if (jpEl) jpEl.textContent = jpText;
+                if (romEl) romEl.textContent = romajiText || 'Pronúncia em japonês';
+                if (bar) bar.classList.remove('hidden');
+
+                if (btnEl) {
+                    activeAudioButton = btnEl;
+                    btnEl.classList.add('is-speaking');
+                }
+
+                const cleanSpeakText = String(jpText || '').replace(/\s+/g, '');
+
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(cleanSpeakText);
+                    utterance.lang = 'ja-JP';
+                    if (jaVoiceCache) utterance.voice = jaVoiceCache;
+                    utterance.rate = speechRate;
+                    utterance.pitch = 1.02;
+
+                    const cleanup = function () {
+                        clearTimeout(activeSpeechTimer);
+                        if (activeAudioButton) {
+                            activeAudioButton.classList.remove('is-speaking');
+                            activeAudioButton = null;
+                        }
+                        setTimeout(function () {
+                            if (!window.speechSynthesis.speaking && bar) {
+                                bar.classList.add('hidden');
+                            }
+                        }, 900);
+                    };
+
+                    utterance.onend = cleanup;
+                    utterance.onerror = cleanup;
+                    window.speechSynthesis.speak(utterance);
+
+                    const estimatedMs = Math.max(1600, cleanSpeakText.length * (speechRate === 1.0 ? 220 : 320));
+                    activeSpeechTimer = setTimeout(cleanup, estimatedMs);
+                } else {
+                    activeSpeechTimer = setTimeout(function () {
+                        if (activeAudioButton) activeAudioButton.classList.remove('is-speaking');
+                        if (bar) bar.classList.add('hidden');
+                    }, 1800);
+                }
+            } catch (err) {
+                // Evita falhas em navegadores sem SpeechSynthesis
+            }
+        }
+
+        function audioBtn(jp, romaji, label, dark) {
+            label = label || 'Ouvir';
+            dark = Boolean(dark);
+            const safeJp = String(jp || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const safeRom = String(romaji || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            const cls = dark
+                ? 'bg-neutral-800 hover:bg-aka text-white border-neutral-600'
+                : 'bg-white hover:bg-aka-light text-sumi hover:text-aka border-sumi';
+            return `
+                <button
+                    type="button"
+                    onclick="event.stopPropagation(); speakJapanese('${safeJp}', '${safeRom}', this)"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition shrink-0 ${cls}"
+                    title="Ouvir pronúncia em japonês"
+                >
+                    <span class="audio-bars"><span></span><span></span><span></span></span>
+                    <span>${label}</span>
+                </button>
+            `;
+        }
+
+        /* -------------------------------------------------------------------
+           0.1 PROVÉRBIOS JAPONESES DE INCENTIVO (CAPA)
            ------------------------------------------------------------------- */
         const HERO_PROVERBS = [
             {
@@ -2116,12 +2302,24 @@
             }
         }
 
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__nihongoToastTimer);
+            window.__nihongoToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
         let currentHeroProverbIndex = 0;
 
         let currentDailyIndex = 0;
         let dailyMemoryMode = false;
         let dailyAnswerRevealed = false;
         let dailyMemoryScore = 0;
+        let activeVocabCategory = 'todos';
 
         let currentKanaScript = 'hiragana';
         let currentKanaGroup = 'basic';
@@ -2140,10 +2338,219 @@
         let omitTopicDemo = false;
         let selectedQWordIndex = 0;
         let selectedNoScenarioIndex = 0;
+        let dai01PoliteMode = 'polite';
+        let dai01ContrastScenarioIdx = 0;
+        let dai01BuilderTopicIdx = 0;
+        let dai01BuilderPredIdx = 0;
+        let dai01BuilderForm = 'aff';
+        let dai01BuilderTopicCat = 'pronouns'; // 'pronouns' | 'names' | 'omit'
+        let dai01BuilderPredCat = 'roles';     // 'roles' | 'nations' | 'states'
 
         /* -------------------------------------------------------------------
-           6. ESTÚDIO VISUAL INTERATIVO DA LIÇÃO 01 (第1課 — ETAPAS FOCADAS)
+           6. ESTÚDIO VISUAL INTERATIVO DA LIÇÃO 01 (第1課 — INTEGRADO)
            ------------------------------------------------------------------- */
+        const DAI01_WA_VS_GA_SCENARIOS = [
+            {
+                badge: '1. Apresentação Geral',
+                context: 'Você está falando sobre o Carlos. O foco da informação nova é a profissão dele.',
+                particle: 'は (wa)',
+                jp: 'カルロスさん は がくせい です。',
+                romaji: 'Karurosu-san wa gakusei desu.',
+                pt: 'Quanto ao Carlos, ele é estudante.',
+                focusExplain: 'Foco DEPOIS do は: "estudante" é a novidade; "Carlos" é o tópico.'
+            },
+            {
+                badge: '2. Identificando Quem É',
+                context: 'Alguém pergunta: "Quem nesta sala é o estudante?" Você aponta quem é.',
+                particle: 'が (ga)',
+                jp: 'カルロスさん が がくせい です。',
+                romaji: 'Karurosu-san ga gakusei desu.',
+                pt: 'O CARLOS é o estudante (é ele!).',
+                focusExplain: 'Foco ANTES do が: "Carlos" é a informação nova que responde à pergunta "Quem?".'
+            },
+            {
+                badge: '3. Contraste Entre Duas Coisas',
+                context: 'Você quer contrastar duas bebidas diferentes na mesma frase.',
+                particle: 'は ... は (wa)',
+                jp: 'コーヒー は のみます が、おちゃ は のみません。',
+                romaji: 'Koohii wa nomimasu ga, ocha wa nomimasen.',
+                pt: 'Café eu tomo, MAS chá eu não tomo.',
+                focusExplain: 'O は cria oposição direta entre "café" e "chá".'
+            },
+            {
+                badge: '4. Nuance no Clima / Dia',
+                context: 'Você sai de casa agora e comenta a temperatura de hoje.',
+                particle: 'は (wa)',
+                jp: 'きょう は とても あつい です。',
+                romaji: 'Kyou wa totemo atsui desu.',
+                pt: 'Hoje está muito quente (em contraste com outros dias).',
+                focusExplain: 'Destaca o dia de hoje como tema com leve nuance contrastiva.'
+            }
+        ];
+
+        const DAI01_BUILDER_TOPICS = [
+            // Pronomes Pessoais
+            { cat: 'pronouns', jp: 'わたし', romaji: 'Watashi', pt: 'Eu', person: '1s', isTime: false },
+            { cat: 'pronouns', jp: 'ぼく', romaji: 'Boku', pt: 'Eu (masc.)', person: '1s', isTime: false },
+            { cat: 'pronouns', jp: 'あなた', romaji: 'Anata', pt: 'Você', person: '2s', isTime: false },
+            { cat: 'pronouns', jp: 'かれ', romaji: 'Kare', pt: 'Ele', person: '3s', isTime: false },
+            { cat: 'pronouns', jp: 'かのじょ', romaji: 'Kanojo', pt: 'Ela', person: '3s', isTime: false },
+            { cat: 'pronouns', jp: 'わたしたち', romaji: 'Watashitachi', pt: 'Nós', person: '1p', isTime: false },
+            // Nomes Japoneses & Tempo
+            { cat: 'names', jp: 'たなかさん', romaji: 'Tanaka-san', pt: 'Sr./Sra. Tanaka', person: '3s', isTime: false },
+            { cat: 'names', jp: 'さくらさん', romaji: 'Sakura-san', pt: 'Sakura', person: '3s', isTime: false },
+            { cat: 'names', jp: 'けんじさん', romaji: 'Kenji-san', pt: 'Kenji', person: '3s', isTime: false },
+            { cat: 'names', jp: 'せんせい', romaji: 'Sensei', pt: 'O(A) professor(a)', person: '3s', isTime: false },
+            { cat: 'names', jp: 'きょう', romaji: 'Kyou', pt: 'Hoje', person: 'time', isTime: true },
+            { cat: 'names', jp: 'きのう', romaji: 'Kinou', pt: 'Ontem', person: 'time', isTime: true },
+            // Omissão Natural
+            { cat: 'omit', jp: '（∅）', romaji: '', pt: '(Omitido pelo contexto)', person: '1s', isTime: false, omitted: true }
+        ];
+
+        const DAI01_BUILDER_PREDICATES = [
+            // Profissões & Pessoas
+            { cat: 'roles', jp: 'がくせい', romaji: 'gakusei', pt: 'estudante', ptPlural: 'estudantes', verbType: 'ser' },
+            { cat: 'roles', jp: 'せんせい', romaji: 'sensei', pt: 'professor(a)', ptPlural: 'professores', verbType: 'ser' },
+            { cat: 'roles', jp: 'かいしゃいん', romaji: 'kaishain', pt: 'funcionário(a) de empresa', ptPlural: 'funcionários de empresa', verbType: 'ser' },
+            { cat: 'roles', jp: 'いしゃ', romaji: 'isha', pt: 'médico(a)', ptPlural: 'médicos', verbType: 'ser' },
+            { cat: 'roles', jp: 'ともだち', romaji: 'tomodachi', pt: 'amigo(a)', ptPlural: 'amigos', verbType: 'ser' },
+            { cat: 'roles', jp: 'りゅうがくせい', romaji: 'ryuugakusei', pt: 'intercambista', ptPlural: 'intercambistas', verbType: 'ser' },
+            // Nacionalidades
+            { cat: 'nations', jp: 'にほんじん', romaji: 'nihonjin', pt: 'japonês(a)', ptPlural: 'japoneses', verbType: 'ser' },
+            { cat: 'nations', jp: 'ブラジルじん', romaji: 'Burajiru-jin', pt: 'brasileiro(a)', ptPlural: 'brasileiros', verbType: 'ser' },
+            { cat: 'nations', jp: 'アメリカじん', romaji: 'Amerika-jin', pt: 'americano(a)', ptPlural: 'americanos', verbType: 'ser' },
+            { cat: 'nations', jp: 'かんこくじん', romaji: 'Kankoku-jin', pt: 'coreano(a)', ptPlural: 'coreanos', verbType: 'ser' },
+            // Estados & Adjetivos-な
+            { cat: 'states', jp: 'げんき', romaji: 'genki', pt: 'bem / saudável', ptPlural: 'bem / saudáveis', verbType: 'estar' },
+            { cat: 'states', jp: 'しずか', romaji: 'shizuka', pt: 'calmo / silencioso', ptPlural: 'calmos / silenciosos', verbType: 'estar' },
+            { cat: 'states', jp: 'ひま', romaji: 'hima', pt: 'livre / desocupado(a)', ptPlural: 'livres / desocupados', verbType: 'estar' },
+            { cat: 'states', jp: 'ゆうめい', romaji: 'yuumei', pt: 'famoso(a)', ptPlural: 'famosos', verbType: 'ser' }
+        ];
+
+        function formatDai01NaturalPortuguese(topic, pred, form) {
+            const isEstar = pred.verbType === 'estar';
+            const noun = topic.person === '1p' ? pred.ptPlural : pred.pt;
+
+            const verbs = {
+                '1s': {
+                    aff: isEstar ? 'estou' : 'sou',
+                    neg: isEstar ? 'não estou' : 'não sou',
+                    past: isEstar ? 'estava' : 'era',
+                    pastNeg: isEstar ? 'não estava' : 'não era',
+                    ques: isEstar ? 'estou' : 'sou',
+                    pastQues: isEstar ? 'estava' : 'era'
+                },
+                '2s': {
+                    aff: isEstar ? 'está' : 'é',
+                    neg: isEstar ? 'não está' : 'não é',
+                    past: isEstar ? 'estava' : 'era',
+                    pastNeg: isEstar ? 'não estava' : 'não era',
+                    ques: isEstar ? 'está' : 'é',
+                    pastQues: isEstar ? 'estava' : 'era'
+                },
+                '3s': {
+                    aff: isEstar ? 'está' : 'é',
+                    neg: isEstar ? 'não está' : 'não é',
+                    past: isEstar ? 'estava' : 'era',
+                    pastNeg: isEstar ? 'não estava' : 'não era',
+                    ques: isEstar ? 'está' : 'é',
+                    pastQues: isEstar ? 'estava' : 'era'
+                },
+                '1p': {
+                    aff: isEstar ? 'estamos' : 'somos',
+                    neg: isEstar ? 'não estamos' : 'não somos',
+                    past: isEstar ? 'estávamos' : 'éramos',
+                    pastNeg: isEstar ? 'não estávamos' : 'não éramos',
+                    ques: isEstar ? 'estamos' : 'somos',
+                    pastQues: isEstar ? 'estávamos' : 'éramos'
+                },
+                'time': {
+                    aff: 'está',
+                    neg: 'não está',
+                    past: 'estava',
+                    pastNeg: 'não estava',
+                    ques: 'está',
+                    pastQues: 'estava'
+                }
+            };
+
+            const v = (verbs[topic.person] || verbs['3s'])[form] || 'é';
+            const isQuestion = form === 'ques' || form === 'pastQues';
+            const endPunct = isQuestion ? '?' : '.';
+
+            if (topic.omitted) {
+                const capV = v.charAt(0).toUpperCase() + v.slice(1);
+                return `${capV} ${noun}${endPunct} (sujeito omitido pelo contexto)`;
+            }
+            if (topic.isTime) {
+                return `${topic.pt} ${v} ${noun}${endPunct}`;
+            }
+            return `${topic.pt} ${v} ${noun}${endPunct}`;
+        }
+
+        function setDai01Register(mode) {
+            dai01PoliteMode = mode;
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function selectDai01ContrastScenario(idx) {
+            dai01ContrastScenarioIdx = idx;
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function setDai01BuilderOption(type, val) {
+            if (type === 'topic') dai01BuilderTopicIdx = val;
+            if (type === 'pred') dai01BuilderPredIdx = val;
+            if (type === 'form') dai01BuilderForm = val;
+            if (type === 'topicCat') {
+                dai01BuilderTopicCat = val;
+                const firstInCat = DAI01_BUILDER_TOPICS.findIndex(t => t.cat === val);
+                if (firstInCat >= 0) dai01BuilderTopicIdx = firstInCat;
+            }
+            if (type === 'predCat') {
+                dai01BuilderPredCat = val;
+                const firstInCat = DAI01_BUILDER_PREDICATES.findIndex(p => p.cat === val);
+                if (firstInCat >= 0) dai01BuilderPredIdx = firstInCat;
+            }
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function selectDai01ContrastScenario(idx) {
+            dai01ContrastScenarioIdx = idx;
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function setDai01BuilderOption(type, val) {
+            if (type === 'topic') dai01BuilderTopicIdx = val;
+            if (type === 'pred') dai01BuilderPredIdx = val;
+            if (type === 'form') dai01BuilderForm = val;
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function renderModuleSectionDivider(numTag, titleHtml, subtitleText) {
+            return `
+                <div class="my-8 py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-1.5 shadow-[3px_3px_0px_#111111]">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
+                        ${numTag}
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
+                        ${titleHtml}
+                    </h3>
+                    ${subtitleText ? `<p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">${subtitleText}</p>` : ''}
+                </div>
+            `;
+        }
+
         const DAI01_NO_SCENARIOS = [
             {
                 tag: 'Posse',
@@ -2401,17 +2808,105 @@
         function getDai01Steps() {
             const sc = DAI01_QWORD_SCENARIOS[selectedQWordIndex] || DAI01_QWORD_SCENARIOS[0];
             const noSc = DAI01_NO_SCENARIOS[selectedNoScenarioIndex] || DAI01_NO_SCENARIOS[0];
+            const contrastSc = DAI01_WA_VS_GA_SCENARIOS[dai01ContrastScenarioIdx] || DAI01_WA_VS_GA_SCENARIOS[0];
+
+            const isPolite = dai01PoliteMode === 'polite';
+            const desuForms = [
+                {
+                    label: 'Presente Afirmativo',
+                    jp: isPolite ? 'がくせい です。' : 'がくせい だ。',
+                    romaji: isPolite ? 'Gakusei desu.' : 'Gakusei da.',
+                    pt: 'Sou / É estudante.'
+                },
+                {
+                    label: 'Presente Negativo',
+                    jp: isPolite ? 'がくせい じゃない です。' : 'がくせい じゃない。',
+                    romaji: isPolite ? 'Gakusei janai desu.' : 'Gakusei janai.',
+                    pt: 'Não sou / Não é estudante.'
+                },
+                {
+                    label: 'Passado Afirmativo',
+                    jp: isPolite ? 'がくせい でした。' : 'がくせい だった。',
+                    romaji: isPolite ? 'Gakusei deshita.' : 'Gakusei datta.',
+                    pt: 'Era / Foi estudante.'
+                },
+                {
+                    label: 'Passado Negativo',
+                    jp: isPolite ? 'がくせい じゃなかった です。' : 'がくせい じゃなかった。',
+                    romaji: isPolite ? 'Gakusei janakatta desu.' : 'Gakusei janakatta.',
+                    pt: 'Não era / Não foi estudante.'
+                }
+            ];
+
+            const bTopic = DAI01_BUILDER_TOPICS[dai01BuilderTopicIdx] || DAI01_BUILDER_TOPICS[0];
+            const bPred = DAI01_BUILDER_PREDICATES[dai01BuilderPredIdx] || DAI01_BUILDER_PREDICATES[0];
+            let bEndJp = 'です。';
+            let bEndRomaji = 'desu.';
+            let bFormLabel = 'Presente • Afirmativa';
+
+            if (dai01BuilderForm === 'neg') {
+                bEndJp = 'じゃない です。';
+                bEndRomaji = 'janai desu.';
+                bFormLabel = 'Presente • Negativa';
+            } else if (dai01BuilderForm === 'past') {
+                bEndJp = 'でした。';
+                bEndRomaji = 'deshita.';
+                bFormLabel = 'Passado • Afirmativa';
+            } else if (dai01BuilderForm === 'pastNeg') {
+                bEndJp = 'じゃなかった です。';
+                bEndRomaji = 'janakatta desu.';
+                bFormLabel = 'Passado • Negativa';
+            } else if (dai01BuilderForm === 'ques') {
+                bEndJp = 'です か。';
+                bEndRomaji = 'desu ka.';
+                bFormLabel = 'Presente • Pergunta';
+            } else if (dai01BuilderForm === 'pastQues') {
+                bEndJp = 'でした か。';
+                bEndRomaji = 'deshita ka.';
+                bFormLabel = 'Passado • Pergunta';
+            }
+
+            const builtJp = bTopic.omitted
+                ? `${bPred.jp} ${bEndJp}`
+                : `${bTopic.jp} は ${bPred.jp} ${bEndJp}`;
+            const builtRomaji = bTopic.omitted
+                ? `${bPred.romaji} ${bEndRomaji}`
+                : `${bTopic.romaji} wa ${bPred.romaji} ${bEndRomaji}`;
+            const builtPt = formatDai01NaturalPortuguese(bTopic, bPred, dai01BuilderForm);
+
+            const showTimeWarning = bTopic.isTime && bPred.cat !== 'states';
+            const filteredTopics = DAI01_BUILDER_TOPICS.map((item, idx) => ({ item, idx })).filter(x => x.item.cat === dai01BuilderTopicCat);
+            const filteredPreds = DAI01_BUILDER_PREDICATES.map((item, idx) => ({ item, idx })).filter(x => x.item.cat === dai01BuilderPredCat);
 
             return [
                 {
-                    headerTopic: 'Apresentações',
-                    stepLabel: '1. X は Y です',
+                    stepLabel: '1. は (WA) e です (DESU)',
                     html: `
-                        <div class="step-fade space-y-5">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Conceito 01 • Estrutura Básica</span>
-                                    <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">A Fórmula <span class="font-jp text-aka">X は Y です</span></h4>
+                        <div class="step-fade space-y-6">
+                            <!-- TÍTULO GRANDE CENTRALIZADO DO BLOCO 1 -->
+                            <div class="py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-2 shadow-[3px_3px_0px_#111111]">
+                                <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
+                                    Parte 01 • O Holofote da Frase
+                                </span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
+                                    A Partícula <span class="font-jp text-aka">は (WA)</span> e a Fórmula <span class="font-jp text-aka">X は Y です</span>
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
+                                    Entenda por que は não significa "ser", como omitir o tópico no dia a dia e ouça a pronúncia nativa.
+                                </p>
+                            </div>
+
+                            <!-- Barra de Controles de Áudio + Omissão -->
+                            <div class="flex flex-wrap items-center justify-between gap-2.5 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${audioBtn('わたし は がくせい です。', 'Watashi wa gakusei desu.', 'Ouvir frase modelo')}
+                                    <button
+                                        type="button"
+                                        onclick="toggleSpeechRate()"
+                                        class="px-3 py-1.5 rounded-xl border-2 border-sumi bg-white hover:bg-neutral-100 text-xs font-extrabold text-sumi transition"
+                                    >
+                                        ${speechRate === 1.0 ? '🔊 Voz: 1.0x' : '🐢 Voz: 0.72x (Lento)'}
+                                    </button>
                                 </div>
                                 <button
                                     type="button"
@@ -2453,9 +2948,9 @@
                                             <span class="text-[11px] font-bold text-sumi-muted">gakusei (estudante)</span>
                                         </div>
                                         <div class="w-24 bg-sumi text-white border-2 border-sumi rounded-2xl p-2.5 text-center flex flex-col justify-center">
-                                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-neutral-400">Fechamento</span>
+                                            <span class="text-[9px] font-extrabold uppercase tracking-wider text-neutral-400">Cópula</span>
                                             <span class="font-jp text-xl font-black leading-tight">です。</span>
-                                            <span class="text-[10px] font-bold text-rose-300 mt-0.5">desu (polido)</span>
+                                            <span class="text-[10px] font-bold text-rose-300 mt-0.5">desu (sou)</span>
                                         </div>
                                     </div>
                                 </div>
@@ -2464,88 +2959,287 @@
                                 <div id="dai01OmitStatus" class="p-3.5 rounded-xl bg-white border border-neutral-200 text-xs sm:text-sm text-sumi leading-relaxed">
                                     ${omitTopicDemo
                                         ? '<strong>Com contexto claro:</strong> 「がくせい です。」 ("Sou estudante.") — Em japonês, quando já se sabe de quem falamos, omitir o sujeito é o jeito mais natural!'
-                                        : '<strong>Sem contexto prévio:</strong> 「わたし は がくせい です。」 ("Quanto a mim, sou estudante.") — Usamos <strong>は</strong> (lido <em>wa</em>) para apresentar o assunto.'}
+                                        : '<strong>Sem contexto prévio:</strong> 「わたし は がくせい です。」 ("Quanto a mim, sou estudante.") — Usamos <strong>は</strong> (lido <em>wa</em>) para iluminar o assunto.'}
                                 </div>
                             </div>
 
-                            <!-- 3 Pontos-Chave Visuais -->
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <div class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200 flex items-start gap-2.5">
-                                    <span class="text-base">🔍</span>
-                                    <div class="text-xs">
-                                        <div class="font-extrabold text-sumi">Zero artigos ou plural</div>
-                                        <div class="text-sumi-muted mt-0.5"><span class="font-jp font-bold text-sumi">がくせい</span> vale para <em>"um estudante"</em> ou <em>"estudantes"</em>.</div>
-                                    </div>
+                            <!-- Mistério Ortográfico + Saudações com Áudio -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 rounded-2xl border border-aka-border bg-aka-light/40 space-y-2">
+                                    <h4 class="font-extrabold text-sm text-aka">Por que escrevemos は (ha) e lemos WA?</h4>
+                                    <p class="text-xs text-sumi-muted leading-relaxed">
+                                        No japonês antigo, toda a linha <em>ha-hi-fu-he-ho</em> suavizava para <em>wa</em> no meio e no fim das palavras. Na reforma ortográfica de 1946, o caráter tradicional <strong class="font-jp text-sumi">は</strong> foi mantido exclusivamente para a partícula para facilitar a leitura visual das frases.
+                                    </p>
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200 flex items-start gap-2.5">
-                                    <span class="text-base">🔊</span>
-                                    <div class="text-xs">
-                                        <div class="font-extrabold text-sumi">は soa como "WA"</div>
-                                        <div class="text-sumi-muted mt-0.5">Como partícula (e em <span class="font-jp font-bold text-sumi">こんにちは</span> / <span class="font-jp font-bold text-sumi">こんばんは</span>), lê-se <em>wa</em>.</div>
-                                    </div>
-                                </div>
-                                <div class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200 flex items-start gap-2.5">
-                                    <span class="text-base">🌏</span>
-                                    <div class="text-xs">
-                                        <div class="font-extrabold text-sumi">Nacionalidade = País + じん</div>
-                                        <div class="text-sumi-muted mt-0.5"><span class="font-jp font-bold text-sumi">アメリカじん</span> (americano), <span class="font-jp font-bold text-sumi">ブラジルじん</span> (brasileiro).</div>
+
+                                <div class="p-4 rounded-2xl border border-sumi-line bg-neutral-50 space-y-2">
+                                    <h4 class="font-extrabold text-sm text-sumi">Saudações onde o は também soa "WA":</h4>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-sumi-line">
+                                            <div>
+                                                <div class="font-jp font-black text-sm text-sumi">こんにち<span class="text-aka">は</span></div>
+                                                <div class="text-[11px] text-sumi-muted">Konnichiwa — Boa tarde / Olá</div>
+                                            </div>
+                                            ${audioBtn('こんにちは', 'Konnichiwa')}
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-sumi-line">
+                                            <div>
+                                                <div class="font-jp font-black text-sm text-sumi">こんばん<span class="text-aka">は</span></div>
+                                                <div class="text-[11px] text-sumi-muted">Konbanwa — Boa noite (ao chegar)</div>
+                                            </div>
+                                            ${audioBtn('こんばんは', 'Konbanwa')}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div>
-                                <button
-                                    type="button"
-                                    onclick="toggleTheoryDrawer('drawerDai01Topic1', this)"
-                                    class="text-xs font-extrabold text-aka hover:underline"
-                                >
-                                    📖 Prefere ler a explicação completa?
-                                </button>
-                                <div id="drawerDai01Topic1" class="hidden mt-2.5 p-4 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs text-sumi-muted space-y-2 leading-relaxed">
-                                    <p>
-                                        <strong class="text-sumi">1. Omissão natural do sujeito:</strong> Em português ou inglês, quase sempre dizemos <em>"Eu sou..."</em> ou <em>"Agora são..."</em>. Em japonês, se a situação já deixa claro de quem ou do que estamos falando (por exemplo, olhando para o relógio e dizendo <span class="font-jp font-bold text-sumi">じゅうにじ はん です</span>), o tópico é omitido.
+                            <!-- TÍTULO GRANDE CENTRALIZADO DO BLOCO 2 -->
+                            ${renderModuleSectionDivider(
+                                'Parte 02 • Cópula & Tempos',
+                                'A Cópula <span class="font-jp text-aka">です (DESU)</span> e os 4 Tempos',
+                                'Compare o registro polido (です) com o casual (だ) nos 4 tempos verbais.'
+                            )}
+
+                            <div class="space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <p class="text-xs sm:text-sm text-sumi-muted max-w-2xl">
+                                        <strong class="font-jp text-sumi">です (desu)</strong> encerra frases nominais dando sentido afirmativo e polido. Na fala natural, o <em>"u"</em> final é quase mudo, soando como <strong>"dess"</strong>.
                                     </p>
-                                    <p>
-                                        <strong class="text-sumi">2. O papel das partículas (は e の):</strong> Partículas são etiquetas colocadas <em>depois</em> da palavra para mostrar sua função na frase. O <span class="font-jp font-bold text-sumi">は</span> marca o tema principal ("falando sobre X..."). Por tradição ortográfica antiga, escreve-se com o caractere <em>ha</em> (<span class="font-jp font-bold text-sumi">は</span>), mas pronuncia-se <em>wa</em>.
-                                    </p>
+
+                                    <div class="inline-flex rounded-xl border-2 border-sumi p-1 bg-neutral-100 shrink-0">
+                                        <button
+                                            type="button"
+                                            onclick="setDai01Register('polite')"
+                                            class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${isPolite ? 'bg-sumi text-white' : 'text-sumi hover:bg-white'}"
+                                        >
+                                            Polido (です)
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onclick="setDai01Register('casual')"
+                                            class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${!isPolite ? 'bg-aka text-white' : 'text-sumi hover:bg-white'}"
+                                        >
+                                            Casual (だ)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                    ${desuForms.map(f => `
+                                        <div class="p-4 rounded-2xl border-2 ${isPolite ? 'border-sumi-line bg-white' : 'border-aka-border bg-aka-light/30'} flex items-center justify-between gap-3">
+                                            <div>
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-aka">${f.label}</span>
+                                                <div class="font-jp text-lg font-black text-sumi mt-0.5">${f.jp}</div>
+                                                <div class="text-xs font-bold text-sumi-muted">${f.romaji}</div>
+                                                <div class="text-xs font-semibold text-sumi mt-1">${f.pt}</div>
+                                            </div>
+                                            ${audioBtn(f.jp, f.romaji)}
+                                        </div>
+                                    `).join('')}
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-sumi text-white text-xs sm:text-sm leading-relaxed">
+                                    <strong class="text-rose-300">Nota de Registro:</strong> Na negativa polida, você também ouvirá <span class="font-jp font-bold text-white">ではありません</span> (<em>dewa arimasen</em>), versão mais formal de <span class="font-jp font-bold text-white">じゃないです</span> (<em>janai desu</em>).
+                                </div>
+                            </div>
+
+                            <!-- TÍTULO GRANDE CENTRALIZADO DO BLOCO 3 -->
+                            ${renderModuleSectionDivider(
+                                'Parte 03 • Nuances Essenciais',
+                                'Contraste e <span class="font-jp text-aka">は (WA)</span> vs. <span class="font-jp text-aka">が (GA)</span>',
+                                'Guarde a regra de ouro: は foca no que vem DEPOIS; が foca no que vem ANTES.'
+                            )}
+
+                            <div class="space-y-4">
+                                <div class="flex flex-wrap gap-2">
+                                    ${DAI01_WA_VS_GA_SCENARIOS.map((item, i) => `
+                                        <button
+                                            type="button"
+                                            onclick="selectDai01ContrastScenario(${i})"
+                                            class="px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold transition ${i === dai01ContrastScenarioIdx ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-neutral-100 text-sumi border-sumi-line hover:border-sumi'}"
+                                        >
+                                            ${item.badge}
+                                        </button>
+                                    `).join('')}
+                                </div>
+
+                                <div class="p-5 rounded-2xl border-2 border-sumi bg-neutral-50 space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-xs font-extrabold bg-sumi text-white px-3 py-1 rounded-full">Partícula em destaque: ${contrastSc.particle}</span>
+                                        ${audioBtn(contrastSc.jp, contrastSc.romaji)}
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-sumi-muted"><strong>Situação:</strong> ${contrastSc.context}</p>
+                                    <div class="p-4 rounded-xl bg-white border border-sumi-line space-y-1">
+                                        <div class="font-jp text-xl sm:text-2xl font-black text-sumi">${contrastSc.jp}</div>
+                                        <div class="text-xs font-bold text-aka">${contrastSc.romaji}</div>
+                                        <div class="text-sm font-extrabold text-sumi pt-1">${contrastSc.pt}</div>
+                                    </div>
+                                    <div class="text-xs font-bold text-aka bg-aka-light/60 border border-aka-border rounded-xl p-3">
+                                        💡 ${contrastSc.focusExplain}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TÍTULO GRANDE CENTRALIZADO DO BLOCO 4 -->
+                            ${renderModuleSectionDivider(
+                                'Parte 04 • Prática Guiada',
+                                'Laboratório de Construção de Frases',
+                                'Escolha o tópico (pronomes, nomes ou omissão), o vocabulário e o tempo verbal (afirmativa, negativa ou pergunta).'
+                            )}
+
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                    <!-- COLUNA 1: TÓPICO (PRONOMES / NOMES / OMISSÃO) -->
+                                    <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-extrabold uppercase text-sumi">1. Tópico (<span class="font-jp text-aka">～は</span>)</span>
+                                        </div>
+                                        <div class="flex flex-wrap gap-1">
+                                            ${[
+                                                { id: 'pronouns', label: 'Pronomes' },
+                                                { id: 'names', label: 'Nomes & Tempo' },
+                                                { id: 'omit', label: 'Omitir (∅)' }
+                                            ].map(tab => `
+                                                <button type="button" onclick="setDai01BuilderOption('topicCat', '${tab.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${dai01BuilderTopicCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}">
+                                                    ${tab.label}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-1.5">
+                                            ${filteredTopics.map(({ item, idx }) => `
+                                                <button type="button" onclick="setDai01BuilderOption('topic', ${idx})" class="p-2.5 rounded-xl border-2 text-left transition ${idx === dai01BuilderTopicIdx ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
+                                                    <div class="font-jp text-xs font-black">${item.jp}</div>
+                                                    <div class="text-[10px] opacity-80 leading-tight mt-0.5">${item.pt}</div>
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+
+                                    <!-- COLUNA 2: VOCABULÁRIO EXPANDIDO -->
+                                    <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-extrabold uppercase text-sumi">2. Informação / Vocabulário</span>
+                                        </div>
+                                        <div class="flex flex-wrap gap-1">
+                                            ${[
+                                                { id: 'roles', label: 'Profissões' },
+                                                { id: 'nations', label: 'Países' },
+                                                { id: 'states', label: 'Estados (な)' }
+                                            ].map(tab => `
+                                                <button type="button" onclick="setDai01BuilderOption('predCat', '${tab.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${dai01BuilderPredCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}">
+                                                    ${tab.label}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-1.5">
+                                            ${filteredPreds.map(({ item, idx }) => `
+                                                <button type="button" onclick="setDai01BuilderOption('pred', ${idx})" class="p-2.5 rounded-xl border-2 text-left transition ${idx === dai01BuilderPredIdx ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
+                                                    <div class="font-jp text-xs font-black">${item.jp}</div>
+                                                    <div class="text-[10px] opacity-80 leading-tight mt-0.5">${item.pt}</div>
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+
+                                    <!-- COLUNA 3: TEMPOS VERBAIS (PRESENTE & PASSADO: AFIRM / NEG / PERG) -->
+                                    <div class="lg:col-span-4 bg-neutral-50 border border-sumi-line rounded-2xl p-3.5 space-y-2.5">
+                                        <div class="text-xs font-extrabold uppercase text-sumi">3. Tempo & Polaridade (<span class="font-jp text-aka">です</span>)</div>
+
+                                        <div class="space-y-1.5">
+                                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sumi-muted">Presente (Agora)</div>
+                                            <div class="grid grid-cols-1 gap-1.5">
+                                                ${[
+                                                    { id: 'aff', jp: 'です', label: 'Afirmativa (é / sou)' },
+                                                    { id: 'neg', jp: 'じゃない です', label: 'Negativa (não é / não sou)' },
+                                                    { id: 'ques', jp: 'です か', label: 'Pergunta (é...?)' }
+                                                ].map(f => `
+                                                    <button type="button" onclick="setDai01BuilderOption('form', '${f.id}')" class="px-3 py-2 rounded-xl border-2 text-left flex items-center justify-between gap-2 transition ${dai01BuilderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
+                                                        <span class="font-jp text-xs font-black">${f.jp}</span>
+                                                        <span class="text-[11px] font-bold opacity-90">${f.label}</span>
+                                                    </button>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+
+                                        <div class="space-y-1.5 pt-1 border-t border-sumi-line">
+                                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sumi-muted">Passado (Era / Foi / Estava)</div>
+                                            <div class="grid grid-cols-1 gap-1.5">
+                                                ${[
+                                                    { id: 'past', jp: 'でした', label: 'Passado Afirm. (era / estava)' },
+                                                    { id: 'pastNeg', jp: 'じゃなかった です', label: 'Passado Neg. (não era / não estava)' },
+                                                    { id: 'pastQues', jp: 'でした か', label: 'Passado Perg. (era...?)' }
+                                                ].map(f => `
+                                                    <button type="button" onclick="setDai01BuilderOption('form', '${f.id}')" class="px-3 py-2 rounded-xl border-2 text-left flex items-center justify-between gap-2 transition ${dai01BuilderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}">
+                                                        <span class="font-jp text-xs font-black">${f.jp}</span>
+                                                        <span class="text-[11px] font-bold opacity-90">${f.label}</span>
+                                                    </button>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                ${showTimeWarning ? `
+                                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
+                                        💡 <strong>Dica de sentido:</strong> Você combinou um tópico de tempo (<strong>${bTopic.jp}</strong>) com uma profissão/nacionalidade. Experimente escolher um <strong>Pronome</strong> ou <strong>Nome</strong> na Coluna 1, ou um <strong>Estado (な)</strong> como <span class="font-jp">げんき</span> / <span class="font-jp">しずか</span> na Coluna 2!
+                                    </div>
+                                ` : ''}
+
+                                <!-- Resultado Gerado -->
+                                <div class="p-5 rounded-2xl bg-sumi text-white border-2 border-sumi shadow-[4px_4px_0px_#BC002D] space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka px-2.5 py-0.5 rounded-full">Frase Gerada • ${bFormLabel}</span>
+                                        ${audioBtn(builtJp, builtRomaji, 'Ouvir frase', true)}
+                                    </div>
+                                    <div class="font-jp text-2xl sm:text-3xl font-black text-white pt-1">${builtJp}</div>
+                                    <div class="text-xs sm:text-sm font-bold text-rose-300">${builtRomaji}</div>
+                                    <div class="text-xs sm:text-sm font-semibold text-neutral-100 pt-1.5 border-t border-neutral-800">${builtPt}</div>
                                 </div>
                             </div>
                         </div>
                     `
                 },
                 {
-                    headerTopic: 'Perguntas',
                     stepLabel: '2. Perguntas (～か)',
                     html: `
                         <div class="step-fade space-y-5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Conceito 02 • Interrogativas</span>
-                                    <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">Transformador: Afirmação → Pergunta (<span class="font-jp text-aka">～か</span>)</h4>
-                                </div>
-                                <span class="text-xs font-extrabold bg-aka-light text-aka border border-aka-border px-3 py-1 rounded-full">
-                                    Regra de ouro: Sem ponto "?"
+                            <!-- TÍTULO GRANDE CENTRALIZADO -->
+                            <div class="py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-2 shadow-[3px_3px_0px_#111111]">
+                                <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
+                                    Conceito 02 • Interrogativas
                                 </span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
+                                    Transformando em Perguntas (<span class="font-jp text-aka">～か</span>)
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
+                                    Regra de ouro: basta adicionar か no final da frase com です, sem usar ponto de interrogação "?".
+                                </p>
                             </div>
 
                             <!-- Transformação Visual Sim/Não -->
                             <div class="grid grid-cols-1 md:grid-cols-11 gap-2.5 items-center bg-neutral-100/80 p-4 rounded-2xl border border-neutral-200">
-                                <div class="md:col-span-5 bg-white border border-neutral-200 rounded-xl p-3.5">
-                                    <span class="text-[10px] font-extrabold uppercase text-sumi-muted">Afirmação</span>
-                                    <div class="font-jp text-base sm:text-lg font-black text-sumi mt-0.5">りゅうがくせい です。</div>
-                                    <div class="text-xs text-sumi-muted">Sou estudante de intercâmbio.</div>
+                                <div class="md:col-span-5 bg-white border border-neutral-200 rounded-xl p-3.5 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-extrabold uppercase text-sumi-muted">Afirmação</span>
+                                        <div class="font-jp text-base sm:text-lg font-black text-sumi mt-0.5">りゅうがくせい です。</div>
+                                        <div class="text-xs text-sumi-muted">Sou estudante de intercâmbio.</div>
+                                    </div>
+                                    ${audioBtn('りゅうがくせい です。', 'Ryuugakusei desu.')}
                                 </div>
 
                                 <div class="md:col-span-1 text-center font-black text-aka text-sm">
                                     + <span class="font-jp text-lg">か</span> →
                                 </div>
 
-                                <div class="md:col-span-5 bg-white border-2 border-aka rounded-xl p-3.5">
-                                    <span class="text-[10px] font-extrabold uppercase text-aka">Pergunta Sim / Não</span>
-                                    <div class="font-jp text-base sm:text-lg font-black text-sumi mt-0.5">
-                                        りゅうがくせい です<span class="text-aka underline decoration-2">か</span>。
+                                <div class="md:col-span-5 bg-white border-2 border-aka rounded-xl p-3.5 flex items-center justify-between gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-extrabold uppercase text-aka">Pergunta Sim / Não</span>
+                                        <div class="font-jp text-base sm:text-lg font-black text-sumi mt-0.5">
+                                            りゅうがくせい です<span class="text-aka underline decoration-2">か</span>。
+                                        </div>
+                                        <div class="text-xs text-sumi-muted">Você é estudante de intercâmbio?</div>
                                     </div>
-                                    <div class="text-xs text-sumi-muted">Você é estudante de intercâmbio?</div>
+                                    ${audioBtn('りゅうがくせい です か。', 'Ryuugakusei desu ka.')}
                                 </div>
                             </div>
 
@@ -2575,14 +3269,20 @@
 
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                         <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5 space-y-1">
-                                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-sumi text-white px-2 py-0.5 rounded">Pergunta (A)</span>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-sumi text-white px-2 py-0.5 rounded">Pergunta (A)</span>
+                                                ${audioBtn(sc.questionRomaji ? sc.questionJp.replace(/<[^>]*>/g, '') : '', sc.questionRomaji)}
+                                            </div>
                                             <div id="qwordQuestionJp" class="font-jp text-lg font-black text-sumi pt-1">${sc.questionJp}</div>
                                             <div id="qwordQuestionRomaji" class="text-xs font-bold text-aka">${sc.questionRomaji}</div>
                                             <div id="qwordQuestionPt" class="text-xs text-sumi-muted">${sc.questionPt}</div>
                                         </div>
 
                                         <div class="bg-emerald-50/40 border border-emerald-300 rounded-xl p-3.5 space-y-1">
-                                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded">Resposta (B)</span>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded">Resposta (B)</span>
+                                                ${audioBtn(sc.answerJp.replace(/<[^>]*>/g, ''), sc.answerRomaji)}
+                                            </div>
                                             <div id="qwordAnswerJp" class="font-jp text-lg font-black text-sumi pt-1">${sc.answerJp}</div>
                                             <div id="qwordAnswerRomaji" class="text-xs font-bold text-emerald-700">${sc.answerRomaji}</div>
                                             <div id="qwordAnswerPt" class="text-xs text-sumi-muted">${sc.answerPt}</div>
@@ -2624,18 +3324,20 @@
                     `
                 },
                 {
-                    headerTopic: 'Posse',
                     stepLabel: '3. Partícula の',
                     html: `
                         <div class="step-fade space-y-5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Conceito 03 • Conexão e Posse</span>
-                                    <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">A Ponte <span class="font-jp text-aka">Substantivo₁ の Substantivo₂</span></h4>
-                                </div>
-                                <span class="text-xs font-extrabold bg-sumi text-white px-3 py-1 rounded-full">
-                                    Ordem invertida em relação ao Português!
+                            <!-- TÍTULO GRANDE CENTRALIZADO -->
+                            <div class="py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-2 shadow-[3px_3px_0px_#111111]">
+                                <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
+                                    Conceito 03 • Conexão e Posse
                                 </span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
+                                    A Ponte <span class="font-jp text-aka">Substantivo₁ の Substantivo₂</span>
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
+                                    Ordem invertida em relação ao português: o 1º substantivo especifica e o 2º traz a ideia principal.
+                                </p>
                             </div>
 
                             <!-- Seletor de Exemplos do の -->
@@ -2678,16 +3380,22 @@
                                         <div id="noResultJp" class="font-jp text-lg font-black text-sumi">${noSc.jp}</div>
                                         <div id="noResultRomaji" class="text-xs font-bold text-aka">${noSc.romaji}</div>
                                     </div>
-                                    <div id="noResultPt" class="text-xs sm:text-sm font-extrabold text-sumi bg-neutral-100 px-3 py-1.5 rounded-xl">
-                                        ${noSc.pt}
+                                    <div class="flex items-center gap-2">
+                                        <div id="noResultPt" class="text-xs sm:text-sm font-extrabold text-sumi bg-neutral-100 px-3 py-1.5 rounded-xl">
+                                            ${noSc.pt}
+                                        </div>
+                                        ${audioBtn(noSc.jp, noSc.romaji)}
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Super-Bloco na Frase Completa -->
                             <div class="p-4 rounded-2xl bg-neutral-50 border border-dashed border-sumi space-y-2">
-                                <div class="text-[11px] font-extrabold uppercase tracking-wider text-sumi-muted">
-                                    🧩 Encaixe em Cadeia: O conjunto 「Noun₁ の Noun₂」 funciona como um único substantivo!
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sumi-muted">
+                                        🧩 Encaixe em Cadeia: O conjunto 「Noun₁ の Noun₂」 funciona como um único substantivo!
+                                    </span>
+                                    ${audioBtn('たけしさん の おかあさん は こうこう の せんせい です。', 'Takeshi-san no okaasan wa koukou no sensei desu.')}
                                 </div>
                                 <div class="flex flex-wrap items-center gap-1.5 font-jp text-sm sm:text-base font-black text-sumi">
                                     <span class="px-2.5 py-1 rounded-xl bg-aka-light border border-aka text-sumi">[たけしさん <span class="text-aka">の</span> おかあさん]</span>
@@ -2718,13 +3426,23 @@
                     `
                 },
                 {
-                    headerTopic: 'Números',
                     stepLabel: '4. Números (0–10)',
                     html: `
                         <div class="step-fade space-y-8">
-                            <!-- =======================================================
-                                 SEÇÃO 4.1: NÚMEROS BÁSICOS DE 0 A 10
-                                 ======================================================= -->
+                            <!-- TÍTULO GRANDE CENTRALIZADO -->
+                            <div class="py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-2 shadow-[3px_3px_0px_#111111]">
+                                <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
+                                    Conceito 04 • Base Numérica & Relógio
+                                </span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
+                                    Números (<span class="font-jp text-aka">0–10</span>), Horas, Minutos e Idade
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
+                                    Domine os números fundamentais e suas variações sonoras com os contadores じ, ふん/ぷん e さい.
+                                </p>
+                            </div>
+
+                            <!-- SEÇÃO 4.1: NÚMEROS BÁSICOS DE 0 A 10 -->
                             <section class="space-y-3.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
@@ -2766,9 +3484,7 @@
                                 </div>
                             </section>
 
-                            <!-- =======================================================
-                                 SEÇÃO 4.2: NÚMEROS DE TELEFONE (でんわばんごう)
-                                 ======================================================= -->
+                            <!-- SEÇÃO 4.2: NÚMEROS DE TELEFONE (でんわばんごう) -->
                             <section class="pt-6 border-t border-neutral-200 space-y-3.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
@@ -2851,9 +3567,7 @@
                                 </div>
                             </section>
 
-                            <!-- =======================================================
-                                 SEÇÃO 4.3: HORAS (～じ / 時)
-                                 ======================================================= -->
+                            <!-- SEÇÃO 4.3: HORAS (～じ / 時) -->
                             <section class="pt-6 border-t border-neutral-200 space-y-3.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
@@ -2918,9 +3632,7 @@
                                 </div>
                             </section>
 
-                            <!-- =======================================================
-                                 SEÇÃO 4.4: MINUTOS (～ふん / ～ぷん / 分)
-                                 ======================================================= -->
+                            <!-- SEÇÃO 4.4: MINUTOS (～ふん / ～ぷん / 分) -->
                             <section class="pt-6 border-t border-neutral-200 space-y-3.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
@@ -2940,7 +3652,7 @@
                                     </div>
                                     <div class="p-3.5 rounded-2xl bg-aka-light/50 border border-aka-border">
                                         <div class="font-extrabold text-aka">Grupo B: Termina em <span class="font-jp text-sm">～ぷん (-pun)</span></div>
-                                        <p class="text-sumi-muted mt-1">Números <strong>1, 3, 4, 6, 8 e 10</strong> endurecem para <em>pun</em> (e 1, 6, 8, 10 ganham o pequeno <strong class="font-jp text-sumi">っ</strong>).</p>
+                                        <p class="text-sumi-muted mt-1">Números <strong>1, 3, 4, 6, 8 e 10</strong> mudam para <em>pun</em> (e 1, 6, 8, 10 ganham o pequeno <strong class="font-jp text-sumi">っ</strong>).</p>
                                     </div>
                                 </div>
 
@@ -2952,48 +3664,42 @@
                                                 <th class="py-2.5 px-3 text-center">Kanji</th>
                                                 <th class="py-2.5 px-3">Leitura (Hiragana)</th>
                                                 <th class="py-2.5 px-3">Romaji</th>
-                                                <th class="py-2.5 px-3">Terminação</th>
+                                                <th class="py-2.5 px-3 text-right">Terminação</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-neutral-200">
                                             ${DAI01_MINUTES_TABLE.map((m, i) => `
-                                                <tr class="${m.exception ? 'bg-aka-light/50' : (i % 2 === 0 ? 'bg-white' : 'bg-neutral-50/70')}">
+                                                <tr class="${m.exception ? 'bg-aka-light/40' : (i % 2 === 0 ? 'bg-white' : 'bg-neutral-50/70')}">
                                                     <td class="py-2 px-3 text-center font-black ${m.exception ? 'text-aka' : 'text-sumi'}">${m.min}</td>
                                                     <td class="py-2 px-3 text-center font-jp font-black text-base text-sumi">${m.kanji}</td>
                                                     <td class="py-2 px-3 font-jp font-extrabold ${m.exception ? 'text-aka' : 'text-sumi'}">${m.hira}</td>
-                                                    <td class="py-2 px-3 font-bold ${m.exception ? 'text-aka' : 'text-sumi-muted'}">${m.romaji}</td>
-                                                    <td class="py-2 px-3 text-xs">
-                                                        ${m.suffixType === 'pun'
-                                                            ? '<span class="inline-block font-extrabold text-aka bg-white border border-aka-border px-2 py-0.5 rounded-full">～ぷん (-pun)</span>'
-                                                            : '<span class="inline-block font-bold text-sumi-muted bg-neutral-100 px-2 py-0.5 rounded-full">～ふん (-fun)</span>'}
+                                                    <td class="py-2 px-3 font-bold text-sumi-muted">${m.romaji}</td>
+                                                    <td class="py-2 px-3 text-right">
+                                                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${m.suffixType === 'pun' ? 'bg-aka text-white' : 'bg-neutral-200 text-sumi'}">
+                                                            -${m.suffixType}
+                                                        </span>
                                                     </td>
                                                 </tr>
                                             `).join('')}
                                         </tbody>
                                     </table>
                                 </div>
-
-                                <div class="p-3.5 rounded-2xl bg-neutral-100 border border-neutral-200 text-xs text-sumi">
-                                    <strong>🧩 Juntando Hora + Minuto:</strong> Basta dizer a hora seguida dos minutos + <span class="font-jp font-bold">です</span>. Ex.: <strong>09:10</strong> = <span class="font-jp font-black text-aka">くじ じゅっぷん です。</span> (<em>Ku-ji juppun desu.</em>)
-                                </div>
                             </section>
 
-                            <!-- =======================================================
-                                 SEÇÃO 4.5: IDADE (～さい / 歳)
-                                 ======================================================= -->
+                            <!-- SEÇÃO 4.5: IDADE (～さい / 歳) -->
                             <section class="pt-6 border-t border-neutral-200 space-y-3.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div>
-                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Parte 5 • Apresentação Pessoal</span>
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Parte 5 • Idade</span>
                                         <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">🎂 Como Dizer a Idade (<span class="font-jp text-aka">～さい / 歳</span>)</h4>
                                     </div>
                                     <span class="text-xs font-extrabold bg-aka-light text-aka border border-aka-border px-3 py-1 rounded-full">
-                                        20 anos = 「はたち」 (hatachi)
+                                        Pergunta: なんさい です か
                                     </span>
                                 </div>
 
                                 <p class="text-xs sm:text-sm text-sumi-muted leading-relaxed">
-                                    Para dizer a idade, acrescentamos <strong class="font-jp text-sumi">さい (sai)</strong> ao número. Os números <strong class="text-aka">1, 8 e 10</strong> sofrem contração com <strong class="font-jp text-sumi">っ</strong>, e <strong class="text-aka">20 anos</strong> possui uma palavra exclusiva (<strong class="font-jp text-sumi">はたち</strong>) por marcar a maioridade no Japão.
+                                    Para dizer a idade, acrescenta-se <strong class="font-jp text-sumi">さい (sai)</strong> após o número. Fique atento às contrações com o pequeno <strong class="font-jp text-sumi">っ</strong> em <strong class="text-aka">1 ano (いっさい)</strong>, <strong class="text-aka">8 anos (はっさい)</strong>, <strong class="text-aka">10 anos (じゅっさい)</strong> e à palavra especial <strong class="text-aka">はたち (20 anos)</strong>!
                                 </p>
 
                                 <div class="overflow-x-auto border-2 border-sumi rounded-2xl">
@@ -3004,7 +3710,7 @@
                                                 <th class="py-2.5 px-3 text-center">Kanji</th>
                                                 <th class="py-2.5 px-3">Leitura (Hiragana)</th>
                                                 <th class="py-2.5 px-3">Romaji</th>
-                                                <th class="py-2.5 px-3">Observação</th>
+                                                <th class="py-2.5 px-3">Regra</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-neutral-200">
@@ -3024,40 +3730,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-
-                                <!-- Pergunta Padrão vs Pergunta Polida para Idade -->
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                    <div class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
-                                        <span class="text-[10px] font-extrabold uppercase text-sumi-muted">Pergunta Padrão (colegas e jovens)</span>
-                                        <div class="font-jp text-base font-black text-sumi mt-0.5">なんさい です か。</div>
-                                        <p class="text-sumi-muted mt-1"><em>Nan-sai desu ka.</em> — Quantos anos você tem?</p>
-                                    </div>
-                                    <div class="p-3.5 rounded-2xl bg-aka-light/50 border border-aka-border">
-                                        <span class="text-[10px] font-extrabold uppercase text-aka">Pergunta Muito Polida (adultos / desconhecidos)</span>
-                                        <div class="font-jp text-base font-black text-sumi mt-0.5">おいくつ です か。</div>
-                                        <p class="text-sumi-muted mt-1"><em>O-ikutsu desu ka.</em> — Forma mais respeitosa para perguntar a idade.</p>
-                                    </div>
-                                </div>
                             </section>
-
-                            <!-- Gaveta Opcional de Leitura Aprofundada -->
-                            <div class="pt-2">
-                                <button
-                                    type="button"
-                                    onclick="toggleTheoryDrawer('drawerDai01Topic4', this)"
-                                    class="text-xs font-extrabold text-aka hover:underline"
-                                >
-                                    📖 Prefere ler a explicação completa?
-                                </button>
-                                <div id="drawerDai01Topic4" class="hidden mt-2.5 p-4 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs text-sumi-muted space-y-2 leading-relaxed">
-                                    <p>
-                                        <strong class="text-sumi">1. Por que acontecem as contrações com っ (tsu pequeno)?</strong> Em japonês, quando números terminados em <em>-chi</em> ou <em>-ku</em> (como <em>ichi = 1</em>, <em>roku = 6</em>, <em>hachi = 8</em>) se juntam a contadores que começam com consoantes fortes como <em>f/p</em> (<span class="font-jp font-bold text-sumi">ふん</span>) ou <em>s</em> (<span class="font-jp font-bold text-sumi">さい</span>), a vogal final cai e gera uma pequena pausa duplicando a consoante seguinte (<em>ichi + sai → issai</em>).
-                                    </p>
-                                    <p>
-                                        <strong class="text-sumi">2. Atenção ao número 6 (ろく):</strong> Nos minutos, o 6 contrai para <span class="font-jp font-bold text-sumi">ろっぷん (roppun)</span>; porém, na idade, ele <strong>não contrai</strong> e mantém a leitura <span class="font-jp font-bold text-sumi">ろくさい (rokusai)</span>.
-                                    </p>
-                                </div>
-                            </div>
                         </div>
                     `
                 }
@@ -3065,97 +3738,76 @@
         }
 
         function getLessonStepModels(lesson, lessonIdx) {
-            const quizList = lesson.quizzes ? lesson.quizzes : (lesson.quiz ? [lesson.quiz] : []);
-            const quizStepHtml = `
-                <div class="step-fade space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Prática Rápida • Fixação</span>
-                            <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">Teste seus conhecimentos da ${lesson.kaLabel}</h4>
-                        </div>
-                        <span class="text-xs font-extrabold bg-neutral-100 text-sumi px-3 py-1 rounded-full border border-neutral-200">
-                            ${quizList.length} ${quizList.length === 1 ? 'questão' : 'questões'}
-                        </span>
-                    </div>
-
-                    <div class="space-y-3.5">
-                        ${quizList.map((q, qIdx) => `
-                            <div class="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 space-y-3">
-                                <p class="font-jp font-extrabold text-xs sm:text-sm text-sumi">${q.question}</p>
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                    ${q.options.map((opt, optIdx) => `
-                                        <button
-                                            type="button"
-                                            onclick="checkQuiz(${lessonIdx}, ${qIdx}, ${optIdx})"
-                                            class="quiz-opt-${lessonIdx}-${qIdx} text-left px-3.5 py-2.5 rounded-xl border-2 border-neutral-200 hover:border-sumi bg-white font-jp text-xs font-bold text-sumi transition"
-                                        >
-                                            ${opt}
-                                        </button>
-                                    `).join('')}
-                                </div>
-                                <div id="quiz-feedback-${lessonIdx}-${qIdx}" class="hidden text-xs font-bold p-3 rounded-xl"></div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-            `;
-
             if (lesson.id === 'dai-01') {
-                const dai01Steps = getDai01Steps();
-                return [
-                    ...dai01Steps,
-                    { headerTopic: 'Prática', stepLabel: '5. Prática (Quiz)', html: quizStepHtml }
-                ];
-            }
+                const steps = getDai01Steps();
+                const quizList = lesson.quizzes || (lesson.quiz ? [lesson.quiz] : []);
 
-            return [
-                {
-                    headerTopic: 'Essencial & Exemplos',
-                    stepLabel: '1. Essencial & Exemplos',
+                steps.push({
+                    stepLabel: '5. Prática (Quiz)',
                     html: `
                         <div class="step-fade space-y-5">
-                            <div>
-                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Visão Geral • ${lesson.kaLabel}</span>
-                                <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">Como funciona esta lição</h4>
+                            <!-- TÍTULO GRANDE CENTRALIZADO -->
+                            <div class="py-6 px-4 rounded-3xl bg-neutral-100/90 border-2 border-sumi text-center space-y-2 shadow-[3px_3px_0px_#111111]">
+                                <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest bg-aka text-white px-3 py-0.5 rounded-full">
+                                    Etapa 05 • Verificação de Aprendizado
+                                </span>
+                                <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black text-sumi tracking-tight leading-tight">
+                                    Desafio Prático da <span class="font-jp text-aka">第1課 (Lição 01)</span>
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-sumi-muted max-w-2xl mx-auto">
+                                    Teste sua compreensão sobre tópico (<span class="font-jp font-bold text-sumi">は</span>), perguntas (<span class="font-jp font-bold text-sumi">～か</span>), posse (<span class="font-jp font-bold text-sumi">の</span>) e contadores (<span class="font-jp font-bold text-sumi">なんじ</span>).
+                                </p>
                             </div>
 
-                            <div class="p-4 sm:p-5 rounded-2xl bg-neutral-100/80 border border-neutral-200 text-sm sm:text-base text-sumi leading-relaxed">
-                                ${lesson.explanation}
-                            </div>
-
-                            <div class="space-y-2.5">
-                                <h5 class="text-xs font-extrabold uppercase tracking-wider text-sumi-muted">Frases de Exemplo</h5>
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                    ${lesson.examples.map(ex => `
-                                        <div class="p-4 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-1.5">
-                                            <div class="font-jp font-black text-base text-sumi">${ex.jp}</div>
-                                            <div class="text-xs font-bold text-aka">${ex.romaji}</div>
-                                            <div class="text-xs text-sumi-muted pt-1 border-t border-neutral-200">${ex.pt}</div>
+                            <div class="space-y-4">
+                                ${quizList.map((q, qIdx) => `
+                                    <div class="p-4 rounded-2xl border-2 border-sumi bg-white space-y-3">
+                                        <p class="font-extrabold text-xs sm:text-sm text-sumi">${q.question}</p>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            ${q.options.map((opt, optIdx) => `
+                                                <button
+                                                    type="button"
+                                                    onclick="checkLessonQuiz(${qIdx}, ${optIdx}, ${q.correctIndex}, '${q.feedbackOk.replace(/'/g, "\\'")}', '${q.feedbackErr.replace(/'/g, "\\'")}')"
+                                                    class="px-3.5 py-2.5 rounded-xl border-2 border-sumi-line hover:border-sumi bg-neutral-50 hover:bg-white font-jp text-xs font-extrabold text-sumi text-left transition"
+                                                >
+                                                    ${opt}
+                                                </button>
+                                            `).join('')}
                                         </div>
-                                    `).join('')}
-                                </div>
+                                        <div id="lessonQuizFeedback-${qIdx}" class="hidden p-3 rounded-xl border text-xs font-bold leading-relaxed"></div>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
                     `
-                },
+                });
+                return steps;
+            }
+
+            // Modelo para as lições 第2課 a 第12課
+            const quizList = lesson.quizzes || (lesson.quiz ? [lesson.quiz] : []);
+            return [
                 {
-                    headerTopic: 'Tópicos da Lição',
-                    stepLabel: '2. Tópicos da Lição',
+                    stepLabel: '1. Estrutura & Tópicos',
                     html: `
-                        <div class="step-fade space-y-4">
+                        <div class="step-fade space-y-5">
                             <div>
-                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Mapa Estruturado</span>
-                                <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">Tópicos Estudados na ${lesson.kaLabel}</h4>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">${lesson.level} • Panorama</span>
+                                <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">O que você vai aprender na <span class="font-jp text-aka">${lesson.kaLabel}</span></h4>
                             </div>
 
+                            <p class="text-xs sm:text-sm text-sumi-muted leading-relaxed bg-aka-light/40 border border-aka-border rounded-2xl p-4">
+                                ${lesson.explanation}
+                            </p>
+
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                ${lesson.topics.map(t => `
-                                    <div class="p-3.5 rounded-2xl border border-neutral-200 bg-neutral-50 flex items-start gap-3">
-                                        <span class="w-6 h-6 rounded-lg bg-sumi text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">${t.num}</span>
-                                        <div>
-                                            <div class="font-jp font-extrabold text-xs sm:text-sm text-sumi">${t.name}</div>
-                                            <p class="text-xs text-sumi-muted mt-1 leading-relaxed">${t.desc}</p>
+                                ${(lesson.topics || []).map(t => `
+                                    <div class="p-3.5 rounded-2xl border border-sumi-line bg-neutral-50/70 space-y-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-5 h-5 rounded-full bg-sumi text-white text-[10px] font-black flex items-center justify-center shrink-0">${t.num}</span>
+                                            <span class="font-jp text-xs sm:text-sm font-black text-sumi">${t.name}</span>
                                         </div>
+                                        <p class="text-xs text-sumi-muted leading-relaxed pl-7">${t.desc}</p>
                                     </div>
                                 `).join('')}
                             </div>
@@ -3163,35 +3815,340 @@
                     `
                 },
                 {
-                    headerTopic: 'Prática',
+                    stepLabel: '2. Frases & Dica Prática',
+                    html: `
+                        <div class="step-fade space-y-5">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Aplicação Real • ${lesson.kaLabel}</span>
+                                <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">Exemplos Comentados</h4>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                ${(lesson.examples || []).map(ex => `
+                                    <div class="p-4 rounded-2xl border border-sumi-line bg-white space-y-1">
+                                        <div class="font-jp text-base sm:text-lg font-black text-sumi">${ex.jp}</div>
+                                        <div class="text-xs font-bold text-aka">${ex.romaji}</div>
+                                        <div class="text-xs font-medium text-sumi-muted">${ex.pt}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            ${lesson.tip ? `
+                                <div class="p-4 rounded-2xl bg-sumi text-white text-xs sm:text-sm leading-relaxed flex items-start gap-3">
+                                    <span class="text-base shrink-0">💡</span>
+                                    <div>
+                                        <strong class="text-rose-300 uppercase tracking-wider text-[11px] block mb-0.5">Dica de Ouro</strong>
+                                        ${lesson.tip}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `
+                },
+                {
                     stepLabel: '3. Prática (Quiz)',
-                    html: quizStepHtml
+                    html: `
+                        <div class="step-fade space-y-5">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Verificação Rápida • ${lesson.kaLabel}</span>
+                                <h4 class="font-black text-lg sm:text-xl text-sumi mt-0.5">Teste o que você aprendeu</h4>
+                            </div>
+
+                            <div class="space-y-4">
+                                ${quizList.map((q, qIdx) => `
+                                    <div class="p-4 rounded-2xl border-2 border-sumi bg-white space-y-3">
+                                        <p class="font-extrabold text-xs sm:text-sm text-sumi">${q.question}</p>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            ${q.options.map((opt, optIdx) => `
+                                                <button
+                                                    type="button"
+                                                    onclick="checkLessonQuiz(${qIdx}, ${optIdx}, ${q.correctIndex}, '${q.feedbackOk.replace(/'/g, "\\'")}', '${q.feedbackErr.replace(/'/g, "\\'")}')"
+                                                    class="px-3.5 py-2.5 rounded-xl border-2 border-sumi-line hover:border-sumi bg-neutral-50 hover:bg-white font-jp text-xs font-extrabold text-sumi text-left transition"
+                                                >
+                                                    ${opt}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                        <div id="lessonQuizFeedback-${qIdx}" class="hidden p-3 rounded-xl border text-xs font-bold leading-relaxed"></div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `
                 }
             ];
         }
 
-        /* -------------------------------------------------------------------
-           7. FUNÇÕES DE PROVÉRBIOS, DESTAQUE & PROGRESSO GERAL
-           ------------------------------------------------------------------- */
-        function renderHeroProverb() {
-            const item = HERO_PROVERBS[currentHeroProverbIndex] || HERO_PROVERBS[0];
-            const jpEl = document.getElementById('heroProverbJp');
-            const romEl = document.getElementById('heroProverbRomaji');
-            const ptEl = document.getElementById('heroProverbPt');
+        function checkLessonQuiz(quizIdx, optIdx, correctIdx, feedbackOk, feedbackErr) {
+            const fbEl = document.getElementById(`lessonQuizFeedback-${quizIdx}`);
+            if (!fbEl) return;
+            fbEl.classList.remove('hidden', 'bg-rose-50', 'border-rose-300', 'text-aka', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+            if (optIdx === correctIdx) {
+                fbEl.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+                fbEl.innerHTML = `✓ ${feedbackOk}`;
+            } else {
+                fbEl.classList.add('bg-rose-50', 'border-rose-300', 'text-aka');
+                fbEl.innerHTML = `✕ ${feedbackErr}`;
+            }
+        }
 
+        /* -------------------------------------------------------------------
+           7. CONTROLE DE RENDERIZAÇÃO DAS LIÇÕES DE GRAMÁTICA
+           ------------------------------------------------------------------- */
+        function renderLessonButtons() {
+            const completedCount = completedLessonsSet.size;
+            const totalLessons = LESSONS_DATA.length;
+
+            const mainBadge = document.getElementById('grammarInicianteProgressBadge');
+            const compactBadge = document.getElementById('grammarCompactProgressBadge');
+            if (mainBadge) mainBadge.textContent = `${completedCount} / ${totalLessons} lições concluídas`;
+            if (compactBadge) compactBadge.textContent = `${completedCount} / ${totalLessons} concluídas`;
+
+            const container = document.getElementById('lessonButtons');
+            if (!container) return;
+
+            container.innerHTML = LESSONS_DATA.map((lesson, idx) => {
+                const isCompleted = completedLessonsSet.has(lesson.id);
+                const isActive = currentLessonIndex === idx;
+
+                let cardStyle = 'bg-white border-neutral-200 text-sumi hover:border-sumi';
+                if (isActive) {
+                    cardStyle = 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]';
+                } else if (isCompleted) {
+                    cardStyle = 'bg-emerald-50/70 border-emerald-400 text-sumi hover:border-sumi';
+                }
+
+                return `
+                    <button
+                        type="button"
+                        onclick="selectLesson(${idx})"
+                        class="p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-1.5 ${cardStyle}"
+                    >
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-jp text-xs font-black ${isActive ? 'text-rose-300' : 'text-aka'}">${lesson.kaLabel}</span>
+                            ${isCompleted ? '<span class="text-[11px] font-black text-emerald-600">✓</span>' : ''}
+                        </div>
+                        <div class="font-jp text-xs font-extrabold leading-snug line-clamp-2">
+                            ${lesson.shortTitle}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectLesson(idx) {
+            if (idx < 0 || idx >= LESSONS_DATA.length) return;
+            currentLessonIndex = idx;
+            currentLessonStep = 0;
+            lessonViewAllMode = false;
+            omitTopicDemo = false;
+
+            const selectorCard = document.getElementById('chapterSelectorCard');
+            const activeBar = document.getElementById('activeChapterBar');
+            const indicator = document.getElementById('activeChapterIndicator');
+
+            if (selectorCard) selectorCard.classList.add('hidden');
+            if (activeBar) activeBar.classList.remove('hidden');
+            if (indicator) indicator.textContent = `${LESSONS_DATA[idx].kaLabel} • ${LESSONS_DATA[idx].shortTitle}`;
+
+            renderLessonButtons();
+            renderActiveLessonStage(idx);
+        }
+
+        function closeLesson() {
+            currentLessonIndex = null;
+            currentLessonStep = 0;
+            lessonViewAllMode = false;
+
+            const selectorCard = document.getElementById('chapterSelectorCard');
+            const activeBar = document.getElementById('activeChapterBar');
+            const container = document.getElementById('lessonContainer');
+
+            if (selectorCard) selectorCard.classList.remove('hidden');
+            if (activeBar) activeBar.classList.add('hidden');
+            if (container) container.innerHTML = '';
+
+            renderLessonButtons();
+        }
+
+        function setLessonStep(stepIdx) {
+            lessonViewAllMode = false;
+            currentLessonStep = stepIdx;
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function toggleViewAllSteps() {
+            lessonViewAllMode = !lessonViewAllMode;
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function toggleLessonCompleted(lessonId) {
+            if (completedLessonsSet.has(lessonId)) {
+                completedLessonsSet.delete(lessonId);
+                showToast('Lição desmarcada.');
+            } else {
+                completedLessonsSet.add(lessonId);
+                showToast('🎉 Lição concluída e salva no seu progresso!');
+            }
+            safeSetStorage('nihongo_completed_lessons', Array.from(completedLessonsSet));
+            renderLessonButtons();
+            if (currentLessonIndex !== null) {
+                renderActiveLessonStage(currentLessonIndex);
+            }
+        }
+
+        function renderActiveLessonStage(idx) {
+            const container = document.getElementById('lessonContainer');
+            const lesson = LESSONS_DATA[idx];
+            if (!container || !lesson) return;
+
+            const steps = getLessonStepModels(lesson, idx);
+            const totalSteps = steps.length;
+            const activeStep = steps[currentLessonStep] || steps[0];
+            const isCompleted = completedLessonsSet.has(lesson.id);
+            const progressPct = lessonViewAllMode
+                ? 100
+                : Math.round(((currentLessonStep + 1) / totalSteps) * 100);
+
+            const nextStepObj = !lessonViewAllMode && currentLessonStep < totalSteps - 1
+                ? steps[currentLessonStep + 1]
+                : null;
+
+            const nextBtnLabel = nextStepObj
+                ? `Continuar: ${nextStepObj.stepLabel} →`
+                : (idx < LESSONS_DATA.length - 1
+                    ? `Próximo capítulo: ${LESSONS_DATA[idx + 1].kaLabel} →`
+                    : 'Concluir trilha ✓');
+
+            const lessonHeadingTitle = `${lesson.kaLabel} • Lição ${String(idx + 1).padStart(2, '0')}`;
+
+            const stepTabsHtml = steps.map((s, sIdx) => {
+                const active = !lessonViewAllMode && sIdx === currentLessonStep;
+                return `
+                    <button
+                        type="button"
+                        onclick="setLessonStep(${sIdx})"
+                        class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${active ? 'bg-aka text-white border-aka' : 'bg-neutral-900 text-neutral-300 border-neutral-700 hover:border-neutral-500'}"
+                    >
+                        ${s.stepLabel}
+                    </button>
+                `;
+            }).join('');
+
+            const bodyHtml = lessonViewAllMode
+                ? steps.map((s, sIdx) => `
+                    <div class="${sIdx > 0 ? 'pt-7 mt-7 border-t-2 border-sumi-line' : ''}">
+                        ${s.html}
+                    </div>
+                `).join('')
+                : activeStep.html;
+
+            container.innerHTML = `
+                <article class="bg-white border-2 border-sumi rounded-3xl shadow-[5px_5px_0px_#111111] overflow-hidden">
+                    <!-- Cabeçalho Escuro (Sumi) Sincronizado com o Portal -->
+                    <div class="bg-sumi text-white p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-aka text-white text-[10px] font-extrabold uppercase tracking-wider">
+                                        ${lesson.level}
+                                    </span>
+                                    <span class="text-xs font-bold text-neutral-400">
+                                        ${lessonViewAllMode ? 'Visão completa' : `Etapa ${currentLessonStep + 1} de ${totalSteps}`}
+                                    </span>
+                                </div>
+                                <h2 class="font-jp text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight">
+                                    ${lessonHeadingTitle}
+                                </h2>
+                                ${lesson.prepNote ? `<p class="text-xs text-neutral-400">${lesson.prepNote}</p>` : ''}
+                            </div>
+
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    onclick="toggleLessonCompleted('${lesson.id}')"
+                                    class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${isCompleted ? 'bg-emerald-600 border-emerald-500 text-white' : 'bg-neutral-800 hover:bg-neutral-700 border-neutral-600 text-white'}"
+                                >
+                                    ${isCompleted ? '✓ Concluída' : 'Marcar como Concluída'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="closeLesson()"
+                                    class="px-3.5 py-2 rounded-xl bg-neutral-800 hover:bg-aka border border-neutral-600 text-xs font-extrabold text-white transition"
+                                >
+                                    Fechar ✕
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Abas das Etapas + Botão Ver Tudo -->
+                        <div class="pt-3 border-t border-neutral-800 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                ${stepTabsHtml}
+                            </div>
+                            <button
+                                type="button"
+                                onclick="toggleViewAllSteps()"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${lessonViewAllMode ? 'bg-white text-sumi border-white' : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border-neutral-700'}"
+                            >
+                                📄 ${lessonViewAllMode ? 'Voltar para etapas' : 'Ver tudo de uma vez'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Progresso Vermelha -->
+                    <div class="w-full h-1.5 bg-neutral-200">
+                        <div class="h-full bg-aka transition-all duration-300" style="width: ${progressPct}%"></div>
+                    </div>
+
+                    <!-- Conteúdo da Etapa -->
+                    <div class="p-5 sm:p-7">
+                        ${bodyHtml}
+
+                        <!-- Rodapé de Navegação entre Etapas / Capítulos -->
+                        <div class="mt-7 pt-5 border-t border-sumi-line flex items-center justify-between gap-3">
+                            <button
+                                type="button"
+                                onclick="${currentLessonStep > 0 ? `setLessonStep(${currentLessonStep - 1})` : `selectLesson(${Math.max(0, idx - 1)})`}"
+                                class="px-4 py-2.5 rounded-xl border border-sumi-line bg-white hover:border-sumi text-xs font-extrabold text-sumi-muted hover:text-sumi transition"
+                            >
+                                ← ${currentLessonStep > 0 ? 'Etapa anterior' : 'Capítulo anterior'}
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick="${currentLessonStep < totalSteps - 1 ? `setLessonStep(${currentLessonStep + 1})` : (idx < LESSONS_DATA.length - 1 ? `selectLesson(${idx + 1})` : 'closeLesson()')}"
+                                class="px-5 py-3 rounded-2xl bg-aka hover:bg-aka-dark text-white text-xs sm:text-sm font-extrabold shadow-[3px_3px_0px_#111111] transition"
+                            >
+                                ${nextBtnLabel}
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        /* -------------------------------------------------------------------
+           8. PROVÉRBIO HERO, DESTAQUE & VOCABULÁRIO CULTURAL
+           ------------------------------------------------------------------- */
+        function nextHeroProverb() {
+            currentHeroProverbIndex = (currentHeroProverbIndex + 1) % HERO_PROVERBS.length;
+            const item = HERO_PROVERBS[currentHeroProverbIndex];
+            const jpEl = document.getElementById('heroProverbJp');
+            const romajiEl = document.getElementById('heroProverbRomaji');
+            const ptEl = document.getElementById('heroProverbPt');
             if (jpEl) jpEl.innerHTML = item.jp;
-            if (romEl) romEl.textContent = item.romaji;
+            if (romajiEl) romajiEl.textContent = item.romaji;
             if (ptEl) ptEl.textContent = item.pt;
         }
 
-        function nextHeroProverb() {
-            currentHeroProverbIndex = (currentHeroProverbIndex + 1) % HERO_PROVERBS.length;
-            renderHeroProverb();
-        }
-
-        function updateDailyWordCard() {
-            const total = VOCAB_DATA.length;
-            const item = VOCAB_DATA[currentDailyIndex] || VOCAB_DATA[0];
+        function renderDailyWordCard() {
+            const item = VOCAB_DATA[currentDailyIndex];
+            if (!item) return;
 
             const counterEl = document.getElementById('dailyCounter');
             const catEl = document.getElementById('dailyCategoryBadge');
@@ -3203,50 +4160,74 @@
             const answerBox = document.getElementById('dailyAnswerBox');
             const revealBox = document.getElementById('dailyRevealBox');
             const selfCheckBox = document.getElementById('dailySelfCheckBox');
-            const memBtn = document.getElementById('btnToggleMemoryMode');
+            const memoryBtn = document.getElementById('btnToggleMemoryMode');
             const scoreBadge = document.getElementById('memoryScoreBadge');
 
-            if (counterEl) counterEl.textContent = `${currentDailyIndex + 1} / ${total}`;
+            if (counterEl) counterEl.textContent = `${currentDailyIndex + 1} / ${VOCAB_DATA.length}`;
             if (catEl) catEl.textContent = item.catLabel;
             if (jpEl) jpEl.textContent = item.jp;
             if (readEl) readEl.textContent = item.reading;
-            if (ptEl) ptEl.textContent = `"${item.pt}"`;
+            if (ptEl) ptEl.textContent = `“${item.pt}”`;
             if (noteEl) noteEl.textContent = item.ex;
 
-            if (memBtn) {
-                memBtn.textContent = dailyMemoryMode ? '📖 Modo leitura' : '🧠 Testar memória';
-                memBtn.className = dailyMemoryMode
-                    ? 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg border border-aka bg-aka text-white transition'
-                    : 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg border border-neutral-600 bg-neutral-800 hover:bg-neutral-700 text-white transition';
-            }
-
-            if (scoreBadge) {
-                scoreBadge.textContent = `Acertos: ${dailyMemoryScore}`;
-                scoreBadge.classList.toggle('hidden', !dailyMemoryMode);
-            }
-
-            if (!dailyMemoryMode) {
-                if (readEl) readEl.classList.remove('hidden');
-                if (answerBox) answerBox.classList.remove('hidden');
-                if (revealBox) revealBox.classList.add('hidden');
-                if (selfCheckBox) selfCheckBox.classList.add('hidden');
-            } else if (!dailyAnswerRevealed) {
-                if (readEl) readEl.classList.add('hidden');
-                if (answerBox) answerBox.classList.add('hidden');
-                if (revealBox) revealBox.classList.remove('hidden');
-                if (selfCheckBox) selfCheckBox.classList.add('hidden');
+            if (dailyMemoryMode) {
+                if (memoryBtn) {
+                    memoryBtn.textContent = '✓ Modo estudo';
+                    memoryBtn.classList.add('border-aka', 'bg-aka');
+                }
+                if (scoreBadge) {
+                    scoreBadge.classList.remove('hidden');
+                    scoreBadge.textContent = `Acertos: ${dailyMemoryScore}`;
+                }
+                if (dailyAnswerRevealed) {
+                    if (readEl) readEl.classList.remove('invisible');
+                    if (answerBox) answerBox.classList.remove('hidden');
+                    if (revealBox) revealBox.classList.add('hidden');
+                    if (selfCheckBox) selfCheckBox.classList.remove('hidden');
+                } else {
+                    if (readEl) readEl.classList.add('invisible');
+                    if (answerBox) answerBox.classList.add('hidden');
+                    if (revealBox) revealBox.classList.remove('hidden');
+                    if (selfCheckBox) selfCheckBox.classList.add('hidden');
+                }
             } else {
-                if (readEl) readEl.classList.remove('hidden');
+                if (memoryBtn) {
+                    memoryBtn.textContent = '🧠 Testar memória';
+                    memoryBtn.classList.remove('border-aka', 'bg-aka');
+                }
+                if (scoreBadge) scoreBadge.classList.add('hidden');
+                if (readEl) readEl.classList.remove('invisible');
                 if (answerBox) answerBox.classList.remove('hidden');
                 if (revealBox) revealBox.classList.add('hidden');
-                if (selfCheckBox) selfCheckBox.classList.remove('hidden');
+                if (selfCheckBox) selfCheckBox.classList.add('hidden');
             }
+        }
+
+        function toggleDailyMemoryMode() {
+            dailyMemoryMode = !dailyMemoryMode;
+            dailyAnswerRevealed = false;
+            renderDailyWordCard();
+        }
+
+        function revealDailyAnswer() {
+            dailyAnswerRevealed = true;
+            renderDailyWordCard();
+        }
+
+        function markDailyMemoryResult(remembered) {
+            if (remembered) {
+                dailyMemoryScore += 1;
+                showToast('Excelente! Ponto registrado na revisão.');
+            } else {
+                showToast('Sem problemas — continue praticando!');
+            }
+            stepDailyWord(1);
         }
 
         function stepDailyWord(delta) {
             currentDailyIndex = (currentDailyIndex + delta + VOCAB_DATA.length) % VOCAB_DATA.length;
             dailyAnswerRevealed = false;
-            updateDailyWordCard();
+            renderDailyWordCard();
         }
 
         function randomDailyWord() {
@@ -3257,142 +4238,418 @@
             }
             currentDailyIndex = nextIdx;
             dailyAnswerRevealed = false;
-            updateDailyWordCard();
+            renderDailyWordCard();
         }
 
-        function toggleDailyMemoryMode() {
-            dailyMemoryMode = !dailyMemoryMode;
-            dailyAnswerRevealed = false;
-            updateDailyWordCard();
+        function renderVocabGrid() {
+            const grid = document.getElementById('vocabGrid');
+            if (!grid) return;
+
+            const filtered = activeVocabCategory === 'todos'
+                ? VOCAB_DATA
+                : VOCAB_DATA.filter(v => v.cat === activeVocabCategory);
+
+            grid.innerHTML = filtered.map(item => `
+                <div onclick="this.querySelector('.vocab-reveal').classList.toggle('hidden')" class="cursor-pointer bg-white border-2 border-sumi rounded-2xl p-5 shadow-[3px_3px_0px_#111111] hover:border-aka transition space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-aka-light text-aka border border-aka-border">
+                            ${item.catLabel}
+                        </span>
+                        <span class="text-[11px] font-bold text-sumi-muted">Toque para alternar</span>
+                    </div>
+                    <div class="font-jp text-2xl font-black text-sumi">${item.jp}</div>
+                    <div class="text-xs font-bold text-aka">${item.reading}</div>
+                    <div class="vocab-reveal pt-2 border-t border-sumi-line space-y-1">
+                        <div class="text-xs sm:text-sm font-extrabold text-sumi">${item.pt}</div>
+                        <p class="text-xs text-sumi-muted leading-relaxed">${item.ex}</p>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function revealDailyAnswer() {
-            dailyAnswerRevealed = true;
-            updateDailyWordCard();
-        }
-
-        function markDailyMemoryResult(remembered) {
-            if (remembered) {
-                dailyMemoryScore += 1;
-                showNotification('Ótimo! Ponto somado na revisão.');
-            } else {
-                showNotification('Sem problemas! Continue praticando.');
+        function filterVocab(cat) {
+            activeVocabCategory = cat;
+            document.querySelectorAll('.vcat-btn').forEach(btn => {
+                btn.classList.remove('bg-sumi', 'text-white', 'border-sumi');
+                btn.classList.add('bg-white', 'text-sumi', 'border-sumi-line');
+            });
+            const activeBtn = document.getElementById(`vcat-${cat}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-sumi', 'border-sumi-line');
+                activeBtn.classList.add('bg-sumi', 'text-white', 'border-sumi');
             }
-            stepDailyWord(1);
-        }
-
-        function updateOverallProgressBars() {
-            const kanaCount = learnedKanaSet.size;
-            const kanaPct = Math.min(100, Math.round((kanaCount / 71) * 100));
-            const kanaLbl = document.getElementById('kanaProgressLabel');
-            const kanaBar = document.getElementById('kanaProgressBar');
-            if (kanaLbl) kanaLbl.textContent = `${kanaCount} / 71`;
-            if (kanaBar) kanaBar.style.width = `${kanaPct}%`;
-
-            const kanjiCount = learnedKanjiSet.size;
-            const kanjiPct = Math.min(100, Math.round((kanjiCount / 78) * 100));
-            const kanjiLbl = document.getElementById('kanjiProgressLabel');
-            const kanjiBar = document.getElementById('kanjiProgressBar');
-            if (kanjiLbl) kanjiLbl.textContent = `${kanjiCount} / 78`;
-            if (kanjiBar) kanjiBar.style.width = `${kanjiPct}%`;
+            renderVocabGrid();
         }
 
         /* -------------------------------------------------------------------
-           8. FUNÇÕES DO ALFABETO (HIRAGANA & KATAKANA)
+           9. NAVEGAÇÃO PRINCIPAL, DROPDOWNS & BUSCA GLOBAL
            ------------------------------------------------------------------- */
-        function getActiveKanaList() {
-            const rawList = currentKanaGroup === 'basic' ? KANA_LIST : DAKUTEN_KANA_LIST;
-            return rawList.filter(item => !item.empty);
+        function closeAllDropdowns() {
+            document.getElementById('grammarDropdownMenu')?.classList.add('hidden');
+            document.getElementById('kanjiDropdownMenu')?.classList.add('hidden');
+            document.getElementById('grammarChevron')?.classList.remove('rotate-180');
+            document.getElementById('kanjiChevron')?.classList.remove('rotate-180');
+        }
+
+        function updateNavHighlights(activeNavId) {
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                pill.classList.remove('bg-sumi', 'text-white', 'border-sumi', 'shadow-[2px_2px_0px_#BC002D]');
+                pill.classList.add('bg-white', 'text-sumi', 'border-transparent');
+            });
+            const target = document.getElementById(activeNavId);
+            if (target) {
+                target.classList.remove('bg-white', 'text-sumi', 'border-transparent');
+                target.classList.add('bg-sumi', 'text-white', 'border-sumi', 'shadow-[2px_2px_0px_#BC002D]');
+            }
+        }
+
+        function hideAllPanels() {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        }
+
+        function switchTab(tabName) {
+            closeAllDropdowns();
+            hideAllPanels();
+
+            if (tabName === 'inicio') {
+                document.getElementById('panel-inicio')?.classList.remove('hidden');
+                updateNavHighlights('nav-inicio');
+                updateProgressBars();
+            } else if (tabName === 'alfabeto') {
+                document.getElementById('panel-alfabeto')?.classList.remove('hidden');
+                updateNavHighlights('nav-alfabeto');
+                renderKanaMatrix();
+                renderKanaDetail();
+            } else if (tabName === 'gramatica') {
+                document.getElementById('panel-gramatica')?.classList.remove('hidden');
+                updateNavHighlights('nav-gramatica');
+                selectGrammarLevel(currentGrammarLevel);
+            } else if (tabName === 'vocabulario') {
+                document.getElementById('panel-vocabulario')?.classList.remove('hidden');
+                updateNavHighlights('nav-vocabulario');
+                renderVocabGrid();
+            }
+        }
+
+        function toggleGrammarDropdown(event) {
+            if (event) event.stopPropagation();
+            const gMenu = document.getElementById('grammarDropdownMenu');
+            const kMenu = document.getElementById('kanjiDropdownMenu');
+            const gChev = document.getElementById('grammarChevron');
+            const kChev = document.getElementById('kanjiChevron');
+
+            kMenu?.classList.add('hidden');
+            kChev?.classList.remove('rotate-180');
+
+            if (gMenu) {
+                const isHidden = gMenu.classList.contains('hidden');
+                gMenu.classList.toggle('hidden');
+                gChev?.classList.toggle('rotate-180', isHidden);
+            }
+        }
+
+        function toggleKanjiDropdown(event) {
+            if (event) event.stopPropagation();
+            const kMenu = document.getElementById('kanjiDropdownMenu');
+            const gMenu = document.getElementById('grammarDropdownMenu');
+            const kChev = document.getElementById('kanjiChevron');
+            const gChev = document.getElementById('grammarChevron');
+
+            gMenu?.classList.add('hidden');
+            gChev?.classList.remove('rotate-180');
+
+            if (kMenu) {
+                const isHidden = kMenu.classList.contains('hidden');
+                kMenu.classList.toggle('hidden');
+                kChev?.classList.toggle('rotate-180', isHidden);
+            }
+        }
+
+        function selectGrammarLevel(level) {
+            currentGrammarLevel = level;
+            closeAllDropdowns();
+            hideAllPanels();
+            document.getElementById('panel-gramatica')?.classList.remove('hidden');
+            updateNavHighlights('nav-gramatica');
+
+            const badge = document.getElementById('grammarActiveBadge');
+            const labels = {
+                iniciante: 'Iniciante',
+                intermediario: 'N4–N3',
+                avancado: 'N2–N1'
+            };
+            if (badge) badge.textContent = labels[level] || 'Iniciante';
+
+            ['iniciante', 'intermediario', 'avancado'].forEach(lvl => {
+                const el = document.getElementById(`grammar-level-${lvl}`);
+                if (el) el.classList.toggle('hidden', lvl !== level);
+            });
+
+            if (level === 'iniciante') {
+                renderLessonButtons();
+            }
+        }
+
+        function switchGrammarLevel(level) {
+            selectGrammarLevel(level);
+        }
+
+        function selectKanjiSubpage(subpageId) {
+            closeAllDropdowns();
+            hideAllPanels();
+            document.getElementById(`panel-${subpageId}`)?.classList.remove('hidden');
+            updateNavHighlights('nav-kanjis');
+
+            const badge = document.getElementById('kanjiActiveBadge');
+            const labels = {
+                'kanji-guia': 'Guia',
+                'kanji-n5': 'N5',
+                'kanji-n4': 'N4',
+                'kanji-n3': 'N3–N1'
+            };
+            if (badge) badge.textContent = labels[subpageId] || 'N5';
+
+            if (subpageId === 'kanji-n5') {
+                renderKanjiCategories();
+                renderKanjiTable();
+            } else if (subpageId === 'kanji-n4') {
+                renderKanjiN4Table();
+            }
+        }
+
+        function handleGlobalSearch(query) {
+            const box = document.getElementById('globalSearchResults');
+            if (!box) return;
+            const q = (query || '').trim().toLowerCase();
+            if (!q) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const results = [];
+
+            // Buscar Kanjis N5
+            KANJI_N5_DATA.forEach(k => {
+                if (
+                    k.kanji.includes(q) ||
+                    k.on.toLowerCase().includes(q) ||
+                    k.kun.toLowerCase().includes(q) ||
+                    k.pt.toLowerCase().includes(q) ||
+                    k.exPt.toLowerCase().includes(q)
+                ) {
+                    results.push({
+                        tag: 'Kanji N5',
+                        title: `${k.kanji} — ${k.pt}`,
+                        sub: `On: ${k.on} | Kun: ${k.kun}`,
+                        action: () => {
+                            selectKanjiSubpage('kanji-n5');
+                            const input = document.getElementById('kanjiSearchInput');
+                            if (input) {
+                                input.value = k.kanji;
+                                renderKanjiTable();
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Buscar Lições
+            LESSONS_DATA.forEach((l, idx) => {
+                if (
+                    l.kaLabel.toLowerCase().includes(q) ||
+                    l.shortTitle.toLowerCase().includes(q) ||
+                    l.title.toLowerCase().includes(q) ||
+                    (l.topics && l.topics.some(t => t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q)))
+                ) {
+                    results.push({
+                        tag: 'Gramática',
+                        title: `${l.kaLabel}: ${l.shortTitle}`,
+                        sub: l.title,
+                        action: () => {
+                            selectGrammarLevel('iniciante');
+                            selectLesson(idx);
+                        }
+                    });
+                }
+            });
+
+            // Buscar Kana
+            [...KANA_LIST, ...DAKUTEN_KANA_LIST].forEach(k => {
+                if (k.empty) return;
+                if (k.hira === q || k.kata === q || k.romaji.toLowerCase() === q) {
+                    results.push({
+                        tag: 'Alfabeto',
+                        title: `${k.hira} / ${k.kata} (${k.romaji.toUpperCase()})`,
+                        sub: k.pron,
+                        action: () => {
+                            const isDakuten = k.id.startsWith('d-');
+                            currentKanaScript = k.kata === q ? 'katakana' : 'hiragana';
+                            currentKanaGroup = isDakuten ? 'dakuten' : 'basic';
+                            selectedKanaObj = k;
+                            switchTab('alfabeto');
+                        }
+                    });
+                }
+            });
+
+            // Buscar Vocabulário
+            VOCAB_DATA.forEach(v => {
+                if (v.jp.includes(q) || v.reading.toLowerCase().includes(q) || v.pt.toLowerCase().includes(q)) {
+                    results.push({
+                        tag: 'Vocabulário',
+                        title: `${v.jp} — ${v.pt}`,
+                        sub: v.reading,
+                        action: () => switchTab('vocabulario')
+                    });
+                }
+            });
+
+            if (results.length === 0) {
+                box.innerHTML = `<div class="p-3.5 text-xs text-sumi-muted font-medium">Nenhum resultado encontrado para "<strong>${query}</strong>".</div>`;
+            } else {
+                window.__searchHandlers = results.slice(0, 8).map(r => r.action);
+                box.innerHTML = results.slice(0, 8).map((r, i) => `
+                    <button type="button" onclick="window.__searchHandlers[${i}](); document.getElementById('globalSearchResults').classList.add('hidden');" class="w-full text-left px-3.5 py-2.5 hover:bg-aka-light border-b last:border-b-0 border-sumi-line flex items-start justify-between gap-2 transition">
+                        <div>
+                            <div class="text-xs font-extrabold text-sumi">${r.title}</div>
+                            <div class="text-[11px] text-sumi-muted">${r.sub}</div>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-sumi text-white">${r.tag}</span>
+                    </button>
+                `).join('');
+            }
+            box.classList.remove('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const gWrap = document.getElementById('grammarDropdownWrapper');
+            const gMenu = document.getElementById('grammarDropdownMenu');
+            const kWrap = document.getElementById('kanjiDropdownWrapper');
+            const kMenu = document.getElementById('kanjiDropdownMenu');
+            const searchInput = document.getElementById('globalSearchInput');
+            const searchResults = document.getElementById('globalSearchResults');
+
+            if (gMenu && gWrap && !gWrap.contains(e.target) && !gMenu.contains(e.target)) {
+                gMenu.classList.add('hidden');
+                document.getElementById('grammarChevron')?.classList.remove('rotate-180');
+            }
+            if (kMenu && kWrap && !kWrap.contains(e.target) && !kMenu.contains(e.target)) {
+                kMenu.classList.add('hidden');
+                document.getElementById('kanjiChevron')?.classList.remove('rotate-180');
+            }
+            if (searchResults && searchInput && !searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        /* -------------------------------------------------------------------
+           10. LÓGICA DO ALFABETO KANA
+           ------------------------------------------------------------------- */
+        function getActiveKanaCharacters() {
+            const source = currentKanaGroup === 'basic' ? KANA_LIST : DAKUTEN_KANA_LIST;
+            return source.filter(item => !item.empty);
         }
 
         function setKanaScript(script) {
             currentKanaScript = script;
-            const btnHira = document.getElementById('btnScriptHiragana');
-            const btnKata = document.getElementById('btnScriptKatakana');
-
-            if (btnHira && btnKata) {
-                btnHira.className = script === 'hiragana'
-                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-sumi text-white'
-                    : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-sumi hover:bg-white';
-                btnKata.className = script === 'katakana'
-                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-sumi text-white'
-                    : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-sumi hover:bg-white';
+            const hBtn = document.getElementById('btnScriptHiragana');
+            const kBtn = document.getElementById('btnScriptKatakana');
+            if (script === 'hiragana') {
+                hBtn?.classList.add('bg-sumi', 'text-white');
+                hBtn?.classList.remove('text-sumi');
+                kBtn?.classList.remove('bg-sumi', 'text-white');
+                kBtn?.classList.add('text-sumi');
+            } else {
+                kBtn?.classList.add('bg-sumi', 'text-white');
+                kBtn?.classList.remove('text-sumi');
+                hBtn?.classList.remove('bg-sumi', 'text-white');
+                hBtn?.classList.add('text-sumi');
             }
             renderKanaMatrix();
+            renderKanaDetail();
         }
 
         function setKanaGroup(group) {
             currentKanaGroup = group;
-            const btnBasic = document.getElementById('btnGroupBasic');
-            const btnDak = document.getElementById('btnGroupDakuten');
+            const validList = getActiveKanaCharacters();
+            selectedKanaObj = validList[0];
 
-            if (btnBasic && btnDak) {
-                btnBasic.className = group === 'basic'
-                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-aka text-white'
-                    : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-sumi hover:bg-white';
-                btnDak.className = group === 'dakuten'
-                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-aka text-white'
-                    : 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-sumi hover:bg-white';
-            }
-
-            const activeList = getActiveKanaList();
-            if (!activeList.some(k => k.id === selectedKanaObj.id)) {
-                selectedKanaObj = activeList[0];
+            const bBtn = document.getElementById('btnGroupBasic');
+            const dBtn = document.getElementById('btnGroupDakuten');
+            if (group === 'basic') {
+                bBtn?.classList.add('bg-aka', 'text-white');
+                bBtn?.classList.remove('text-sumi');
+                dBtn?.classList.remove('bg-aka', 'text-white');
+                dBtn?.classList.add('text-sumi');
+            } else {
+                dBtn?.classList.add('bg-aka', 'text-white');
+                dBtn?.classList.remove('text-sumi');
+                bBtn?.classList.remove('bg-aka', 'text-white');
+                bBtn?.classList.add('text-sumi');
             }
             renderKanaMatrix();
+            renderKanaDetail();
+        }
+
+        function selectKanaById(id) {
+            const found = getActiveKanaCharacters().find(item => item.id === id);
+            if (found) {
+                selectedKanaObj = found;
+                renderKanaMatrix();
+                renderKanaDetail();
+            }
         }
 
         function renderKanaMatrix() {
             const grid = document.getElementById('kanaMatrixGrid');
             if (!grid) return;
+            const matrix = currentKanaGroup === 'basic' ? KANA_LIST : DAKUTEN_KANA_LIST;
 
-            const rawList = currentKanaGroup === 'basic' ? KANA_LIST : DAKUTEN_KANA_LIST;
-            const activeList = getActiveKanaList();
-            if (!activeList.some(k => k.id === selectedKanaObj.id)) {
-                selectedKanaObj = activeList[0];
-            }
-
-            grid.innerHTML = rawList.map(item => {
-                if (item.empty) {
+            grid.innerHTML = matrix.map(cell => {
+                if (cell.empty) {
                     return `<div class="h-14 sm:h-16 rounded-xl bg-neutral-50 border border-dashed border-neutral-200"></div>`;
                 }
+                const char = currentKanaScript === 'hiragana' ? cell.hira : cell.kata;
+                const isSelected = selectedKanaObj && selectedKanaObj.id === cell.id;
+                const isLearned = learnedKanaSet.has(cell.id);
 
-                const charDisplay = currentKanaScript === 'hiragana' ? item.hira : item.kata;
-                const isSelected = selectedKanaObj.id === item.id;
-                const isLearned = learnedKanaSet.has(item.id);
-
-                let btnStyle = 'bg-white text-sumi border-sumi-line hover:border-sumi';
+                let style = 'bg-white border-sumi-line text-sumi hover:border-sumi';
                 if (isSelected) {
-                    btnStyle = 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]';
+                    style = 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]';
                 } else if (isLearned) {
-                    btnStyle = 'bg-emerald-50 text-sumi border-emerald-500';
+                    style = 'bg-emerald-50 border-emerald-400 text-sumi hover:border-sumi';
                 }
 
                 return `
                     <button
                         type="button"
-                        onclick="selectKanaItem('${item.id}', true)"
-                        class="h-14 sm:h-16 rounded-xl border-2 flex flex-col items-center justify-center relative transition ${btnStyle}"
+                        onclick="selectKanaById('${cell.id}')"
+                        class="h-14 sm:h-16 rounded-xl border-2 flex flex-col items-center justify-center transition relative ${style}"
                     >
-                        ${isLearned && !isSelected ? '<span class="absolute top-1 right-1.5 text-[10px] font-black text-emerald-600">✓</span>' : ''}
-                        <span class="font-jp text-xl sm:text-2xl font-black leading-none">${charDisplay}</span>
-                        <span class="text-[10px] font-bold mt-1 ${isSelected ? 'text-rose-100' : 'text-sumi-muted'}">${item.romaji}</span>
+                        ${isLearned ? '<span class="absolute top-1 right-1.5 text-[9px] font-black text-emerald-600">✓</span>' : ''}
+                        <span class="font-jp text-xl sm:text-2xl font-black leading-none">${char}</span>
+                        <span class="text-[10px] font-bold uppercase mt-1 ${isSelected ? 'text-rose-300' : 'text-sumi-muted'}">${cell.romaji}</span>
                     </button>
                 `;
             }).join('');
-
-            updateKanaDetailCard();
         }
 
-        function updateKanaDetailCard() {
-            const activeList = getActiveKanaList();
-            const idx = activeList.findIndex(k => k.id === selectedKanaObj.id);
-            const safeIdx = idx >= 0 ? idx : 0;
-            const item = activeList[safeIdx];
-            selectedKanaObj = item;
+        function renderKanaDetail() {
+            const list = getActiveKanaCharacters();
+            let idx = list.findIndex(item => selectedKanaObj && item.id === selectedKanaObj.id);
+            if (idx < 0) {
+                idx = 0;
+                selectedKanaObj = list[0];
+            }
+            const item = list[idx];
+            if (!item) return;
 
-            const prevItem = activeList[(safeIdx - 1 + activeList.length) % activeList.length];
-            const nextItem = activeList[(safeIdx + 1) % activeList.length];
+            const prevItem = list[(idx - 1 + list.length) % list.length];
+            const nextItem = list[(idx + 1) % list.length];
+
+            const char = currentKanaScript === 'hiragana' ? item.hira : item.kata;
+            const prevChar = currentKanaScript === 'hiragana' ? prevItem.hira : prevItem.kata;
+            const nextChar = currentKanaScript === 'hiragana' ? nextItem.hira : nextItem.kata;
 
             const scriptLabel = currentKanaScript === 'hiragana' ? 'Hiragana' : 'Katakana';
             const groupLabel = currentKanaGroup === 'basic' ? 'Básico' : 'Derivado';
@@ -3400,521 +4657,126 @@
             const tagEl = document.getElementById('kanaScriptTag');
             const counterEl = document.getElementById('kanaPositionCounter');
             const charEl = document.getElementById('detailChar');
-            const romEl = document.getElementById('detailRomaji');
-            const prevHintEl = document.getElementById('prevKanaHint');
-            const nextHintEl = document.getElementById('nextKanaHint');
+            const romajiEl = document.getElementById('detailRomaji');
+            const prevHint = document.getElementById('prevKanaHint');
+            const nextHint = document.getElementById('nextKanaHint');
             const pronEl = document.getElementById('detailPronunciation');
             const mnemEl = document.getElementById('detailMnemonic');
-            const markBtn = document.getElementById('btnMarkKanaLearned');
+            const btnLearned = document.getElementById('btnMarkKanaLearned');
 
             if (tagEl) tagEl.textContent = `${scriptLabel} • ${groupLabel}`;
-            if (counterEl) counterEl.textContent = `${safeIdx + 1} / ${activeList.length}`;
-            if (charEl) charEl.textContent = currentKanaScript === 'hiragana' ? item.hira : item.kata;
-            if (romEl) romEl.textContent = item.romaji;
-            if (prevHintEl) prevHintEl.textContent = `(${currentKanaScript === 'hiragana' ? prevItem.hira : prevItem.kata})`;
-            if (nextHintEl) nextHintEl.textContent = `(${currentKanaScript === 'hiragana' ? nextItem.hira : nextItem.kata})`;
+            if (counterEl) counterEl.textContent = `${idx + 1} / ${list.length}`;
+            if (charEl) charEl.textContent = char;
+            if (romajiEl) romajiEl.textContent = item.romaji;
+            if (prevHint) prevHint.textContent = `(${prevChar})`;
+            if (nextHint) nextHint.textContent = `(${nextChar})`;
             if (pronEl) pronEl.textContent = item.pron;
             if (mnemEl) mnemEl.textContent = item.mnem;
 
-            if (markBtn) {
-                const isLearned = learnedKanaSet.has(item.id);
-                markBtn.textContent = isLearned ? '✓ Aprendido (Clique para desmarcar)' : 'Marcar como Aprendido';
-                markBtn.className = isLearned
-                    ? 'w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm transition'
-                    : 'w-full py-3.5 px-4 rounded-xl bg-sumi hover:bg-aka text-white font-extrabold text-xs sm:text-sm transition';
-            }
-        }
-
-        function selectKanaItem(id, scrollOnMobile) {
-            const allKanas = [...KANA_LIST, ...DAKUTEN_KANA_LIST].filter(k => !k.empty);
-            const found = allKanas.find(k => k.id === id);
-            if (!found) return;
-
-            const isDakuten = DAKUTEN_KANA_LIST.some(k => k.id === id);
-            if (isDakuten && currentKanaGroup !== 'dakuten') {
-                setKanaGroup('dakuten');
-            } else if (!isDakuten && currentKanaGroup !== 'basic') {
-                setKanaGroup('basic');
-            }
-
-            selectedKanaObj = found;
-            renderKanaMatrix();
-
-            if (scrollOnMobile && window.innerWidth < 1024) {
-                const aside = document.getElementById('kanaDetailAside');
-                if (aside) aside.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            const isLearned = learnedKanaSet.has(item.id);
+            if (btnLearned) {
+                if (isLearned) {
+                    btnLearned.textContent = '✓ Caractere Aprendido (Clique para desmarcar)';
+                    btnLearned.classList.remove('bg-sumi', 'hover:bg-aka');
+                    btnLearned.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                } else {
+                    btnLearned.textContent = 'Marcar como Aprendido';
+                    btnLearned.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                    btnLearned.classList.add('bg-sumi', 'hover:bg-aka');
+                }
             }
         }
 
         function navigateKana(delta) {
-            const activeList = getActiveKanaList();
-            const currentIdx = activeList.findIndex(k => k.id === selectedKanaObj.id);
-            const nextIdx = (currentIdx + delta + activeList.length) % activeList.length;
-            selectedKanaObj = activeList[nextIdx];
+            const list = getActiveKanaCharacters();
+            let idx = list.findIndex(item => selectedKanaObj && item.id === selectedKanaObj.id);
+            if (idx < 0) idx = 0;
+            const nextIdx = (idx + delta + list.length) % list.length;
+            selectedKanaObj = list[nextIdx];
             renderKanaMatrix();
+            renderKanaDetail();
         }
 
         function toggleKanaLearned() {
             if (!selectedKanaObj) return;
             if (learnedKanaSet.has(selectedKanaObj.id)) {
                 learnedKanaSet.delete(selectedKanaObj.id);
-                showNotification('Caractere desmarcado.');
+                showToast(`Removido de aprendidos: ${selectedKanaObj.romaji.toUpperCase()}`);
             } else {
                 learnedKanaSet.add(selectedKanaObj.id);
-                showNotification(`"${selectedKanaObj.hira} / ${selectedKanaObj.kata}" marcado como aprendido!`);
+                showToast(`✓ ${selectedKanaObj.hira} / ${selectedKanaObj.kata} (${selectedKanaObj.romaji.toUpperCase()}) aprendido!`);
             }
             safeSetStorage('nihongo_learned_kana', Array.from(learnedKanaSet));
             renderKanaMatrix();
-            updateOverallProgressBars();
+            renderKanaDetail();
+            updateProgressBars();
         }
 
         /* -------------------------------------------------------------------
-           9. FUNÇÕES DE GRAMÁTICA (MODO FOCO POR ETAPA + CRONOLOGIA 12 LIÇÕES)
+           11. LÓGICA DA TABELA DE KANJIS N5 & N4
            ------------------------------------------------------------------- */
-        function toggleGrammarDropdown(event) {
-            if (event) event.stopPropagation();
-            const menu = document.getElementById('grammarDropdownMenu');
-            const chevron = document.getElementById('grammarChevron');
-            const kanjiMenu = document.getElementById('kanjiDropdownMenu');
-            const kanjiChevron = document.getElementById('kanjiChevron');
-
-            if (kanjiMenu) kanjiMenu.classList.add('hidden');
-            if (kanjiChevron) kanjiChevron.classList.remove('rotate-180');
-
-            if (menu) {
-                const isHidden = menu.classList.contains('hidden');
-                menu.classList.toggle('hidden');
-                if (chevron) chevron.classList.toggle('rotate-180', isHidden);
-            }
-        }
-
-        function selectGrammarLevel(level) {
-            const menu = document.getElementById('grammarDropdownMenu');
-            const chevron = document.getElementById('grammarChevron');
-            if (menu) menu.classList.add('hidden');
-            if (chevron) chevron.classList.remove('rotate-180');
-
-            switchTab('gramatica');
-            switchGrammarLevel(level);
-        }
-
-        function switchGrammarLevel(level) {
-            currentGrammarLevel = level;
-            const badge = document.getElementById('grammarActiveBadge');
-            const labelMap = {
-                iniciante: 'Iniciante',
-                intermediario: 'Intermediário',
-                avancado: 'Avançado'
-            };
-            if (badge) badge.textContent = labelMap[level] || 'Iniciante';
-
-            ['iniciante', 'intermediario', 'avancado'].forEach(lvl => {
-                const el = document.getElementById(`grammar-level-${lvl}`);
-                if (el) el.classList.toggle('hidden', lvl !== level);
-            });
-        }
-
-        function renderLessonButtons() {
-            const container = document.getElementById('lessonButtons');
-            const badge = document.getElementById('grammarInicianteProgressBadge');
-            const compactBadge = document.getElementById('grammarCompactProgressBadge');
-            const selectorCard = document.getElementById('chapterSelectorCard');
-            const activeBar = document.getElementById('activeChapterBar');
-            const activeIndicator = document.getElementById('activeChapterIndicator');
-
-            if (badge) {
-                badge.textContent = `${completedLessonsSet.size} / ${LESSONS_DATA.length} lições concluídas`;
-            }
-            if (compactBadge) {
-                compactBadge.textContent = `${completedLessonsSet.size} / ${LESSONS_DATA.length} concluídas`;
-            }
-
-            const hasOpenLesson = currentLessonIndex !== null && LESSONS_DATA[currentLessonIndex];
-            if (selectorCard) selectorCard.classList.toggle('hidden', Boolean(hasOpenLesson));
-            if (activeBar) activeBar.classList.toggle('hidden', !hasOpenLesson);
-            if (hasOpenLesson && activeIndicator) {
-                const activeL = LESSONS_DATA[currentLessonIndex];
-                activeIndicator.textContent = `${activeL.kaLabel} • ${activeL.shortTitle}`;
-            }
-
-            if (!container) return;
-
-            container.innerHTML = LESSONS_DATA.map((lesson, idx) => {
-                const isActive = currentLessonIndex === idx;
-                const isDone = completedLessonsSet.has(lesson.id);
-
-                let style = 'bg-white text-sumi border-sumi-line hover:border-sumi';
-                if (isActive) {
-                    style = 'bg-aka text-white border-sumi shadow-[3px_3px_0px_#111111]';
-                } else if (isDone) {
-                    style = 'bg-emerald-50 text-sumi border-emerald-500';
-                }
-
-                return `
-                    <button
-                        type="button"
-                        onclick="selectLesson(${idx})"
-                        class="p-3 rounded-xl border-2 text-left transition flex flex-col justify-between min-h-[72px] ${style}"
-                    >
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="font-jp font-black text-xs sm:text-sm">${lesson.kaLabel}</span>
-                            ${isDone ? `<span class="text-[11px] font-black ${isActive ? 'text-white' : 'text-emerald-600'}">✓</span>` : ''}
-                        </div>
-                        <span class="text-[11px] font-bold leading-tight line-clamp-1 mt-1 ${isActive ? 'text-rose-100' : 'text-sumi-muted'}">
-                            ${lesson.shortTitle}
-                        </span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function closeLesson() {
-            currentLessonIndex = null;
-            currentLessonStep = 0;
-            const container = document.getElementById('lessonContainer');
-            if (container) container.innerHTML = '';
-            renderLessonButtons();
-        }
-
-        function setLessonStep(stepIdx) {
-            currentLessonStep = stepIdx;
-            if (currentLessonIndex !== null) {
-                renderActiveLessonStage(currentLessonIndex);
-            }
-        }
-
-        function toggleLessonViewMode() {
-            lessonViewAllMode = !lessonViewAllMode;
-            if (currentLessonIndex !== null) {
-                renderActiveLessonStage(currentLessonIndex);
-            }
-        }
-
-        function selectLesson(idx) {
-            if (currentLessonIndex === idx) {
-                closeLesson();
-                return;
-            }
-
-            currentLessonIndex = idx;
-            currentLessonStep = 0;
-            renderLessonButtons();
-            renderActiveLessonStage(idx);
-        }
-
-        function renderActiveLessonStage(idx) {
-            const lesson = LESSONS_DATA[idx];
-            const container = document.getElementById('lessonContainer');
-            if (!lesson || !container) return;
-
-            const isDone = completedLessonsSet.has(lesson.id);
-            const steps = getLessonStepModels(lesson, idx);
-            if (currentLessonStep >= steps.length) currentLessonStep = 0;
-
-            const activeStep = steps[currentLessonStep];
-            const progressPercent = Math.round(((currentLessonStep + 1) / steps.length) * 100);
-            const lessonPrefix = lesson.title.includes(':') ? lesson.title.split(':')[0] : lesson.kaLabel;
-            const dynamicHeaderTitle = (!lessonViewAllMode && activeStep && activeStep.headerTopic)
-                ? `${lessonPrefix}: ${activeStep.headerTopic}`
-                : lesson.title;
-
-            const stageContentHtml = lessonViewAllMode
-                ? `<div class="space-y-8 divide-y divide-neutral-200">${steps.map((s, sIdx) => `<div class="${sIdx > 0 ? 'pt-7' : ''}">${s.html}</div>`).join('')}</div>`
-                : activeStep.html;
-
-            container.innerHTML = `
-                <article class="rounded-3xl border-2 border-sumi shadow-[6px_6px_0px_#111111] overflow-hidden bg-white">
-                    <!-- 1. CABEÇALHO DE CONTRASTE SUMI (ANCORA O OLHAR NO TÍTULO DA LIÇÃO) -->
-                    <div class="bg-sumi text-white p-5 sm:p-7 space-y-4">
-                        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                            <div class="space-y-1.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider bg-aka text-white px-2.5 py-0.5 rounded-full">
-                                        ${lesson.level}
-                                    </span>
-                                    ${!lessonViewAllMode ? `
-                                        <span class="text-[11px] font-bold text-neutral-300">
-                                            Etapa ${currentLessonStep + 1} de ${steps.length}
-                                        </span>
-                                    ` : ''}
-                                </div>
-                                <h3 class="text-xl sm:text-2xl font-black text-white leading-snug">${dynamicHeaderTitle}</h3>
-                                ${lesson.prepNote ? `<p class="text-xs text-neutral-300">${lesson.prepNote}</p>` : ''}
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2 shrink-0">
-                                <button
-                                    type="button"
-                                    onclick="toggleLessonCompleted('${lesson.id}')"
-                                    class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition ${isDone ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-neutral-800 hover:bg-neutral-700 text-white border-neutral-600'}"
-                                >
-                                    ${isDone ? '✓ Lição Concluída' : 'Marcar como Concluída'}
-                                </button>
-                                <button
-                                    type="button"
-                                    onclick="closeLesson()"
-                                    class="px-3 py-2 rounded-xl text-xs font-extrabold bg-neutral-800 hover:bg-aka text-neutral-200 hover:text-white border border-neutral-700 transition"
-                                >
-                                    Fechar ✕
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- 2. BARRA DE ETAPAS FOCADAS (1 TÓPICO POR VEZ) -->
-                        <div class="pt-3 border-t border-neutral-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                                ${steps.map((s, sIdx) => {
-                                    const isCurrent = !lessonViewAllMode && sIdx === currentLessonStep;
-                                    const isPassed = !lessonViewAllMode && sIdx < currentLessonStep;
-                                    let pillClass = 'bg-neutral-800 text-neutral-300 border-neutral-700 hover:text-white';
-                                    if (isCurrent) {
-                                        pillClass = 'bg-aka text-white border-aka shadow-[2px_2px_0px_#000000]';
-                                    } else if (isPassed) {
-                                        pillClass = 'bg-neutral-800/80 text-emerald-300 border-emerald-700/60';
-                                    }
-                                    return `
-                                        <button
-                                            type="button"
-                                            onclick="${lessonViewAllMode ? 'lessonViewAllMode=false;' : ''} setLessonStep(${sIdx})"
-                                            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${pillClass}"
-                                        >
-                                            ${isPassed ? '✓ ' : ''}${s.stepLabel}
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-
-                            <button
-                                type="button"
-                                onclick="toggleLessonViewMode()"
-                                class="self-start lg:self-auto shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-xl border transition ${lessonViewAllMode ? 'bg-white text-sumi border-white' : 'bg-neutral-900 text-neutral-300 border-neutral-700 hover:text-white'}"
-                            >
-                                ${lessonViewAllMode ? '🎯 Voltar ao Modo Foco (1 etapa)' : '📄 Ver tudo de uma vez'}
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Barra de Progresso Visual da Lição -->
-                    ${!lessonViewAllMode ? `
-                        <div class="w-full h-1.5 bg-neutral-200">
-                            <div class="h-full bg-aka transition-all duration-300" style="width: ${progressPercent}%"></div>
-                        </div>
-                    ` : ''}
-
-                    <!-- 3. PALCO DE CONTEÚDO LIMPO E AREJADO -->
-                    <div class="p-5 sm:p-8 space-y-6 bg-white">
-                        ${stageContentHtml}
-
-                        <!-- Dica de Ouro (aparece na última etapa ou no modo completo) -->
-                        ${(lessonViewAllMode || currentLessonStep === steps.length - 1) ? `
-                            <div class="p-4 rounded-2xl bg-aka-light/70 border border-aka-border text-xs sm:text-sm text-sumi flex items-start gap-2.5">
-                                <span class="text-aka font-black text-base">💡</span>
-                                <div><strong>Dica de Ouro:</strong> ${lesson.tip}</div>
-                            </div>
-                        ` : ''}
-
-                        <!-- Nota discreta sobre espaçamento didático -->
-                        <div class="pt-2 text-[11px] text-sumi-muted flex items-start gap-2">
-                            <span class="text-aka font-black">※</span>
-                            <span>Usamos espaços entre as palavras nas frases de estudo (<span class="font-jp text-sumi font-bold">わたし は がくせい です</span>) para destacar as partículas; no japonês real não há espaços.</span>
-                        </div>
-
-                        <!-- 4. NAVEGAÇÃO GUIADA ENTRE ETAPAS OU CAPÍTULOS -->
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-neutral-200">
-                            ${!lessonViewAllMode && currentLessonStep > 0 ? `
-                                <button
-                                    type="button"
-                                    onclick="setLessonStep(${currentLessonStep - 1})"
-                                    class="px-4 py-2.5 rounded-xl border-2 border-sumi bg-white hover:bg-neutral-100 text-xs font-extrabold text-sumi transition"
-                                >
-                                    ← Etapa anterior
-                                </button>
-                            ` : `
-                                <button
-                                    type="button"
-                                    onclick="selectLesson(${(idx - 1 + LESSONS_DATA.length) % LESSONS_DATA.length})"
-                                    class="px-4 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 hover:border-sumi text-xs font-bold text-sumi-muted hover:text-sumi transition"
-                                >
-                                    ← Capítulo anterior
-                                </button>
-                            `}
-
-                            ${!lessonViewAllMode && currentLessonStep < steps.length - 1 ? `
-                                <button
-                                    type="button"
-                                    onclick="setLessonStep(${currentLessonStep + 1})"
-                                    class="px-5 py-3 rounded-xl bg-aka hover:bg-aka-dark text-white text-xs sm:text-sm font-extrabold shadow-[3px_3px_0px_#111111] transition"
-                                >
-                                    Continuar: ${steps[currentLessonStep + 1].stepLabel} →
-                                </button>
-                            ` : `
-                                <button
-                                    type="button"
-                                    onclick="selectLesson(${(idx + 1) % LESSONS_DATA.length})"
-                                    class="px-5 py-3 rounded-xl bg-sumi hover:bg-aka text-white text-xs sm:text-sm font-extrabold shadow-[3px_3px_0px_#BC002D] transition"
-                                >
-                                    Próximo Capítulo (${LESSONS_DATA[(idx + 1) % LESSONS_DATA.length].kaLabel}) →
-                                </button>
-                            `}
-                        </div>
-                    </div>
-                </article>
-            `;
-        }
-
-        function toggleLessonCompleted(lessonId) {
-            if (completedLessonsSet.has(lessonId)) {
-                completedLessonsSet.delete(lessonId);
-                showNotification('Lição desmarcada.');
-            } else {
-                completedLessonsSet.add(lessonId);
-                showNotification('Parabéns! Lição marcada como concluída.');
-            }
-            safeSetStorage('nihongo_completed_lessons', Array.from(completedLessonsSet));
-            renderLessonButtons();
-            if (currentLessonIndex !== null) {
-                renderActiveLessonStage(currentLessonIndex);
-            }
-        }
-
-        function checkQuiz(lessonIdx, qIdx, chosenIdx) {
-            const lesson = LESSONS_DATA[lessonIdx];
-            if (!lesson) return;
-            const quizList = lesson.quizzes ? lesson.quizzes : (lesson.quiz ? [lesson.quiz] : []);
-            const q = quizList[qIdx];
-            if (!q) return;
-
-            const isCorrect = chosenIdx === q.correctIndex;
-            const buttons = document.querySelectorAll(`.quiz-opt-${lessonIdx}-${qIdx}`);
-            buttons.forEach((btn, i) => {
-                btn.className = `quiz-opt-${lessonIdx}-${qIdx} text-left px-3.5 py-2.5 rounded-xl border-2 font-jp text-xs font-bold transition `;
-                if (i === q.correctIndex) {
-                    btn.className += 'bg-emerald-50 border-emerald-600 text-emerald-900';
-                } else if (i === chosenIdx && !isCorrect) {
-                    btn.className += 'bg-rose-50 border-aka text-aka';
-                } else {
-                    btn.className += 'bg-white border-neutral-200 text-sumi opacity-60';
-                }
-            });
-
-            const fb = document.getElementById(`quiz-feedback-${lessonIdx}-${qIdx}`);
-            if (fb) {
-                fb.classList.remove('hidden');
-                fb.className = isCorrect
-                    ? 'text-xs font-bold p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900'
-                    : 'text-xs font-bold p-3 rounded-xl bg-rose-50 border border-aka-border text-aka';
-                fb.textContent = isCorrect ? `✓ ${q.feedbackOk}` : `✕ ${q.feedbackErr}`;
-            }
-        }
-
-        /* -------------------------------------------------------------------
-           10. FUNÇÕES DOS KANJIS (DROPDOWN, N5 COM 78 KANJIS E N4)
-           ------------------------------------------------------------------- */
-        function toggleKanjiDropdown(event) {
-            if (event) event.stopPropagation();
-            const menu = document.getElementById('kanjiDropdownMenu');
-            const chevron = document.getElementById('kanjiChevron');
-            const grammarMenu = document.getElementById('grammarDropdownMenu');
-            const grammarChevron = document.getElementById('grammarChevron');
-
-            if (grammarMenu) grammarMenu.classList.add('hidden');
-            if (grammarChevron) grammarChevron.classList.remove('rotate-180');
-
-            if (menu) {
-                const isHidden = menu.classList.contains('hidden');
-                menu.classList.toggle('hidden');
-                if (chevron) chevron.classList.toggle('rotate-180', isHidden);
-            }
-        }
-
-        function selectKanjiSubpage(subpageId) {
-            const menu = document.getElementById('kanjiDropdownMenu');
-            const chevron = document.getElementById('kanjiChevron');
-            if (menu) menu.classList.add('hidden');
-            if (chevron) chevron.classList.remove('rotate-180');
-
-            const badgeMap = {
-                'kanji-guia': 'Guia',
-                'kanji-n5': 'N5',
-                'kanji-n4': 'N4',
-                'kanji-n3': 'N3+'
-            };
-            const badge = document.getElementById('kanjiActiveBadge');
-            if (badge && badgeMap[subpageId]) {
-                badge.textContent = badgeMap[subpageId];
-            }
-
-            switchTab(subpageId);
-        }
-
         function toggleFurigana() {
             showFurigana = !showFurigana;
             const wrapper = document.getElementById('kanjiTableWrapper');
             const btn = document.getElementById('btnToggleFurigana');
             if (wrapper) wrapper.classList.toggle('hide-furigana', !showFurigana);
-            if (btn) {
-                btn.textContent = showFurigana ? 'Furigana: ATIVADO' : 'Furigana: OCULTO';
-                btn.className = showFurigana
-                    ? 'px-3.5 py-2 rounded-xl bg-aka text-white text-xs font-extrabold shadow-[2px_2px_0px_#111111] transition'
-                    : 'px-3.5 py-2 rounded-xl bg-sumi text-white text-xs font-extrabold shadow-[2px_2px_0px_#BC002D] transition';
-            }
+            if (btn) btn.textContent = showFurigana ? 'Furigana: ATIVADO' : 'Furigana: OCULTO';
         }
 
-        function renderKanjiCategoryPills() {
+        function renderKanjiCategories() {
             const container = document.getElementById('kanjiCategoryPills');
             if (!container) return;
-
-            const categories = ['Todos', ...new Set(KANJI_N5_DATA.map(k => k.cat))];
+            const categories = ['Todos', 'Números', 'Tempo & Natureza', 'Direção & Posição', 'Pessoas & Família', 'Ações & Verbos', 'Escola & Cotidiano'];
             container.innerHTML = categories.map(cat => {
                 const isActive = activeKanjiCategory === cat;
+                const cls = isActive
+                    ? 'bg-sumi text-white border-sumi'
+                    : 'bg-white text-sumi border-sumi-line hover:border-sumi';
                 return `
-                    <button
-                        type="button"
-                        onclick="setKanjiCategory('${cat}')"
-                        class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${isActive ? 'bg-sumi text-white border-sumi' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
-                    >
+                    <button type="button" onclick="activeKanjiCategory = '${cat}'; renderKanjiCategories(); renderKanjiTable();" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${cls}">
                         ${cat}
                     </button>
                 `;
             }).join('');
         }
 
-        function setKanjiCategory(cat) {
-            activeKanjiCategory = cat;
-            renderKanjiCategoryPills();
+        function toggleKanjiLearned(kanjiId, kanjiChar) {
+            if (learnedKanjiSet.has(kanjiId)) {
+                learnedKanjiSet.delete(kanjiId);
+                showToast(`Kanji ${kanjiChar} desmarcado.`);
+            } else {
+                learnedKanjiSet.add(kanjiId);
+                showToast(`✓ Kanji ${kanjiChar} marcado como aprendido!`);
+            }
+            safeSetStorage('nihongo_learned_kanji_n5', Array.from(learnedKanjiSet));
             renderKanjiTable();
+            updateProgressBars();
         }
 
         function renderKanjiTable() {
             const tbody = document.getElementById('kanjiN5TableBody');
-            const countBadge = document.getElementById('kanjiTableCountBadge');
-            const searchInput = document.getElementById('kanjiSearchInput');
+            const badge = document.getElementById('kanjiTableCountBadge');
+            const searchVal = (document.getElementById('kanjiSearchInput')?.value || '').trim().toLowerCase();
             if (!tbody) return;
-
-            const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
 
             const filtered = KANJI_N5_DATA.filter(item => {
                 const matchCat = activeKanjiCategory === 'Todos' || item.cat === activeKanjiCategory;
-                if (!matchCat) return false;
-                if (!query) return true;
-                return (
-                    item.kanji.includes(query) ||
-                    item.on.toLowerCase().includes(query) ||
-                    item.kun.toLowerCase().includes(query) ||
-                    item.pt.toLowerCase().includes(query) ||
-                    item.exPt.toLowerCase().includes(query)
-                );
+                const matchQuery = !searchVal ||
+                    item.kanji.includes(searchVal) ||
+                    item.on.toLowerCase().includes(searchVal) ||
+                    item.kun.toLowerCase().includes(searchVal) ||
+                    item.pt.toLowerCase().includes(searchVal) ||
+                    item.exPt.toLowerCase().includes(searchVal);
+                return matchCat && matchQuery;
             });
 
-            if (countBadge) {
-                countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'kanji' : 'kanjis'}`;
-            }
+            if (badge) badge.textContent = `${filtered.length} kanjis`;
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="py-8 text-center text-xs sm:text-sm text-sumi-muted font-medium">
-                            Nenhum Kanji N5 encontrado para "${query}".
+                        <td colspan="6" class="py-8 text-center text-xs sm:text-sm text-sumi-muted">
+                            Nenhum kanji encontrado com os filtros atuais.
                         </td>
                     </tr>
                 `;
@@ -3923,30 +4785,32 @@
 
             tbody.innerHTML = filtered.map((item, idx) => {
                 const isLearned = learnedKanjiSet.has(item.id);
-                const rowBg = isLearned ? 'bg-emerald-50/60' : (idx % 2 === 0 ? 'bg-white' : 'bg-neutral-50/70');
-
+                const rowBg = isLearned ? 'bg-emerald-50/50' : (idx % 2 === 0 ? 'bg-white' : 'bg-neutral-50/70');
                 return `
                     <tr class="${rowBg} hover:bg-aka-light/40 transition">
                         <td class="py-3 px-3 text-center">
                             <button
                                 type="button"
-                                onclick="toggleKanjiLearned('${item.id}')"
-                                title="Marcar kanji como aprendido"
-                                class="w-6 h-6 rounded-lg border-2 font-black text-xs inline-flex items-center justify-center transition ${isLearned ? 'bg-emerald-600 border-emerald-700 text-white' : 'bg-white border-sumi text-transparent hover:border-aka'}"
+                                onclick="toggleKanjiLearned('${item.id}', '${item.kanji}')"
+                                class="w-6 h-6 rounded-lg border-2 flex items-center justify-center mx-auto text-xs font-black transition ${isLearned ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-sumi-line text-transparent hover:border-sumi'}"
+                                title="Marcar como aprendido"
                             >
                                 ✓
                             </button>
                         </td>
                         <td class="py-3 px-3">
-                            <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-sumi bg-white font-jp text-2xl font-black text-sumi">
+                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-sumi-line bg-white font-jp text-2xl font-black text-sumi">
                                 ${item.kanji}
                             </span>
                         </td>
-                        <td class="py-3 px-3 font-jp font-bold text-xs sm:text-sm text-sumi whitespace-nowrap">${item.on}</td>
-                        <td class="py-3 px-3 font-jp font-bold text-xs sm:text-sm text-aka">${item.kun}</td>
-                        <td class="py-3 px-3 font-extrabold text-xs sm:text-sm text-sumi">${item.pt}</td>
+                        <td class="py-3 px-3 font-jp font-bold text-sumi">${item.on}</td>
+                        <td class="py-3 px-3 font-jp font-bold text-aka">${item.kun}</td>
+                        <td class="py-3 px-3 font-extrabold text-sumi">
+                            ${item.pt}
+                            <div class="text-[10px] font-bold text-sumi-muted uppercase mt-0.5">${item.cat}</div>
+                        </td>
                         <td class="py-3 px-4 text-right">
-                            <div class="font-jp font-black text-sm sm:text-base text-sumi">${item.ex}</div>
+                            <div class="font-jp text-base sm:text-lg font-black text-sumi">${item.ex}</div>
                             <div class="text-[11px] font-medium text-sumi-muted">${item.exPt}</div>
                         </td>
                     </tr>
@@ -3954,329 +4818,60 @@
             }).join('');
         }
 
-        function toggleKanjiLearned(kanjiId) {
-            if (learnedKanjiSet.has(kanjiId)) {
-                learnedKanjiSet.delete(kanjiId);
-            } else {
-                learnedKanjiSet.add(kanjiId);
-            }
-            safeSetStorage('nihongo_learned_kanji_n5', Array.from(learnedKanjiSet));
-            renderKanjiTable();
-            updateOverallProgressBars();
-        }
-
-        function renderKanjiN4Preview() {
+        function renderKanjiN4Table() {
             const tbody = document.getElementById('kanjiN4TableBody');
             if (!tbody) return;
-
             tbody.innerHTML = KANJI_N4_DATA.map((item, idx) => `
                 <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-neutral-50/70'}">
-                    <td class="py-3 px-4">
-                        <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl border-2 border-sumi bg-white font-jp text-2xl font-black text-sumi">
-                            ${item.kanji}
-                        </span>
-                    </td>
+                    <td class="py-3 px-4 font-jp text-2xl font-black text-sumi">${item.kanji}</td>
                     <td class="py-3 px-4 font-jp font-bold text-sumi">${item.on}</td>
                     <td class="py-3 px-4 font-jp font-bold text-aka">${item.kun}</td>
                     <td class="py-3 px-4 font-extrabold text-sumi">${item.pt}</td>
-                    <td class="py-3 px-4 text-right font-jp font-bold text-sumi">${item.ex}</td>
+                    <td class="py-3 px-4 text-right font-jp text-base font-bold text-sumi">${item.ex}</td>
                 </tr>
             `).join('');
         }
 
         /* -------------------------------------------------------------------
-           11. FUNÇÕES DE VOCABULÁRIO & CULTURA
+           12. BARRAS DE PROGRESSO & INICIALIZAÇÃO
            ------------------------------------------------------------------- */
-        let activeVocabCat = 'todos';
+        function updateProgressBars() {
+            const totalKana = 71;
+            const kanaDone = Math.min(learnedKanaSet.size, totalKana);
+            const kanaPct = Math.round((kanaDone / totalKana) * 100);
 
-        function filterVocab(cat) {
-            activeVocabCat = cat;
-            document.querySelectorAll('.vcat-btn').forEach(btn => {
-                const isSelected = btn.id === `vcat-${cat}`;
-                btn.className = isSelected
-                    ? 'vcat-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sumi text-white border-2 border-sumi'
-                    : 'vcat-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-sumi border-2 border-sumi-line hover:border-sumi';
-            });
-            renderVocabGrid();
+            const totalKanji = KANJI_N5_DATA.length;
+            const kanjiDone = Math.min(learnedKanjiSet.size, totalKanji);
+            const kanjiPct = Math.round((kanjiDone / totalKanji) * 100);
+
+            const kanaLabel = document.getElementById('kanaProgressLabel');
+            const kanaBar = document.getElementById('kanaProgressBar');
+            const kanjiLabel = document.getElementById('kanjiProgressLabel');
+            const kanjiBar = document.getElementById('kanjiProgressBar');
+
+            if (kanaLabel) kanaLabel.textContent = `${kanaDone} / ${totalKana}`;
+            if (kanaBar) kanaBar.style.width = `${kanaPct}%`;
+            if (kanjiLabel) kanjiLabel.textContent = `${kanjiDone} / ${totalKanji}`;
+            if (kanjiBar) kanjiBar.style.width = `${kanjiPct}%`;
         }
 
-        function renderVocabGrid() {
-            const grid = document.getElementById('vocabGrid');
-            if (!grid) return;
-
-            const items = VOCAB_DATA.filter(v => activeVocabCat === 'todos' || v.cat === activeVocabCat);
-
-            grid.innerHTML = items.map((item) => `
-                <div
-                    onclick="toggleVocabCard(this)"
-                    class="cursor-pointer bg-white border-2 border-sumi rounded-2xl p-5 shadow-[3px_3px_0px_#111111] hover:border-aka transition space-y-2.5 select-none"
-                >
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka-light text-aka border border-aka-border px-2.5 py-0.5 rounded-full">
-                            ${item.catLabel}
-                        </span>
-                        <span class="text-[11px] font-bold text-sumi-muted">Toque para alternar</span>
-                    </div>
-
-                    <div class="font-jp text-2xl font-black text-sumi pt-1">${item.jp}</div>
-                    <div class="text-xs font-bold text-aka">${item.reading}</div>
-
-                    <div class="vocab-reveal pt-2 border-t border-sumi-line space-y-1">
-                        <div class="text-sm font-extrabold text-sumi">${item.pt}</div>
-                        <p class="text-xs text-sumi-muted leading-relaxed">${item.ex}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function toggleVocabCard(cardEl) {
-            const reveal = cardEl.querySelector('.vocab-reveal');
-            if (reveal) {
-                reveal.classList.toggle('hidden');
-            }
-        }
-
-        /* -------------------------------------------------------------------
-           12. NAVEGAÇÃO ENTRE ABAS, BUSCA GLOBAL E NOTIFICAÇÕES
-           ------------------------------------------------------------------- */
-        function switchTab(tabName) {
-            const panels = [
-                'inicio',
-                'alfabeto',
-                'gramatica',
-                'kanji-guia',
-                'kanji-n5',
-                'kanji-n4',
-                'kanji-n3',
-                'vocabulario'
-            ];
-
-            panels.forEach(p => {
-                const el = document.getElementById(`panel-${p}`);
-                if (el) el.classList.toggle('hidden', p !== tabName);
-            });
-
-            // Atualiza destaque dos botões superiores
-            const activeNavKey = tabName.startsWith('kanji-') ? 'kanjis' : tabName;
-            ['inicio', 'alfabeto', 'gramatica', 'kanjis', 'vocabulario'].forEach(navKey => {
-                const btn = document.getElementById(`nav-${navKey}`);
-                if (!btn) return;
-                const isAct = navKey === activeNavKey;
-                btn.className = isAct
-                    ? 'nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D] flex items-center gap-1.5'
-                    : 'nav-pill shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition bg-white text-sumi border-transparent hover:border-sumi-line flex items-center gap-1.5';
-            });
-
-            // Fecha dropdowns se abertos
-            const gMenu = document.getElementById('grammarDropdownMenu');
-            const kMenu = document.getElementById('kanjiDropdownMenu');
-            const gChev = document.getElementById('grammarChevron');
-            const kChev = document.getElementById('kanjiChevron');
-            if (gMenu) gMenu.classList.add('hidden');
-            if (kMenu) kMenu.classList.add('hidden');
-            if (gChev) gChev.classList.remove('rotate-180');
-            if (kChev) kChev.classList.remove('rotate-180');
-        }
-
-        function handleGlobalSearch(rawQuery) {
-            const box = document.getElementById('globalSearchResults');
-            if (!box) return;
-
-            const q = (rawQuery || '').trim().toLowerCase();
-            if (!q) {
-                box.classList.add('hidden');
-                box.innerHTML = '';
-                return;
-            }
-
-            const results = [];
-
-            // 1. Busca no Alfabeto
-            [...KANA_LIST, ...DAKUTEN_KANA_LIST].filter(k => !k.empty).forEach(k => {
-                if (k.hira.includes(q) || k.kata.includes(q) || k.romaji.toLowerCase().includes(q)) {
-                    results.push({
-                        type: 'Alfabeto',
-                        title: `${k.hira} / ${k.kata} (${k.romaji})`,
-                        sub: k.pron,
-                        action: () => {
-                            switchTab('alfabeto');
-                            selectKanaItem(k.id, true);
-                        }
-                    });
-                }
-            });
-
-            // 2. Busca nas Lições de Gramática
-            LESSONS_DATA.forEach((lesson, idx) => {
-                if (
-                    lesson.kaLabel.toLowerCase().includes(q) ||
-                    lesson.title.toLowerCase().includes(q) ||
-                    lesson.shortTitle.toLowerCase().includes(q)
-                ) {
-                    results.push({
-                        type: 'Gramática',
-                        title: lesson.title,
-                        sub: lesson.level,
-                        action: () => {
-                            selectGrammarLevel('iniciante');
-                            currentLessonIndex = null;
-                            selectLesson(idx);
-                        }
-                    });
-                }
-            });
-
-            // 3. Busca nos Kanjis N5
-            KANJI_N5_DATA.forEach(k => {
-                if (
-                    k.kanji.includes(q) ||
-                    k.on.toLowerCase().includes(q) ||
-                    k.kun.toLowerCase().includes(q) ||
-                    k.pt.toLowerCase().includes(q)
-                ) {
-                    results.push({
-                        type: 'Kanji N5',
-                        title: `${k.kanji} — ${k.pt}`,
-                        sub: `On: ${k.on} | Kun: ${k.kun}`,
-                        action: () => {
-                            selectKanjiSubpage('kanji-n5');
-                            const kInput = document.getElementById('kanjiSearchInput');
-                            if (kInput) {
-                                kInput.value = k.kanji;
-                                renderKanjiTable();
-                            }
-                        }
-                    });
-                }
-            });
-
-            // 4. Busca no Vocabulário
-            VOCAB_DATA.forEach(v => {
-                if (
-                    v.jp.toLowerCase().includes(q) ||
-                    v.reading.toLowerCase().includes(q) ||
-                    v.pt.toLowerCase().includes(q)
-                ) {
-                    results.push({
-                        type: 'Vocabulário',
-                        title: `${v.jp} (${v.reading})`,
-                        sub: v.pt,
-                        action: () => {
-                            switchTab('vocabulario');
-                            filterVocab('todos');
-                        }
-                    });
-                }
-            });
-
-            window.__searchResultActions = results.slice(0, 12);
-
-            if (window.__searchResultActions.length === 0) {
-                box.innerHTML = `<div class="p-3.5 text-xs text-sumi-muted font-medium">Nenhum resultado encontrado para "${rawQuery}".</div>`;
-            } else {
-                box.innerHTML = window.__searchResultActions.map((r, i) => `
-                    <button
-                        type="button"
-                        onclick="executeGlobalSearchAction(${i})"
-                        class="w-full text-left px-3.5 py-2.5 hover:bg-aka-light border-b last:border-b-0 border-sumi-line transition block"
-                    >
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-jp font-extrabold text-xs text-sumi">${r.title}</span>
-                            <span class="text-[10px] font-extrabold uppercase bg-sumi text-white px-2 py-0.5 rounded-full shrink-0">${r.type}</span>
-                        </div>
-                        <p class="text-[11px] text-sumi-muted truncate mt-0.5">${r.sub}</p>
-                    </button>
-                `).join('');
-            }
-
-            box.classList.remove('hidden');
-        }
-
-        function executeGlobalSearchAction(idx) {
-            const item = (window.__searchResultActions || [])[idx];
-            const box = document.getElementById('globalSearchResults');
-            if (box) box.classList.add('hidden');
-            if (item && typeof item.action === 'function') {
-                item.action();
-            }
-        }
-
-        let toastTimer = null;
-        function showNotification(msg) {
-            const toast = document.getElementById('toastNotification');
-            if (!toast) return;
-            toast.textContent = msg;
-            toast.classList.remove('hidden');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2600);
-        }
-
-        /* -------------------------------------------------------------------
-           13. INICIALIZAÇÃO DO PORTAL E EVENTOS GLOBAIS
-           ------------------------------------------------------------------- */
-        function initPortalApp() {
-            renderHeroProverb();
-            updateDailyWordCard();
-            updateOverallProgressBars();
-
+        function initPortal() {
+            renderDailyWordCard();
+            updateProgressBars();
             renderKanaMatrix();
+            renderKanaDetail();
             renderLessonButtons();
-
-            renderKanjiCategoryPills();
+            renderKanjiCategories();
             renderKanjiTable();
-            renderKanjiN4Preview();
-
+            renderKanjiN4Table();
             renderVocabGrid();
-
-            // Fecha dropdowns e busca global ao clicar fora
-            document.addEventListener('click', (e) => {
-                const header = document.getElementById('headerContainer');
-                if (header && !header.contains(e.target)) {
-                    const gMenu = document.getElementById('grammarDropdownMenu');
-                    const kMenu = document.getElementById('kanjiDropdownMenu');
-                    const gChev = document.getElementById('grammarChevron');
-                    const kChev = document.getElementById('kanjiChevron');
-                    const sBox = document.getElementById('globalSearchResults');
-                    if (gMenu) gMenu.classList.add('hidden');
-                    if (kMenu) kMenu.classList.add('hidden');
-                    if (gChev) gChev.classList.remove('rotate-180');
-                    if (kChev) kChev.classList.remove('rotate-180');
-                    if (sBox) sBox.classList.add('hidden');
-                }
-            });
-
-            // Navegação por teclado (setas esquerda/direita) na aba Alfabeto
-            document.addEventListener('keydown', (e) => {
-                const alfabetoPanel = document.getElementById('panel-alfabeto');
-                if (!alfabetoPanel || alfabetoPanel.classList.contains('hidden')) return;
-                if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-
-                if (e.key === 'ArrowLeft') {
-                    navigateKana(-1);
-                } else if (e.key === 'ArrowRight') {
-                    navigateKana(1);
-                }
-            });
-
-            // Gestos de deslize (touch swipe) no cartão de detalhes do Alfabeto
-            const kanaAside = document.getElementById('kanaDetailAside');
-            if (kanaAside) {
-                let touchStartX = 0;
-                kanaAside.addEventListener('touchstart', (e) => {
-                    touchStartX = e.changedTouches[0].screenX;
-                }, { passive: true });
-                kanaAside.addEventListener('touchend', (e) => {
-                    const deltaX = e.changedTouches[0].screenX - touchStartX;
-                    if (Math.abs(deltaX) > 45) {
-                        navigateKana(deltaX < 0 ? 1 : -1);
-                    }
-                }, { passive: true });
-            }
         }
 
-        window.addEventListener('DOMContentLoaded', initPortalApp);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initPortal);
+        } else {
+            initPortal();
+        }
     </script>
 </body>
 </html>
