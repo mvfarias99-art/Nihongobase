@@ -191,6 +191,53 @@
 @media(max-width:900px){.dkSplit{grid-template-columns:100%}.dkBubble{width:94%}}
 @media(max-width:540px){.dkForm{grid-template-columns:100%}.dkForm input,.dkForm select{font-size:16px}}
 </style>
+<style>
+[data-track=iniciante]{--primary:#ffcb05;--head:#171717;--band:#171717;--line:#ffcb05;--ink:#171717;--accent:#b42b08;--pale:#fff9e3;--chip:#171717;--edge:#e3350d;--tag:#ffcb05;--tagink:#171717}
+[data-track=intermediario]{--primary:#0057d9;--head:white;--band:#002b70;--line:#65d9ff;--ink:#002b70;--accent:#0050c8;--pale:#eff6ff;--chip:#0057d9;--edge:#e60012;--tag:#002b70;--tagink:white}
+[data-track=avancado]{--primary:#df0012;--head:white;--band:#c50010;--line:#ffcc00;--ink:#141c33;--accent:#c60010;--pale:#fff1f2;--chip:#d70010;--edge:#0047ab;--tag:#0047ab;--tagink:white}
+#panel-gramatica [data-track]{
+ & .text-aka{color:var(--accent)}
+ & .text-sumi{color:var(--ink)}
+ & .bg-neutral-50,& [class*="bg-neutral-100/"],& [class*="bg-aka-light"],& .dkTitle,& .dkNote,& .dkB{background:var(--pale)}
+ & .border-aka-border,& .dkNote,& .dkB{border-color:color-mix(in srgb,var(--primary) 45%,white)}
+ & .bg-aka,& .dkTag,& .dkRed{background:var(--chip);color:white}
+ & .bg-sumi:has(>h4){background:var(--band);box-shadow:0 3px var(--line)}
+ & .bg-sumi:has(>h4) span{color:white}
+ & .dkBlack,& #laboratorioContainer [aria-live]{background:#111;box-shadow:4px 4px var(--primary)}
+ & .dkBlack .text-rose-300,& #laboratorioContainer .text-rose-300{color:var(--line)}
+ & .dkBlack .dkTag,& #laboratorioContainer [aria-live] .bg-aka{background:var(--tag);color:var(--tagink)}
+ & button.bg-sumi,& [role=button].bg-sumi{background:var(--chip);color:white;box-shadow:2px 2px var(--line)}
+ & button.bg-aka{background:var(--primary);color:var(--head)}
+ & .lessonTop{background:var(--primary);box-shadow:0 4px var(--edge)}
+ & .lessonTop h3{color:var(--head)}
+ & .lessonTop .bg-aka{background:var(--tag);color:var(--tagink)}
+ & .lessonTop .bg-neutral-100{background:white;color:#111}
+ & .lessonTop button.bg-white{background:white;color:#111}
+ & button:hover{outline:2px solid var(--accent);outline-offset:1px}
+ & input[type=range]{accent-color:var(--primary)!important}
+}
+[data-track=avancado] #lessonContainer .dkBlack .text-rose-300,[data-track=avancado] #laboratorioContainer .text-rose-300{color:#ffda50}
+[data-track=iniciante] #lessonContainer .lessonTop .bg-aka{background:#171717;color:#fff}
+[data-track=iniciante] #lessonContainer .dkRed{background:#171717;color:#fff;box-shadow:2px 2px #ffcb05}
+[data-track=iniciante] #lessonContainer .bg-sumi:has(>h4) .text-rose-200{color:#ffdf66}
+[data-track=intermediario] #lessonContainer .bg-sumi:has(>h4) .text-rose-200{color:#b9edff}
+
+#grammarDropdownMenu button[data-track]{align-items:center;border-left:4px solid transparent}
+#grammarDropdownMenu button[data-track]:is(:hover,:focus-visible,[aria-current=true]){background:var(--pale);border-color:var(--primary)}
+#grammarDropdownMenu button[data-track]>div>span,#grammarDropdownMenu button[data-track]>span,#grammarActiveBadge[data-track]{background:var(--primary);color:var(--head);border:0;white-space:nowrap}
+#grammarDropdownMenu button[data-track]>span{font-weight:800}
+#panel-gramatica .trackHead,#panel-gramatica #chapterSelectorCard>div:first-child{background:var(--primary);color:var(--head);padding:16px;border-radius:16px;border:0;box-shadow:0 4px var(--edge)}
+#panel-gramatica :is(.trackHead,#chapterSelectorCard>div:first-child) :is(h2,h3,p),#panel-gramatica #chapterSelectorCard>div:first-child>div>span{color:var(--head)}
+#panel-gramatica .trackHead>div>span,#panel-gramatica #grammarInicianteProgressBadge{color:var(--head);background:transparent;border:1px solid currentColor}
+#panel-gramatica [data-track] .trackHead button.bg-sumi{background:white;color:#111;box-shadow:0 2px #111}
+#panel-gramatica #lessonButtons button.bg-white{border-top:4px solid var(--primary)}
+#panel-gramatica #lessonButtons button.bg-white:hover{background:var(--pale)}
+#panel-gramatica #lessonButtons button.bg-white span:first-child{background:var(--primary);color:var(--head);border-radius:6px;padding:1px 6px}
+#panel-gramatica #activeChapterBar{border-left:8px solid var(--primary)}
+#panel-gramatica #activeChapterBar>div{flex-wrap:wrap;max-width:100%}
+#panel-gramatica .trackIntro .grid>div{border-left:4px solid var(--primary)}
+#panel-gramatica [data-track] .bg-sumi.text-rose-300{color:white}
+</style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-aka selection:text-white">
 
@@ -318,7 +365,7 @@
 
                 <button
                     type="button"
-                    onclick="selectGrammarLevel('iniciante')"
+                    data-track="iniciante" onclick="selectGrammarLevel('iniciante')"
                     class="w-full text-left px-3.5 py-2.5 hover:bg-aka-light flex items-start justify-between gap-2 transition"
                 >
                     <div class="flex items-start gap-2.5">
@@ -333,7 +380,7 @@
 
                 <button
                     type="button"
-                    onclick="selectGrammarLevel('intermediario')"
+                    data-track="intermediario" onclick="selectGrammarLevel('intermediario')"
                     class="w-full text-left px-3.5 py-2.5 hover:bg-aka-light flex items-start justify-between gap-2 transition"
                 >
                     <div class="flex items-start gap-2.5">
@@ -348,7 +395,7 @@
 
                 <button
                     type="button"
-                    onclick="selectGrammarLevel('avancado')"
+                    data-track="avancado" onclick="selectGrammarLevel('avancado')"
                     class="w-full text-left px-3.5 py-2.5 hover:bg-aka-light flex items-start justify-between gap-2 transition"
                 >
                     <div class="flex items-start gap-2.5">
@@ -750,11 +797,12 @@
             <!-- ===========================================================
                  NÍVEL 1: INICIANTE (CRONOLOGIA COMPLETA: 第1課 A 第12課)
                  =========================================================== -->
-            <div id="grammar-level-iniciante" class="space-y-5">
+            <div id="grammar-level-iniciante" data-track="iniciante" class="space-y-5">
+                <div id="trackLessons" class="space-y-5">
                 <!-- Barra Compacta de Troca Rápida (Aparece quando uma lição está aberta para não competir visualmente) -->
                 <div id="activeChapterBar" class="hidden bg-white border-2 border-sumi rounded-2xl px-4 py-3 shadow-[3px_3px_0px_#111111] flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sumi-muted">Trilha Iniciante</span>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-sumi-muted" id="trackName">Trilha Iniciante</span>
                         <span class="text-neutral-300">•</span>
                         <span id="activeChapterIndicator" class="font-jp text-xs sm:text-sm font-black text-aka">第1課</span>
                     </div>
@@ -777,7 +825,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <span class="text-[11px] font-extrabold uppercase tracking-wider text-aka">Escolha um capítulo para começar</span>
-                            <h2 class="text-lg sm:text-xl font-black text-sumi">Cronologia Iniciante (第1課 → 第12課)</h2>
+                            <h2 class="text-lg sm:text-xl font-black text-sumi" id="trackTitle">Cronologia Iniciante</h2>
                         </div>
                         <span id="grammarInicianteProgressBadge" class="text-xs font-extrabold bg-sumi text-white px-3 py-1 rounded-full">
                             0 / 12 lições concluídas
@@ -787,15 +835,15 @@
                 </div>
 
                 <!-- Palco Focado da Lição Selecionada -->
-                <div id="lessonContainer"></div>
+                <div id="lessonContainer"></div></div>
             </div>
 
             <!-- ===========================================================
                  NÍVEL 2: INTERMEDIÁRIO (ESTRUTURA PREPARADA JLPT N4 - N3)
                  =========================================================== -->
-            <div id="grammar-level-intermediario" class="hidden space-y-6">
-                <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-sumi-line pb-4">
+            <div id="grammar-level-intermediario" data-track="intermediario" class="hidden space-y-6">
+                <div class="trackIntro bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
+                    <div class="trackHead flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-sumi-line pb-4">
                         <div>
                             <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-aka-light text-aka border border-aka-border px-3 py-1 rounded-full">
                                 Nível Intermediário • JLPT N4 – N3
@@ -852,9 +900,9 @@
             <!-- ===========================================================
                  NÍVEL 3: AVANÇADO (ESTRUTURA PREPARADA JLPT N2 - N1)
                  =========================================================== -->
-            <div id="grammar-level-avancado" class="hidden space-y-6">
-                <div class="bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-sumi-line pb-4">
+            <div id="grammar-level-avancado" data-track="avancado" class="hidden space-y-6">
+                <div class="trackIntro bg-white border-2 border-sumi rounded-3xl p-6 sm:p-8 shadow-[5px_5px_0px_#111111] space-y-6">
+                    <div class="trackHead flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-sumi-line pb-4">
                         <div>
                             <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-sumi text-white px-3 py-1 rounded-full">
                                 Nível Avançado • JLPT N2 – N1
@@ -1686,7 +1734,7 @@
         /* -------------------------------------------------------------------
 2. TRILHA INICIANTE DE GRAMÁTICA (12 LIÇÕES: 第1課 A 第12課)
            ------------------------------------------------------------------- */
-        const LESSONS_DATA = [
+        const BEGINNER_LESSONS = [
             {
                 id: 'dai-01',
                 kaLabel: '第1課',
@@ -2084,6 +2132,23 @@
                 }
             }
         ];
+
+        // Acrescente as lições à lista do nível correspondente usando o formato de BEGINNER_LESSONS.
+        // Mantenha IDs únicos. A cor, a busca e o progresso são definidos pela trilha.
+        const INTERMEDIATE_LESSONS = [
+        ];
+        const ADVANCED_LESSONS = [
+        ];
+        const grammarTracks = {
+            iniciante: {label:'Iniciante', lessons:BEGINNER_LESSONS},
+            intermediario: {label:'Intermediário', lessons:INTERMEDIATE_LESSONS},
+            avancado: {label:'Avançado', lessons:ADVANCED_LESSONS}
+        };
+        let LESSONS_DATA = BEGINNER_LESSONS;
+        const trackPosition = {};
+        function progressKey(id){
+            return currentGrammarLevel === 'iniciante' ? id : currentGrammarLevel + '/' + id;
+        }
 
         /* -------------------------------------------------------------------
 3. TABELA COMPLETA DOS 78 KANJIS JLPT N5 (COM TRADUÇÃO NOS EXEMPLOS)
@@ -3465,11 +3530,11 @@
           ['Que horário você ouviu?',['7h30','16h30','19h30'],2,'ごご indica PM, しちじ indica sete e はん acrescenta meia hora.','ごごしちじはんです。'],
           ['Qual é a profissão da pessoa?',['Professor de inglês','Médico','Estudante'],0,'えいご significa inglês e きょうし significa professor.','えいごのきょうしです。']
         ];
-        dkQuiz.forEach(([question,options,correctIndex,why,sound],i)=>LESSONS_DATA[0].quizzes.push({
+        dkQuiz.forEach(([question,options,correctIndex,why,sound],i)=>BEGINNER_LESSONS[0].quizzes.push({
           question:(i+5)+'. '+question,options,correctIndex,feedbackOk:why,feedbackErr:why,sound
         }));
         function dkListen(i,button){
-          const q=LESSONS_DATA[0].quizzes[i];
+          const q=BEGINNER_LESSONS[0].quizzes[i];
           speakJapanese(q.sound,'Escuta • Questão '+(i+1),button);
           document.getElementById('nowPlayingJp').textContent='Ouça e escolha uma alternativa';
         }
@@ -4472,11 +4537,11 @@
             if (kanjiLabel) kanjiLabel.textContent = `${learnedKanjiCount} / ${totalKanji}`;
             if (kanjiBar) kanjiBar.style.width = `${kanjiPct}%`;
 
-            const completedLessonsCount = completedLessonsSet.size;
+            const completedLessonsCount = LESSONS_DATA.filter(l=>completedLessonsSet.has(progressKey(l.id))).length;
             const gBadge = document.getElementById('grammarInicianteProgressBadge');
-            if (gBadge) gBadge.textContent = `${completedLessonsCount} / ${LESSONS_DATA.length} lições concluídas`;
+            if (gBadge) gBadge.textContent = `${completedLessonsCount} / ${LESSONS_DATA.length} ${LESSONS_DATA.length===1?'lição concluída':'lições concluídas'}`;
             const gCompactBadge = document.getElementById('grammarCompactProgressBadge');
-            if (gCompactBadge) gCompactBadge.textContent = `${completedLessonsCount} / ${LESSONS_DATA.length} concluídas`;
+            if (gCompactBadge) gCompactBadge.textContent = `${completedLessonsCount} / ${LESSONS_DATA.length} ${LESSONS_DATA.length===1?'concluída':'concluídas'}`;
         }
 
         /* -------------------------------------------------------------------
@@ -4639,22 +4704,38 @@
 10. GRAMÁTICA POR NÍVEL (INICIANTE 第1課-第12課, INTERMEDIÁRIO, AVANÇADO)
            ------------------------------------------------------------------- */
         function switchGrammarLevel(level) {
+            const track = grammarTracks[level];
+            if (!track) return;
+            stopJapaneseAudio();
+            trackPosition[currentGrammarLevel] = [currentLessonIndex, currentLessonStep, lessonViewAllMode];
             currentGrammarLevel = level;
-
-            ['iniciante', 'intermediario', 'avancado'].forEach(lvl => {
-                const box = document.getElementById(`grammar-level-${lvl}`);
-                if (box) box.classList.toggle('hidden', lvl !== level);
-            });
-
-            const badge = document.getElementById('grammarActiveBadge');
-            if (badge) {
-                const labels = {
-                    iniciante: 'Iniciante',
-                    intermediario: 'Intermediário',
-                    avancado: 'Avançado'
-                };
-                badge.textContent = labels[level] || 'Iniciante';
+            LESSONS_DATA = track.lessons;
+            [currentLessonIndex,currentLessonStep,lessonViewAllMode] = trackPosition[level] || [null,0,false];
+            const stage = document.getElementById('trackLessons');
+            const panel = document.getElementById('grammar-level-'+level);
+            panel.prepend(stage);
+            const count=LESSONS_DATA.length;
+            stage.classList.toggle('hidden', !count);
+            panel.querySelector('.trackIntro')?.classList.toggle('hidden', count>0);
+            document.getElementById('trackName').textContent='Trilha '+track.label;
+            document.getElementById('trackTitle').textContent='Cronologia '+track.label+
+                (count>1?' ('+LESSONS_DATA[0].kaLabel+' → '+LESSONS_DATA[count-1].kaLabel+')':'');
+            for(const [key,item] of Object.entries(grammarTracks)){
+                document.getElementById('grammar-level-'+key).classList.toggle('hidden',key!==level);
+                const btn=document.querySelector('#grammarDropdownMenu [data-track="'+key+'"]');
+                btn.setAttribute('aria-current',String(key===level));
+                const size=item.lessons.length;
+                if(size) btn.lastElementChild.textContent=size+(size===1?' lição':' lições');
+                if(key==='iniciante' && size) btn.querySelector('div>div').lastElementChild.textContent='Lições ('+item.lessons[0].kaLabel+' a '+item.lessons[size-1].kaLabel+')';
             }
+            const badge=document.getElementById('grammarActiveBadge');
+            badge.dataset.track=level;
+            badge.textContent=track.label;
+            updateProgressDashboard();
+            updateChapterSelectorVisibility();
+            renderLessonButtons();
+            if(currentLessonIndex!==null) renderActiveLessonStage(currentLessonIndex);
+            else document.getElementById('lessonContainer').replaceChildren();
         }
 
         function renderLessonButtons() {
@@ -4664,7 +4745,7 @@
 
             LESSONS_DATA.forEach((lesson, idx) => {
                 const isSelected = currentLessonIndex === idx;
-                const isDone = completedLessonsSet.has(lesson.id);
+                const isDone = completedLessonsSet.has(progressKey(lesson.id));
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -4856,7 +4937,7 @@
             const lesson = LESSONS_DATA[idx];
             if (!container || !lesson) return;
 
-            const isDone = completedLessonsSet.has(lesson.id);
+            const isDone = completedLessonsSet.has(progressKey(lesson.id));
             const steps = getLessonSteps(lesson, idx);
             if (currentLessonStep >= steps.length) currentLessonStep = 0;
 
@@ -4867,10 +4948,10 @@
             container.innerHTML = `
                 <div class="bg-white border-2 border-sumi rounded-3xl p-5 sm:p-7 shadow-[5px_5px_0px_#111111] space-y-5 step-fade">
                     <!-- Cabeçalho da Lição -->
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-sumi rounded-2xl p-4 sm:px-5">
+                    <div class="lessonTop flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-sumi rounded-2xl p-4 sm:px-5">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-xs font-extrabold uppercase tracking-wider bg-aka text-white px-2.5 py-0.5 rounded-full">${lesson.level}</span>
+                                <span class="text-xs font-extrabold uppercase tracking-wider bg-aka text-white px-2.5 py-0.5 rounded-full">${grammarTracks[currentGrammarLevel].label} • Módulo ${String(idx+1).padStart(2,'0')}</span>
                                 <span class="font-jp text-xs font-black text-sumi bg-neutral-100 border border-sumi-line px-2.5 py-0.5 rounded-full">${lesson.kaLabel}</span>
                             </div>
                             <h3 class="text-lg sm:text-2xl font-black text-white mt-1.5">${lesson.title.split(':')[0]}</h3>
@@ -4966,6 +5047,7 @@
         }
 
         function toggleLessonCompleted(lessonId) {
+            lessonId = progressKey(lessonId);
             if (completedLessonsSet.has(lessonId)) {
                 completedLessonsSet.delete(lessonId);
                 showToast('Lição desmarcada.');
@@ -5218,7 +5300,7 @@
                 }
             });
 
-            LESSONS_DATA.forEach((l, idx) => {
+            Object.entries(grammarTracks).forEach(([trackKey,track])=>track.lessons.forEach((l, idx) => {
                 if (
                     l.title.toLowerCase().includes(q) ||
                     l.kaLabel.toLowerCase().includes(q) ||
@@ -5226,16 +5308,16 @@
                     l.explanation.toLowerCase().includes(q)
                 ) {
                     matches.push({
-                        badge: 'Gramática',
+                        badge: 'Gramática • '+track.label,
                         title: `${l.kaLabel} — ${l.shortTitle}`,
                         sub: l.title,
                         action: () => {
-                            selectGrammarLevel('iniciante');
+                            selectGrammarLevel(trackKey);
                             selectLesson(idx);
                         }
                     });
                 }
-            });
+            }));
 
             KANJI_N5_DATA.forEach(kn => {
                 const plainEx = kn.ex.replace(/<[^>]+>/g, '').toLowerCase();
