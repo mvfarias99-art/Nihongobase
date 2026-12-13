@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
-    <!-- Configuração segura do Tailwind (executa apenas se o CDN carregar) -->
+    <!-- Configuração segura do Tailwind -->
     <script>
         try {
             if (window.tailwind) {
@@ -45,7 +45,7 @@
         } catch (e) {}
     </script>
 
-    <!-- Estilos completos e fallback nativo caso o CDN do Tailwind esteja indisponível -->
+    <!-- Estilos completos e fallback nativo 100% fiel ao design -->
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -62,6 +62,19 @@
             background-size: 56px 28px;
             color: #111111;
             -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #BC002D;
+            outline-offset: 1px;
         }
 
         .font-jp {
@@ -85,6 +98,42 @@
                 opacity: 1;
                 transform: translateY(0);
             }
+        }
+
+        /* Modo de destaque reforçado para partículas */
+        body.particle-spotlight .pt-mark {
+            background-color: #BC002D;
+            color: #FFFFFF !important;
+            padding: 0 5px;
+            border-radius: 6px;
+            text-decoration: none !important;
+            box-shadow: 1px 1px 0 #111111;
+        }
+
+        body.particle-spotlight .pt-mark-ga {
+            background-color: #059669;
+            color: #FFFFFF !important;
+            padding: 0 5px;
+            border-radius: 6px;
+            text-decoration: none !important;
+            box-shadow: 1px 1px 0 #111111;
+        }
+
+        /* Scrollbar limpa nas listas do laboratório */
+        .nb-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .nb-scroll::-webkit-scrollbar-track {
+            background: #F4F4F5;
+            border-radius: 9999px;
+        }
+        .nb-scroll::-webkit-scrollbar-thumb {
+            background: #D4D4D8;
+            border-radius: 9999px;
+        }
+        .nb-scroll::-webkit-scrollbar-thumb:hover {
+            background: #BC002D;
         }
 
         /* Indicador animado de pronúncia */
@@ -122,10 +171,11 @@
             100% { height: 12px; }
         }
 
-        /* Fallback de utilitários essenciais caso o Tailwind CDN não carregue */
+        /* Utilitários nativos completos */
         .min-h-screen { min-height: 100vh; }
         .flex { display: flex; }
         .inline-flex { display: inline-flex; }
+        .inline-block { display: inline-block; }
         .flex-col { flex-direction: column; }
         .flex-1 { flex: 1 1 0%; }
         .flex-wrap { flex-wrap: wrap; }
@@ -162,10 +212,9 @@
         .h-10 { height: 2.5rem; }
         .h-1\.5 { height: 0.375rem; }
         .h-full { height: 100%; }
-        .max-h-56 { max-height: 14rem; }
-        .max-h-64 { max-height: 16rem; }
+        .max-h-60 { max-height: 15rem; }
+        .max-h-72 { max-height: 18rem; }
         .overflow-y-auto { overflow-y: auto; }
-        .overflow-x-auto { overflow-x: auto; }
         .p-1\.5 { padding: 0.375rem; }
         .p-2 { padding: 0.5rem; }
         .p-2\.5 { padding: 0.625rem; }
@@ -194,10 +243,11 @@
         .mt-6 { margin-top: 1.5rem; }
         .mt-10 { margin-top: 2.5rem; }
         .pt-1 { padding-top: 0.25rem; }
+        .pt-1\.5 { padding-top: 0.375rem; }
         .pt-2 { padding-top: 0.5rem; }
         .pt-2\.5 { padding-top: 0.625rem; }
         .pt-5 { padding-top: 1.25rem; }
-        .pr-0\.5 { padding-right: 0.125rem; }
+        .pr-1 { padding-right: 0.25rem; }
         .gap-1 { gap: 0.25rem; }
         .gap-1\.5 { gap: 0.375rem; }
         .gap-2 { gap: 0.5rem; }
@@ -215,10 +265,11 @@
         .border { border-width: 1px; border-style: solid; border-color: #E5E5E5; }
         .border-2 { border-width: 2px; border-style: solid; }
         .border-dashed { border-style: dashed; }
-        .border-t { border-top-width: 1px; border-top-style: solid; }
+        .border-t { border-top-width: 1px; border-top-style: solid; border-color: #E5E5E5; }
         .border-t-2 { border-top-width: 2px; border-top-style: solid; }
         .border-b-2 { border-bottom-width: 2px; border-bottom-style: solid; }
         .rounded { border-radius: 0.25rem; }
+        .rounded-md { border-radius: 0.375rem; }
         .rounded-lg { border-radius: 0.5rem; }
         .rounded-xl { border-radius: 0.75rem; }
         .rounded-2xl { border-radius: 1rem; }
@@ -290,6 +341,15 @@
         .opacity-90 { opacity: 0.9; }
         .transition { transition: all 0.15s ease; }
 
+        /* Estados hover nativos */
+        .hover\:bg-neutral-100:hover { background-color: #f5f5f5; }
+        .hover\:bg-aka:hover { background-color: #BC002D; color: #ffffff; }
+        .hover\:bg-aka-dark:hover { background-color: #8F0022; }
+        .hover\:bg-aka-light:hover { background-color: #FFF1F3; }
+        .hover\:text-aka:hover { color: #BC002D; }
+        .hover\:border-sumi:hover { border-color: #111111; }
+        .hover\:border-aka:hover { border-color: #BC002D; }
+
         @media (min-width: 640px) {
             .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -315,11 +375,7 @@
         @media (min-width: 768px) {
             .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
-
-        @media (min-width: 1024px) {
-            .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-            .lg\:col-span-4 { grid-column: span 4 / span 4; }
+            .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         }
     </style>
 </head>
@@ -339,7 +395,7 @@
                     </div>
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka text-white px-2 py-0.5 rounded-full">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka text-white px-2.5 py-0.5 rounded-full">
                                 Aula Interativa • 第1課
                             </span>
                             <span class="text-xs font-bold text-sumi-muted">Nihongo Base</span>
@@ -350,7 +406,16 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        id="btnParticleHighlight"
+                        onclick="toggleParticleSpotlight()"
+                        class="px-3 py-1.5 rounded-xl border-2 border-sumi bg-white hover:bg-aka-light text-xs font-extrabold text-sumi transition"
+                        title="Destacar visualmente todas as partículas nos exemplos"
+                    >
+                        ✨ Destacar Partículas
+                    </button>
                     <button
                         type="button"
                         id="btnSpeechSpeed"
@@ -437,7 +502,9 @@
                 .replace(/\r?\n/g, ' ');
         }
 
+        const STORAGE_KEY = 'nihongobase_dai01_state_v1';
         let speechRate = 1.0;
+        let particleSpotlight = false;
         let activeAudioBtn = null;
         let activeAudioTimer = null;
 
@@ -476,6 +543,19 @@
                     osc.stop(now + 0.06);
                 }
             } catch (e) {}
+        }
+
+        function toggleParticleSpotlight() {
+            particleSpotlight = !particleSpotlight;
+            document.body.classList.toggle('particle-spotlight', particleSpotlight);
+            const btn = document.getElementById('btnParticleHighlight');
+            if (btn) {
+                btn.className = particleSpotlight
+                    ? 'px-3 py-1.5 rounded-xl border-2 border-sumi bg-aka text-white shadow-[2px_2px_0px_#111111] text-xs font-extrabold transition'
+                    : 'px-3 py-1.5 rounded-xl border-2 border-sumi bg-white hover:bg-aka-light text-xs font-extrabold text-sumi transition';
+                btn.textContent = particleSpotlight ? '✨ Partículas Realçadas' : '✨ Destacar Partículas';
+            }
+            playSoundEffect('click');
         }
 
         function toggleSpeechRate() {
@@ -580,6 +660,7 @@
         ];
 
         let currentModuleIndex = 0;
+        let visitedModules = new Set([0]);
 
         // Estado Módulo 1: Omissão do tópico
         let mod1OmitTopic = false;
@@ -588,7 +669,7 @@
         let mod2FocusIdx = 0;
 
         // Estado Módulo 3: Formalidade de です
-        let mod3Register = 'standard'; // 'standard' (じゃないです) | 'formal' (ではありません)
+        let mod3Register = 'standard'; // 'standard' | 'formal'
 
         // Estado Módulo 4: Interrogativas & の
         let mod4QIdx = 0;
@@ -609,39 +690,76 @@
         // Estado Módulo 6: Quiz
         let quizAnswers = {};
 
+        function saveLessonState() {
+            try {
+                const payload = {
+                    currentModuleIndex: currentModuleIndex,
+                    visitedModules: Array.from(visitedModules),
+                    markedBuilderPreds: Array.from(markedBuilderPreds),
+                    customBuilderWords: customBuilderWords,
+                    quizAnswers: quizAnswers
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadLessonState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (typeof data.currentModuleIndex === 'number' && data.currentModuleIndex >= 0 && data.currentModuleIndex < MODULES_META.length) {
+                    currentModuleIndex = data.currentModuleIndex;
+                }
+                if (Array.isArray(data.visitedModules)) {
+                    visitedModules = new Set(data.visitedModules);
+                    visitedModules.add(currentModuleIndex);
+                }
+                if (Array.isArray(data.markedBuilderPreds)) {
+                    markedBuilderPreds = new Set(data.markedBuilderPreds);
+                }
+                if (Array.isArray(data.customBuilderWords)) {
+                    customBuilderWords = data.customBuilderWords;
+                }
+                if (data.quizAnswers && typeof data.quizAnswers === 'object') {
+                    quizAnswers = data.quizAnswers;
+                }
+            } catch (e) {}
+        }
+
         /* -------------------------------------------------------------------
            DADOS DIDÁTICOS DOS MÓDULOS
            ------------------------------------------------------------------- */
         const MOD2_COMPARISONS = [
             {
                 label: 'Cenário 1: Apresentando uma pessoa',
-                waJp: 'カルロスさん <span class="text-aka underline">は</span> がくせい です。',
+                waJp: 'カルロスさん <span class="pt-mark text-aka underline">は</span> がくせい です。',
                 waAudio: 'カルロスさん は がくせい です。',
                 waRomaji: 'Karurosu-san wa gakusei desu.',
                 waPt: 'Quanto ao Carlos, ele é ESTUDANTE. (Foco depois do は)',
-                gaJp: 'カルロスさん <span class="text-emerald-700 underline">が</span> がくせい です。',
+                gaJp: 'カルロスさん <span class="pt-mark-ga text-emerald-700 underline">が</span> がくせい です。',
                 gaAudio: 'カルロスさん が がくせい です。',
                 gaRomaji: 'Karurosu-san ga gakusei desu.',
                 gaPt: 'CARLOS é quem é o estudante! (Responde: "Quem é o estudante?")'
             },
             {
                 label: 'Cenário 2: Identificando quem é o professor',
-                waJp: 'たなかさん <span class="text-aka underline">は</span> せんせい です。',
+                waJp: 'たなかさん <span class="pt-mark text-aka underline">は</span> せんせい です。',
                 waAudio: 'たなかさん は せんせい です。',
                 waRomaji: 'Tanaka-san wa sensei desu.',
                 waPt: 'Falando sobre o Sr. Tanaka, ele é PROFESSOR.',
-                gaJp: 'たなかさん <span class="text-emerald-700 underline">が</span> せんせい です。',
+                gaJp: 'たなかさん <span class="pt-mark-ga text-emerald-700 underline">が</span> せんせい です。',
                 gaAudio: 'たなかさん が せんせい です。',
                 gaRomaji: 'Tanaka-san ga sensei desu.',
                 gaPt: 'É o SR. TANAKA o professor (entre várias pessoas na sala).'
             },
             {
                 label: 'Cenário 3: Encontrando seu livro',
-                waJp: 'これ <span class="text-aka underline">は</span> わたし の ほん です。',
+                waJp: 'これ <span class="pt-mark text-aka underline">は</span> わたし の ほん です。',
                 waAudio: 'これ は わたし の ほん です。',
                 waRomaji: 'Kore wa watashi no hon desu.',
                 waPt: 'Isto aqui é O MEU LIVRO. (Explica o que é o objeto)',
-                gaJp: 'これ <span class="text-emerald-700 underline">が</span> わたし の ほん です。',
+                gaJp: 'これ <span class="pt-mark-ga text-emerald-700 underline">が</span> わたし の ほん です。',
                 gaAudio: 'これ が わたし の ほん です。',
                 gaRomaji: 'Kore ga watashi no hon desu.',
                 gaPt: 'ESTE AQUI é o meu livro! (Aponta qual deles é o seu)'
@@ -652,11 +770,11 @@
             {
                 tag: 'O quê / Qual (なん)',
                 rule: 'Usa-se なん antes de です ou contadores',
-                qJp: 'せんこう は <span class="text-aka underline">なん</span> です か。',
+                qJp: 'せんこう <span class="pt-mark text-aka">は</span> <span class="text-aka underline">なん</span> です <span class="pt-mark text-aka">か</span>。',
                 qAudio: 'せんこう は なん です か。',
                 qRomaji: 'Senkou wa nan desu ka.',
                 qPt: 'Qual é o seu curso / especialização?',
-                aJp: 'せんこう は <span class="text-emerald-700 underline">にほんご</span> です。',
+                aJp: 'せんこう <span class="pt-mark text-aka">は</span> <span class="text-emerald-700 underline">にほんご</span> です。',
                 aAudio: 'せんこう は にほんご です。',
                 aRomaji: 'Senkou wa nihongo desu.',
                 aPt: 'Meu curso é língua japonesa.'
@@ -664,7 +782,7 @@
             {
                 tag: 'Que horas (なんじ)',
                 rule: 'Contador じ (horas) exige なん',
-                qJp: 'いま <span class="text-aka underline">なんじ</span> です か。',
+                qJp: 'いま <span class="text-aka underline">なんじ</span> です <span class="pt-mark text-aka">か</span>。',
                 qAudio: 'いま なんじ です か。',
                 qRomaji: 'Ima nan-ji desu ka.',
                 qPt: 'Que horas são agora?',
@@ -676,7 +794,7 @@
             {
                 tag: 'Quantos anos (なんさい)',
                 rule: 'Contador さい (idade) exige なん',
-                qJp: 'たなかさん は <span class="text-aka underline">なんさい</span> です か。',
+                qJp: 'たなかさん <span class="pt-mark text-aka">は</span> <span class="text-aka underline">なんさい</span> です <span class="pt-mark text-aka">か</span>。',
                 qAudio: 'たなかさん は なんさい です か。',
                 qRomaji: 'Tanaka-san wa nan-sai desu ka.',
                 qPt: 'Quantos anos o(a) Sr./Sra. Tanaka tem?',
@@ -688,7 +806,7 @@
             {
                 tag: 'Quem (だれ)',
                 rule: 'だれ pergunta sobre pessoas',
-                qJp: 'あの ひと は <span class="text-aka underline">だれ</span> です か。',
+                qJp: 'あの ひと <span class="pt-mark text-aka">は</span> <span class="text-aka underline">だれ</span> です <span class="pt-mark text-aka">か</span>。',
                 qAudio: 'あの ひと は だれ です か。',
                 qRomaji: 'Ano hito wa dare desu ka.',
                 qPt: 'Quem é aquela pessoa?',
@@ -1091,6 +1209,8 @@
         function goToModule(idx) {
             if (idx < 0 || idx >= MODULES_META.length) return;
             currentModuleIndex = idx;
+            visitedModules.add(idx);
+            saveLessonState();
             playSoundEffect('click');
             renderModuleTabs();
             renderCurrentModule();
@@ -1105,16 +1225,20 @@
 
             container.innerHTML = MODULES_META.map((m, idx) => {
                 const isActive = idx === currentModuleIndex;
+                const isVisited = visitedModules.has(idx) && !isActive;
                 const cls = isActive
                     ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]'
                     : 'bg-white text-sumi border-sumi-line hover:border-sumi';
+                const checkBadge = isVisited
+                    ? '<span class="text-aka font-black ml-1">✓</span>'
+                    : '';
                 return `
                     <button
                         type="button"
                         onclick="goToModule(${idx})"
-                        class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition ${cls}"
+                        class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition inline-flex items-center ${cls}"
                     >
-                        ${m.short}
+                        <span>${m.short}</span>${checkBadge}
                     </button>
                 `;
             }).join('');
@@ -1190,7 +1314,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div class="p-3.5 rounded-xl bg-white border border-sumi-line flex items-center justify-between gap-2">
                                 <div>
-                                    <div class="font-jp text-base font-black text-sumi">こんにち<span class="text-aka underline">は</span></div>
+                                    <div class="font-jp text-base font-black text-sumi">こんにち<span class="pt-mark text-aka underline">は</span></div>
                                     <div class="text-xs font-bold text-aka">Konnichiwa</div>
                                     <div class="text-[11px] text-sumi-muted">"Quanto ao dia de hoje..." (Boa tarde)</div>
                                 </div>
@@ -1198,7 +1322,7 @@
                             </div>
                             <div class="p-3.5 rounded-xl bg-white border border-sumi-line flex items-center justify-between gap-2">
                                 <div>
-                                    <div class="font-jp text-base font-black text-sumi">こんばん<span class="text-aka underline">は</span></div>
+                                    <div class="font-jp text-base font-black text-sumi">こんばん<span class="pt-mark text-aka underline">は</span></div>
                                     <div class="text-xs font-bold text-aka">Konbanwa</div>
                                     <div class="text-[11px] text-sumi-muted">"Quanto à noite de hoje..." (Boa noite)</div>
                                 </div>
@@ -1330,7 +1454,7 @@
                                     ${audioBtn('コーヒー は のみます が、おちゃ は のみません。', 'Koohii wa nomimasu ga, ocha wa nomimasen.', 'Ouvir')}
                                 </div>
                                 <div class="font-jp text-sm sm:text-base font-black text-sumi">
-                                    コーヒー <span class="text-aka underline">は</span> のみます が、おちゃ <span class="text-aka underline">は</span> のみません。
+                                    コーヒー <span class="pt-mark text-aka underline">は</span> のみます が、おちゃ <span class="pt-mark text-aka underline">は</span> のみません。
                                 </div>
                                 <p class="text-xs text-sumi-muted">Café eu tomo, <strong>mas</strong> chá eu não tomo.</p>
                             </div>
@@ -1340,7 +1464,7 @@
                                     ${audioBtn('きょう は あつい です。', 'Kyou wa atsui desu.', 'Ouvir')}
                                 </div>
                                 <div class="font-jp text-sm sm:text-base font-black text-sumi">
-                                    きょう <span class="text-aka underline">は</span> あつい です。
+                                    きょう <span class="pt-mark text-aka underline">は</span> あつい です。
                                 </div>
                                 <p class="text-xs text-sumi-muted">Hoje está quente. <em>(Nuance: diferente de ontem!)</em></p>
                             </div>
@@ -1431,21 +1555,21 @@
                         A cópula <strong class="font-jp text-aka">です (desu)</strong> encerra frases nominais e de adjetivos-な com polidez, indicando <strong>tempo</strong> (presente ou passado) e <strong>polaridade</strong> (afirmativa ou negativa).
                     </p>
 
-                    <!-- Seletor de Registro: Falado Polido vs Formal/Escrito -->
+                    <!-- Seletor de Registro -->
                     <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-neutral-100 border border-sumi-line">
                         <span class="text-xs font-extrabold text-sumi">Estilo da Negativa Polida:</span>
                         <div class="flex flex-wrap gap-1.5">
                             <button
                                 type="button"
                                 onclick="setMod3Register('standard')"
-                                class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition ${!isFormal ? 'bg-sumi text-white border-sumi' : 'bg-white text-sumi border-sumi-line'}"
+                                class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition ${!isFormal ? 'bg-sumi text-white border-sumi' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
                             >
                                 Padrão Cotidiano (<span class="font-jp">じゃない です</span>)
                             </button>
                             <button
                                 type="button"
                                 onclick="setMod3Register('formal')"
-                                class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition ${isFormal ? 'bg-aka text-white border-sumi' : 'bg-white text-sumi border-sumi-line'}"
+                                class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold transition ${isFormal ? 'bg-aka text-white border-sumi' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
                             >
                                 Formal / Escrito (<span class="font-jp">ではありません</span>)
                             </button>
@@ -1706,6 +1830,7 @@
                 markedBuilderPreds.add(item.jp);
                 builderPredIdx = idx;
             }
+            saveLessonState();
             playSoundEffect('click');
             renderCurrentModule();
         }
@@ -1733,11 +1858,11 @@
                     tabindex="0"
                     onclick="setBuilderPred(${idx})"
                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setBuilderPred(${idx});}"
-                    class="p-2 rounded-xl border-2 text-left transition cursor-pointer flex items-start justify-between gap-1 ${cardCls}"
+                    class="p-2.5 rounded-xl border-2 text-left transition cursor-pointer flex items-start justify-between gap-1.5 ${cardCls}"
                 >
                     <div class="min-w-0 flex-1">
-                        <div class="font-jp text-xs font-black truncate">${escapeHtmlAttr(item.jp)}</div>
-                        <div class="text-[10px] opacity-80 leading-tight mt-0.5 truncate">${escapeHtmlAttr(item.pt)}</div>
+                        <div class="font-jp text-xs sm:text-sm font-black truncate">${escapeHtmlAttr(item.jp)}</div>
+                        <div class="text-[11px] opacity-80 leading-tight mt-0.5 truncate">${escapeHtmlAttr(item.pt)}</div>
                     </div>
                     <button
                         type="button"
@@ -1773,7 +1898,7 @@
                 });
 
             if (filtered.length === 0) {
-                grid.innerHTML = '<div class="col-span-2 p-3 text-center text-xs text-sumi-muted bg-white rounded-xl border border-dashed border-sumi-line">Nenhuma palavra encontrada. Clique em <strong>+ Nova palavra</strong> acima para adicionar!</div>';
+                grid.innerHTML = '<div class="col-span-2 p-4 text-center text-xs text-sumi-muted bg-white rounded-xl border border-dashed border-sumi-line">Nenhuma palavra encontrada. Clique em <strong>+ Nova palavra</strong> acima para adicionar!</div>';
                 return;
             }
 
@@ -1831,8 +1956,30 @@
             builderPredSearch = '';
             builderOnlyMarked = false;
             builderShowCustomForm = false;
+            saveLessonState();
             playSoundEffect('ok');
             renderCurrentModule();
+        }
+
+        function copyBuiltSentence(text, btnEl) {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                if (btnEl) {
+                    const oldText = btnEl.textContent;
+                    btnEl.textContent = '✓ Copiado!';
+                    setTimeout(() => { btnEl.textContent = oldText; }, 1400);
+                }
+                playSoundEffect('ok');
+            } catch (e) {}
         }
 
         function randomizeBuilder() {
@@ -1940,6 +2087,7 @@
                 });
 
             const totalCombos = BUILDER_TOPICS.length * allPreds.length * 6;
+            const copyPayload = escapeHtmlAttr(escapeJsSingleQuote(builtJp + ' (' + builtRomaji + ') — ' + builtPt));
 
             return `
                 <article class="module-fade bg-white border-2 border-sumi rounded-3xl p-5 sm:p-7 shadow-[5px_5px_0px_#111111] space-y-6">
@@ -1968,7 +2116,7 @@
                         </div>
                     </div>
 
-                    <div class="p-3 rounded-2xl bg-neutral-100 border border-sumi-line text-xs font-bold text-sumi flex flex-wrap items-center justify-between gap-2">
+                    <div class="p-3.5 rounded-2xl bg-neutral-100 border border-sumi-line text-xs font-bold text-sumi flex flex-wrap items-center justify-between gap-2">
                         <span>
                             🗂️ Arsenal ativo: <strong class="text-aka">${BUILDER_TOPICS.length} tópicos</strong> × <strong class="text-aka">${allPreds.length} palavras</strong> × <strong class="text-aka">6 formas</strong> = <span class="underline">${totalCombos.toLocaleString('pt-BR')} frases possíveis</span>
                         </span>
@@ -1997,86 +2145,49 @@
                         </div>
                     ` : ''}
 
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <!-- Coluna 1: Tópico -->
-                        <div class="lg:col-span-4 p-4 rounded-2xl bg-neutral-50 border border-sumi-line space-y-2.5">
-                            <div class="text-xs font-extrabold uppercase text-sumi">1. Tópico (<span class="font-jp text-aka">～は</span>)</div>
-                            <div class="flex flex-wrap gap-1">
-                                ${[
-                                    { id: 'people', label: 'Pessoas' },
-                                    { id: 'things', label: 'Coisas/Lugares' },
-                                    { id: 'time', label: 'Tempo/Omitir' }
-                                ].map(tab => `
-                                    <button
-                                        type="button"
-                                        onclick="setBuilderTopicCat('${tab.id}')"
-                                        class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${builderTopicCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}"
-                                    >
-                                        ${tab.label}
-                                    </button>
-                                `).join('')}
+                    <!-- Linha Superior: Passo 1 (Tópico) + Passo 2 (Terminação) lado a lado -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Passo 1: Tópico -->
+                        <div class="p-4 rounded-2xl bg-neutral-50 border border-sumi-line space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold uppercase text-sumi">1. Tópico (<span class="font-jp text-aka">～は</span>)</span>
+                                <div class="flex flex-wrap gap-1">
+                                    ${[
+                                        { id: 'people', label: 'Pessoas' },
+                                        { id: 'things', label: 'Coisas/Lugares' },
+                                        { id: 'time', label: 'Tempo/Omitir' }
+                                    ].map(tab => `
+                                        <button
+                                            type="button"
+                                            onclick="setBuilderTopicCat('${tab.id}')"
+                                            class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition ${builderTopicCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}"
+                                        >
+                                            ${tab.label}
+                                        </button>
+                                    `).join('')}
+                                </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-1.5 max-h-64 overflow-y-auto pr-0.5">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto nb-scroll pr-1">
                                 ${filteredTopics.map(({ item, idx }) => `
                                     <button
                                         type="button"
                                         onclick="setBuilderTopic(${idx})"
                                         class="p-2.5 rounded-xl border-2 text-left transition ${idx === builderTopicIdx ? 'bg-sumi text-white border-sumi shadow-[2px_2px_0px_#BC002D]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
                                     >
-                                        <div class="font-jp text-xs font-black truncate">${escapeHtmlAttr(item.jp)}</div>
-                                        <div class="text-[10px] opacity-80 leading-tight mt-0.5 truncate">${escapeHtmlAttr(item.pt)}</div>
+                                        <div class="font-jp text-xs sm:text-sm font-black truncate">${escapeHtmlAttr(item.jp)}</div>
+                                        <div class="text-[11px] opacity-80 leading-tight mt-0.5 truncate">${escapeHtmlAttr(item.pt)}</div>
                                     </button>
                                 `).join('')}
                             </div>
                         </div>
 
-                        <!-- Coluna 2: Predicado -->
-                        <div class="lg:col-span-4 p-4 rounded-2xl bg-neutral-50 border border-sumi-line space-y-2.5">
+                        <!-- Passo 2: Terminação -->
+                        <div class="p-4 rounded-2xl bg-neutral-50 border border-sumi-line space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-extrabold uppercase text-sumi">2. Informação / Vocabulário</span>
-                                <span class="text-[10px] font-extrabold text-aka">${allPreds.length} itens</span>
+                                <span class="text-xs font-extrabold uppercase text-sumi">2. Terminação (<span class="font-jp text-aka">です</span>)</span>
+                                <span class="text-[11px] font-bold text-sumi-muted">6 flexões polidas</span>
                             </div>
-                            <input
-                                type="text"
-                                value="${escapeHtmlAttr(builderPredSearch)}"
-                                oninput="filterBuilderPredicates(this.value)"
-                                placeholder="🔎 Buscar (ex: médico, Brasil, livre, livro)..."
-                                class="w-full px-3 py-1.5 rounded-xl border border-sumi-line bg-white text-xs font-medium"
-                            />
-                            <div class="flex flex-wrap gap-1">
-                                ${[
-                                    { id: 'roles', label: 'Profissões (' + countByCat.roles + ')' },
-                                    { id: 'nations', label: 'Países (' + countByCat.nations + ')' },
-                                    { id: 'states', label: 'Estados (' + countByCat.states + ')' },
-                                    { id: 'objects', label: 'Objetos/Tempo (' + countByCat.objects + ')' }
-                                ].map(tab => `
-                                    <button
-                                        type="button"
-                                        onclick="setBuilderPredCat('${tab.id}')"
-                                        class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${!builderOnlyMarked && !qSearch && builderPredCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}"
-                                    >
-                                        ${tab.label}
-                                    </button>
-                                `).join('')}
-                                <button
-                                    type="button"
-                                    onclick="toggleBuilderOnlyMarked()"
-                                    class="px-2 py-1 rounded-lg text-[10px] font-extrabold transition ${builderOnlyMarked ? 'bg-aka text-white' : 'bg-aka-light text-aka border border-aka-border hover:border-aka'}"
-                                >
-                                    ✓ Selecionados (${markedBuilderPreds.size})
-                                </button>
-                            </div>
-                            <div id="builderPredGridContainer" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-0.5">
-                                ${filteredPreds.length === 0
-                                    ? '<div class="col-span-2 p-3 text-center text-xs text-sumi-muted bg-white rounded-xl border border-dashed border-sumi-line">Nenhum item selecionado ainda. Clique no botão <strong>+</strong> de qualquer palavra para marcá-la!</div>'
-                                    : filteredPreds.map(({ item, idx }) => renderBuilderPredCardHtml(item, idx)).join('')}
-                            </div>
-                        </div>
-
-                        <!-- Coluna 3: Terminação -->
-                        <div class="lg:col-span-4 p-4 rounded-2xl bg-neutral-50 border border-sumi-line space-y-2.5">
-                            <div class="text-xs font-extrabold uppercase text-sumi">3. Terminação (<span class="font-jp text-aka">です</span>)</div>
-                            <div class="grid grid-cols-2 gap-1.5">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 ${[
                                     { id: 'aff', jp: 'です。', label: 'Presente (+)' },
                                     { id: 'neg', jp: 'じゃない です。', label: 'Presente (−)' },
@@ -2088,29 +2199,97 @@
                                     <button
                                         type="button"
                                         onclick="setBuilderForm('${f.id}')"
-                                        class="p-2.5 rounded-xl border-2 text-left transition ${builderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
+                                        class="p-3 rounded-xl border-2 text-left transition ${builderForm === f.id ? 'bg-aka text-white border-sumi shadow-[2px_2px_0px_#111111]' : 'bg-white text-sumi border-sumi-line hover:border-sumi'}"
                                     >
-                                        <div class="font-jp text-xs font-black">${f.jp}</div>
-                                        <div class="text-[10px] opacity-90 mt-0.5">${f.label}</div>
+                                        <div class="font-jp text-xs sm:text-sm font-black">${f.jp}</div>
+                                        <div class="text-[11px] opacity-90 mt-0.5">${f.label}</div>
                                     </button>
                                 `).join('')}
                             </div>
                         </div>
                     </div>
 
+                    <!-- Linha Completa: Passo 3 (Informação / Vocabulário) com respiro -->
+                    <div class="p-4 rounded-2xl bg-neutral-50 border border-sumi-line space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold uppercase text-sumi">3. Informação / Vocabulário</span>
+                                <span class="text-[11px] font-extrabold text-aka bg-aka-light border border-aka-border px-2 py-0.5 rounded-full">${allPreds.length} itens</span>
+                            </div>
+                            <input
+                                type="text"
+                                value="${escapeHtmlAttr(builderPredSearch)}"
+                                oninput="filterBuilderPredicates(this.value)"
+                                placeholder="🔎 Buscar (ex: médico, Brasil, livre, livro)..."
+                                class="w-full sm:w-80 px-3 py-1.5 rounded-xl border border-sumi-line bg-white text-xs font-medium"
+                            />
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            ${[
+                                { id: 'roles', label: 'Profissões (' + countByCat.roles + ')' },
+                                { id: 'nations', label: 'Países (' + countByCat.nations + ')' },
+                                { id: 'states', label: 'Estados (' + countByCat.states + ')' },
+                                { id: 'objects', label: 'Objetos/Tempo (' + countByCat.objects + ')' }
+                            ].map(tab => `
+                                <button
+                                    type="button"
+                                    onclick="setBuilderPredCat('${tab.id}')"
+                                    class="px-3 py-1 rounded-lg text-[11px] font-extrabold transition ${!builderOnlyMarked && !qSearch && builderPredCat === tab.id ? 'bg-sumi text-white' : 'bg-white text-sumi border border-sumi-line hover:border-sumi'}"
+                                >
+                                    ${tab.label}
+                                </button>
+                            `).join('')}
+                            <button
+                                type="button"
+                                onclick="toggleBuilderOnlyMarked()"
+                                class="px-3 py-1 rounded-lg text-[11px] font-extrabold transition ${builderOnlyMarked ? 'bg-aka text-white' : 'bg-aka-light text-aka border border-aka-border hover:border-aka'}"
+                            >
+                                ✓ Selecionados (${markedBuilderPreds.size})
+                            </button>
+                        </div>
+
+                        <div id="builderPredGridContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-72 overflow-y-auto nb-scroll pr-1">
+                            ${filteredPreds.length === 0
+                                ? '<div class="col-span-2 p-4 text-center text-xs text-sumi-muted bg-white rounded-xl border border-dashed border-sumi-line">Nenhum item selecionado ainda. Clique no botão <strong>+</strong> de qualquer palavra para marcá-la!</div>'
+                                : filteredPreds.map(({ item, idx }) => renderBuilderPredCardHtml(item, idx)).join('')}
+                        </div>
+                    </div>
+
                     ${isIncompatible ? `
-                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900">
                             💡 <strong>Dica de sentido:</strong> Você combinou <strong>${escapeHtmlAttr(topic.jp)}</strong> com <strong>${escapeHtmlAttr(pred.jp)}</strong>. Experimente usar <strong>Coisas/Lugares</strong> (<span class="font-jp">これ / ここ</span>) para objetos e lugares, ou <strong>Pessoas</strong> (<span class="font-jp">わたし / たなかさん</span>) para profissões e nacionalidades!
                         </div>
                     ` : ''}
 
-                    <div class="p-5 rounded-2xl bg-sumi text-white border-2 border-sumi shadow-[4px_4px_0px_#BC002D] space-y-2.5">
+                    <!-- Palco da Frase Construída -->
+                    <div class="p-5 rounded-2xl bg-sumi text-white border-2 border-sumi shadow-[4px_4px_0px_#BC002D] space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider bg-aka px-2.5 py-0.5 rounded-full">
                                 Frase Construída • ${formLabel}
                             </span>
-                            ${hasCompleteSelection ? audioBtn(builtJp, builtRomaji, 'Ouvir frase', true) : ''}
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onclick="copyBuiltSentence('${copyPayload}', this)"
+                                    class="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-aka text-white border border-neutral-600 text-xs font-extrabold transition"
+                                >
+                                    📋 Copiar
+                                </button>
+                                ${hasCompleteSelection ? audioBtn(builtJp, builtRomaji, 'Ouvir frase', true) : ''}
+                            </div>
                         </div>
+
+                        <!-- Blocos gramaticais visuais -->
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold">
+                            ${topic.omitted
+                                ? '<span class="px-2 py-0.5 rounded-md bg-neutral-800 text-neutral-300 border border-neutral-600">[Tópico + は omitido]</span>'
+                                : `<span class="px-2 py-0.5 rounded-md bg-neutral-800 text-white border border-neutral-600 font-jp">${escapeHtmlAttr(topic.jp)}</span>
+                                   <span class="px-2 py-0.5 rounded-md bg-aka text-white font-jp">は</span>`}
+                            <span class="px-2 py-0.5 rounded-md bg-neutral-800 text-white border border-neutral-600 font-jp">${escapeHtmlAttr(pred.jp)}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-white text-sumi font-jp">${escapeHtmlAttr(endObj.jp)}</span>
+                        </div>
+
                         <div class="font-jp text-2xl sm:text-3xl font-black text-white">${escapeHtmlAttr(builtJp)}</div>
                         <div class="text-xs sm:text-sm font-bold text-rose-300">${escapeHtmlAttr(builtRomaji)}</div>
                         <div class="text-xs sm:text-sm font-semibold text-neutral-200 pt-2 border-t border-neutral-800">
@@ -2128,6 +2307,7 @@
            ------------------------------------------------------------------- */
         function answerQuiz(qIdx, optIdx) {
             quizAnswers[qIdx] = optIdx;
+            saveLessonState();
             const isCorrect = QUIZ_QUESTIONS[qIdx] && QUIZ_QUESTIONS[qIdx].correct === optIdx;
             playSoundEffect(isCorrect ? 'ok' : 'err');
             renderCurrentModule();
@@ -2135,6 +2315,7 @@
 
         function resetQuiz() {
             quizAnswers = {};
+            saveLessonState();
             playSoundEffect('click');
             renderCurrentModule();
         }
@@ -2250,6 +2431,7 @@
 
         function initInteractiveLesson() {
             try {
+                loadLessonState();
                 renderModuleTabs();
                 renderCurrentModule();
             } catch (err) {}
